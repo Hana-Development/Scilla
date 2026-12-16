@@ -4,8 +4,8 @@ import io.papermc.paper.registry.RegistryAccess;
 import io.papermc.paper.registry.RegistryKey;
 import lombok.Getter;
 import lombok.extern.slf4j.Slf4j;
+import org.bukkit.NamespacedKey;
 import org.bukkit.Registry;
-import org.bukkit.World;
 import org.bukkit.block.Biome;
 import org.bukkit.generator.BiomeParameterPoint;
 import org.bukkit.generator.BiomeProvider;
@@ -18,10 +18,12 @@ import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Function;
+import java.util.stream.Collectors;
 
 @Slf4j
 public class ScillaBiomeProvider extends BiomeProvider {
@@ -50,23 +52,41 @@ public class ScillaBiomeProvider extends BiomeProvider {
     @Getter
     private final int centerRange;
 
+    @Getter
     private final Map<Biome, List<Biome>> replacements;
     private final Map<Long, SimplexOctaveGenerator> patchNoiseCache = new ConcurrentHashMap<>();
 
     public ScillaBiomeProvider(Biome centerBiome, int centerRange, Map<Biome, List<Biome>> replacements) {
         this.centerBiome = centerBiome;
         this.centerRange = Math.max(0, centerRange);
-        if (replacements == null) {
-            this.replacements = Collections.emptyMap();
-        } else {
-            Map<Biome, List<Biome>> copy = new LinkedHashMap<>();
-            replacements.forEach((k, v) -> copy.put(k, List.copyOf(v)));
-            this.replacements = Collections.unmodifiableMap(copy);
-        }
+        this.replacements = replacements == null
+                ? Map.of()
+                : replacements.entrySet().stream()
+                        .collect(Collectors.toUnmodifiableMap(Map.Entry::getKey, e -> List.copyOf(e.getValue())));
     }
 
     public static ScillaBiomeProvider fromConfig(WorldConfig.WorldGeneratorConfig config) {
-        return fromConfig(config, BiomeResolver::resolve);
+        return fromConfig(config, ScillaBiomeProvider::resolveBiome);
+    }
+
+    static NamespacedKey parseBiomeKey(String raw) {
+        if (raw == null || raw.isBlank()) {
+            return null;
+        }
+        return NamespacedKey.fromString(raw.trim().toLowerCase(Locale.ROOT));
+    }
+
+    private static Biome resolveBiome(String raw) {
+        NamespacedKey key = parseBiomeKey(raw);
+        if (key == null) {
+            log.warn("Invalid biome key '{}' in world.yml.", raw);
+            return null;
+        }
+        Biome biome = RegistryAccess.registryAccess().getRegistry(RegistryKey.BIOME).get(key);
+        if (biome == null) {
+            log.warn("Unknown biome '{}' in world.yml.", raw);
+        }
+        return biome;
     }
 
     static ScillaBiomeProvider fromConfig(
@@ -137,20 +157,20 @@ public class ScillaBiomeProvider extends BiomeProvider {
         if (center != null && isInCenterRange(x, z, centerRange)) {
             return center;
         }
-        if (replacements == null) {
-            return vanilla;
-        }
-        List<T> targets = replacements.get(vanilla);
+        List<T> targets = replacements == null ? null : replacements.get(vanilla);
+        return pickTarget(x, z, vanilla, targets, noise);
+    }
+
+    private static <T> T pickTarget(int x, int z, T fallback, List<T> targets, SimplexOctaveGenerator noise) {
         if (targets == null || targets.isEmpty()) {
-            return vanilla;
+            return fallback;
         }
         if (targets.size() == 1 || noise == null) {
             return targets.getFirst();
         }
         double sample = noise.noise(x, z, 0.5, 0.5, true); // [-1.0 .. 1.0]
         double normalized = Math.clamp((sample + 1.0) * 0.5, 0.0, 0.999999);
-        int index = (int) (normalized * targets.size());
-        return targets.get(index);
+        return targets.get((int) (normalized * targets.size()));
     }
 
     public boolean isInCenterRange(int x, int z) {
@@ -177,13 +197,8 @@ public class ScillaBiomeProvider extends BiomeProvider {
 
     private Biome pickReplacement(long seed, int x, int z, Biome vanilla) {
         List<Biome> targets = replacements.get(vanilla);
-        if (targets == null || targets.isEmpty()) {
-            return vanilla;
-        }
-        if (targets.size() == 1) {
-            return targets.getFirst();
-        }
-        return resolveMapped(x, z, vanilla, null, -1, replacements, getPatchNoise(seed));
+        SimplexOctaveGenerator noise = targets != null && targets.size() > 1 ? getPatchNoise(seed) : null;
+        return pickTarget(x, z, vanilla, targets, noise);
     }
 
     private SimplexOctaveGenerator getPatchNoise(long seed) {
@@ -194,16 +209,11 @@ public class ScillaBiomeProvider extends BiomeProvider {
         });
     }
 
-    static boolean isBiomeForEnvironment(World.Environment environment, String biomeKey) {
-        if (biomeKey == null || "custom".equals(biomeKey)) {
-            return false;
-        }
-        return switch (environment) {
-            case NETHER -> NETHER_BIOME_KEYS.contains(biomeKey);
-            case NORMAL -> !NETHER_BIOME_KEYS.contains(biomeKey) && !END_AND_VOID_BIOME_KEYS.contains(biomeKey);
-            case THE_END -> END_AND_VOID_BIOME_KEYS.contains(biomeKey) && !"the_void".equals(biomeKey);
-            default -> true;
-        };
+    static boolean isOverworldBiome(String biomeKey) {
+        return biomeKey != null
+                && !"custom".equals(biomeKey)
+                && !NETHER_BIOME_KEYS.contains(biomeKey)
+                && !END_AND_VOID_BIOME_KEYS.contains(biomeKey);
     }
 
     @Override
@@ -212,9 +222,8 @@ public class ScillaBiomeProvider extends BiomeProvider {
         // during ServerChunkCache.<init> before ServerLevel.chunkSource is assigned.
         Set<Biome> biomes = new LinkedHashSet<>();
         Registry<Biome> registry = RegistryAccess.registryAccess().getRegistry(RegistryKey.BIOME);
-        World.Environment environment = worldInfo.getEnvironment();
         for (Biome biome : registry) {
-            if (isBiomeForEnvironment(environment, biome.getKey().getKey())) {
+            if (isOverworldBiome(biome.getKey().getKey())) {
                 List<Biome> targets = replacements.get(biome);
                 if (targets != null && !targets.isEmpty()) {
                     biomes.addAll(targets);
@@ -227,9 +236,5 @@ public class ScillaBiomeProvider extends BiomeProvider {
             biomes.add(centerBiome);
         }
         return List.copyOf(biomes);
-    }
-
-    public Map<Biome, List<Biome>> getReplacements() {
-        return replacements;
     }
 }

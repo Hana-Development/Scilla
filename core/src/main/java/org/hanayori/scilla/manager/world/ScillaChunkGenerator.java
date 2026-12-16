@@ -1,5 +1,6 @@
 package org.hanayori.scilla.manager.world;
 
+import lombok.RequiredArgsConstructor;
 import org.bukkit.World;
 import org.bukkit.generator.BiomeProvider;
 import org.bukkit.generator.BlockPopulator;
@@ -7,24 +8,15 @@ import org.bukkit.generator.ChunkGenerator;
 import org.bukkit.generator.WorldInfo;
 import org.hanayori.scilla.config.impl.WorldConfig;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
 
+@RequiredArgsConstructor
 public class ScillaChunkGenerator extends ChunkGenerator {
 
     private final ScillaBiomeProvider biomeProvider;
     private final OceanTerrainReplacer terrainReplacer;
     private final List<BlockPopulator> populators;
-
-    public ScillaChunkGenerator(
-            ScillaBiomeProvider biomeProvider,
-            OceanTerrainReplacer terrainReplacer,
-            List<BlockPopulator> populators) {
-        this.biomeProvider = biomeProvider;
-        this.terrainReplacer = terrainReplacer;
-        this.populators = List.copyOf(populators);
-    }
 
     public static ScillaChunkGenerator fromConfig(
             World.Environment environment,
@@ -55,11 +47,8 @@ public class ScillaChunkGenerator extends ChunkGenerator {
                         biomeProvider != null ? biomeProvider.getReplacements() : null)
                 : null;
 
-        List<BlockPopulator> populators = new ArrayList<>();
-        CustomOrePopulator orePopulator = CustomOrePopulator.fromConfig(environment, config.getOres());
-        if (orePopulator != null) {
-            populators.add(orePopulator);
-        }
+        CustomOrePopulator orePopulator = CustomOrePopulator.fromConfig(config.getOres());
+        List<BlockPopulator> populators = orePopulator != null ? List.of(orePopulator) : List.of();
 
         if (terrainReplacer == null && populators.isEmpty()) {
             return null;

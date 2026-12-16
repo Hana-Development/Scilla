@@ -20,12 +20,12 @@ class WorldGeneratorTest {
 
     @Test
     void parsesBiomeKeysWithAndWithoutNamespace() {
-        assertEquals(NamespacedKey.minecraft("plains"), BiomeResolver.parseKey("plains"));
-        assertEquals(NamespacedKey.minecraft("plains"), BiomeResolver.parseKey("  PLAINS  "));
-        assertEquals(NamespacedKey.minecraft("nether_wastes"), BiomeResolver.parseKey("minecraft:nether_wastes"));
-        assertNull(BiomeResolver.parseKey(""));
-        assertNull(BiomeResolver.parseKey("   "));
-        assertNull(BiomeResolver.parseKey(null));
+        assertEquals(NamespacedKey.minecraft("plains"), ScillaBiomeProvider.parseBiomeKey("plains"));
+        assertEquals(NamespacedKey.minecraft("plains"), ScillaBiomeProvider.parseBiomeKey("  PLAINS  "));
+        assertEquals(NamespacedKey.minecraft("nether_wastes"), ScillaBiomeProvider.parseBiomeKey("minecraft:nether_wastes"));
+        assertNull(ScillaBiomeProvider.parseBiomeKey(""));
+        assertNull(ScillaBiomeProvider.parseBiomeKey("   "));
+        assertNull(ScillaBiomeProvider.parseBiomeKey(null));
     }
 
     @Test
@@ -60,12 +60,10 @@ class WorldGeneratorTest {
         assertEquals("forest", ScillaBiomeProvider.resolveMapped(0, 0, "ocean", null, 100, replacements, patchNoise));
 
         // Environment filtering excludes custom/other dimensions
-        assertTrue(ScillaBiomeProvider.isBiomeForEnvironment(World.Environment.NORMAL, "plains"));
-        assertFalse(ScillaBiomeProvider.isBiomeForEnvironment(World.Environment.NORMAL, "nether_wastes"));
-        assertFalse(ScillaBiomeProvider.isBiomeForEnvironment(World.Environment.NORMAL, "the_end"));
-        assertFalse(ScillaBiomeProvider.isBiomeForEnvironment(World.Environment.NORMAL, "custom"));
-        assertTrue(ScillaBiomeProvider.isBiomeForEnvironment(World.Environment.NETHER, "nether_wastes"));
-        assertFalse(ScillaBiomeProvider.isBiomeForEnvironment(World.Environment.NETHER, "plains"));
+        assertTrue(ScillaBiomeProvider.isOverworldBiome("plains"));
+        assertFalse(ScillaBiomeProvider.isOverworldBiome("nether_wastes"));
+        assertFalse(ScillaBiomeProvider.isOverworldBiome("the_end"));
+        assertFalse(ScillaBiomeProvider.isOverworldBiome("custom"));
     }
 
     @Test
@@ -107,43 +105,23 @@ class WorldGeneratorTest {
     }
 
     @Test
-    void customOrePopulatorResolvesHostsAndStripTargetsForOverworldAndNether() {
+    void customOrePopulatorResolvesHostsAndStripTargetsForOverworld() {
         WorldConfig.OreConfig diamond = new WorldConfig.OreConfig(
                 true, Material.DIAMOND_ORE, Material.DEEPSLATE_DIAMOND_ORE, true, -64, 16, 8, 5, 1.0);
-        WorldConfig.OreConfig debris = new WorldConfig.OreConfig(
-                true, Material.ANCIENT_DEBRIS, Material.AIR, true, 8, 22, 3, 2, 1.0);
 
         // Overworld hosts
-        assertEquals(
-                Material.DIAMOND_ORE,
-                CustomOrePopulator.resolveReplacementForHost(World.Environment.NORMAL, Material.STONE, diamond));
+        assertEquals(Material.DIAMOND_ORE, CustomOrePopulator.resolveReplacementForHost(Material.STONE, diamond));
         assertEquals(
                 Material.DEEPSLATE_DIAMOND_ORE,
-                CustomOrePopulator.resolveReplacementForHost(World.Environment.NORMAL, Material.DEEPSLATE, diamond));
-        assertNull(CustomOrePopulator.resolveReplacementForHost(World.Environment.NORMAL, Material.DIRT, diamond));
-
-        // Nether hosts
-        assertEquals(
-                Material.ANCIENT_DEBRIS,
-                CustomOrePopulator.resolveReplacementForHost(World.Environment.NETHER, Material.NETHERRACK, debris));
-        assertEquals(
-                Material.ANCIENT_DEBRIS,
-                CustomOrePopulator.resolveReplacementForHost(World.Environment.NETHER, Material.BLACKSTONE, debris));
-        assertNull(CustomOrePopulator.resolveReplacementForHost(World.Environment.NETHER, Material.STONE, debris));
+                CustomOrePopulator.resolveReplacementForHost(Material.DEEPSLATE, diamond));
+        assertNull(CustomOrePopulator.resolveReplacementForHost(Material.DIRT, diamond));
 
         // Strip replacements
+        assertEquals(Material.STONE, CustomOrePopulator.resolveStripReplacement(Material.DIAMOND_ORE, 10));
         assertEquals(
-                Material.STONE,
-                CustomOrePopulator.resolveStripReplacement(World.Environment.NORMAL, Material.DIAMOND_ORE, 10));
-        assertEquals(
-                Material.DEEPSLATE,
-                CustomOrePopulator.resolveStripReplacement(
-                        World.Environment.NORMAL, Material.DEEPSLATE_DIAMOND_ORE, -30));
-        assertEquals(
-                Material.NETHERRACK,
-                CustomOrePopulator.resolveStripReplacement(World.Environment.NETHER, Material.ANCIENT_DEBRIS, 15));
+                Material.DEEPSLATE, CustomOrePopulator.resolveStripReplacement(Material.DEEPSLATE_DIAMOND_ORE, -30));
 
-        CustomOrePopulator populator = new CustomOrePopulator(World.Environment.NORMAL, List.of(diamond));
+        CustomOrePopulator populator = new CustomOrePopulator(List.of(diamond));
         assertTrue(populator.getVanillaToStrip().contains(Material.DIAMOND_ORE));
         assertTrue(populator.getVanillaToStrip().contains(Material.DEEPSLATE_DIAMOND_ORE));
     }

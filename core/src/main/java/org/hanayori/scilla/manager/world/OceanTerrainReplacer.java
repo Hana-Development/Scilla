@@ -1,6 +1,7 @@
 package org.hanayori.scilla.manager.world;
 
 import org.bukkit.Material;
+import org.bukkit.NamespacedKey;
 import org.bukkit.block.Biome;
 import org.bukkit.generator.ChunkGenerator;
 import org.bukkit.generator.WorldInfo;
@@ -62,15 +63,11 @@ public class OceanTerrainReplacer {
     }
 
     static boolean isAquaticBiomeKey(String biomeKey) {
-        return AQUATIC_BIOME_KEYS.contains(normalizeKey(biomeKey));
-    }
-
-    private static String normalizeKey(String biomeKey) {
-        String key = biomeKey == null ? "" : biomeKey.trim().toLowerCase(Locale.ROOT);
-        if (key.startsWith("minecraft:")) {
-            key = key.substring("minecraft:".length());
+        if (biomeKey == null || biomeKey.isBlank()) {
+            return false;
         }
-        return key;
+        NamespacedKey parsed = NamespacedKey.fromString(biomeKey.trim().toLowerCase(Locale.ROOT));
+        return parsed != null && AQUATIC_BIOME_KEYS.contains(parsed.getKey());
     }
 
     static boolean isChunkInRange(int chunkX, int chunkZ, int range) {
