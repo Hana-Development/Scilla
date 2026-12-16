@@ -2,6 +2,8 @@ package org.hanayori.scilla.team;
 
 import lombok.Getter;
 import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.format.TextColor;
+import net.kyori.adventure.util.HSVLike;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.hanayori.aster.component.Inject;
@@ -17,9 +19,12 @@ import org.hanayori.scilla.utils.UHCUtils;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
+import java.util.concurrent.ThreadLocalRandom;
 import java.util.stream.Collectors;
 
 public class Team {
+
+    private static final float HUE_OFFSET = ThreadLocalRandom.current().nextFloat();
 
     @Inject
     private TeamService teamService;
@@ -34,6 +39,9 @@ public class Team {
     private final int id;
 
     @Getter
+    private final String color;
+
+    @Getter
     private Profile leader;
 
     private final List<UUID> members;
@@ -43,6 +51,7 @@ public class Team {
 
     public Team(int id, Profile leader) {
         this.id = id;
+        this.color = generateColor(id);
         this.leader = leader;
         this.members = new ArrayList<>(List.of(leader.getUniqueId()));
         this.storage = MetaStorage.create();
@@ -101,5 +110,15 @@ public class Team {
 
     public boolean isSame(Team team) {
         return team != null && this.id == team.getId();
+    }
+
+    static String generateColor(int id) {
+        return generateColor(id, HUE_OFFSET);
+    }
+
+    static String generateColor(int id, float hueOffset) {
+        // Random base offset per run + golden-angle spacing keeps teams both random and visually distinct.
+        float hue = (float) ((hueOffset + Math.abs((long) id) * 0.618033988749895) % 1.0);
+        return TextColor.color(HSVLike.hsvLike(hue, 0.72f, 0.95f)).asHexString();
     }
 }
