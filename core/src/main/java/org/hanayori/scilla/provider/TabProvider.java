@@ -6,6 +6,7 @@ import org.hanayori.aster.component.Service;
 import org.hanayori.aster.tab.TabAdapter;
 import org.hanayori.scilla.game.Game;
 import org.hanayori.scilla.game.GameService;
+import org.hanayori.scilla.game.GameState;
 import org.hanayori.scilla.team.Team;
 import org.hanayori.scilla.utils.UHCUtils;
 
@@ -33,16 +34,19 @@ public class TabProvider extends TabAdapter {
             return "<gray>[Spec] <player>";
         }
 
-        if (!isTeamGame()) {
-            return null;
+        if (isTeamGame()) {
+            Team team = UHCUtils.getTeam(player);
+            if (team != null) {
+                return "<" + team.getColor() + "><player>";
+            }
         }
 
-        Team team = UHCUtils.getTeam(player);
-        if (team == null) {
-            return null;
+        if (gameService.getRegistry() != null
+                && gameService.getRegistry().getState() == GameState.INGAME) {
+            return "<player>";
         }
 
-        return "<" + team.getColor() + "><player>";
+        return null;
     }
 
     @Override
