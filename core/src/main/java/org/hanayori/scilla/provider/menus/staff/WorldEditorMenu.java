@@ -10,7 +10,6 @@ import org.hanayori.aster.component.Inject;
 import org.hanayori.aster.item.ItemBuilder;
 import org.hanayori.aster.menu.MenuView;
 import org.hanayori.scilla.game.GameService;
-import org.hanayori.scilla.game.registry.GameRegistry;
 import org.hanayori.scilla.manager.WorldService;
 import org.hanayori.scilla.provider.menus.MenuItem;
 import org.hanayori.scilla.provider.menus.ScillaMenu;
@@ -109,32 +108,9 @@ public class WorldEditorMenu extends ScillaMenu {
                                 .build(),
                         (clickedPlayer, clickType) -> {
                             clickedPlayer.closeInventory();
-
-                            GameRegistry registry = gameService.getRegistry();
-                            World gameWorld = Bukkit.getWorld(registry.getUhcWorld());
-                            World netherWorld = Bukkit.getWorld(registry.getNetherWorld());
-
-                            if (gameWorld != null) {
-                                worldService.unloadWorld(gameWorld);
-                                worldService.deleteWorld(gameWorld.getName());
-                            }
-
-                            if (netherWorld != null) {
-                                worldService.unloadWorld(netherWorld);
-                                worldService.deleteWorld(netherWorld.getName());
-                            }
-
-                            worldService.createWorld(
-                                    registry.getUhcWorld(), World.Environment.NORMAL, WorldType.NORMAL);
-                            worldService.createWorld(
-                                    registry.getNetherWorld(), World.Environment.NETHER, WorldType.NORMAL);
-
+                            worldService.regenerateWorlds();
                             clickedPlayer.sendRichMessage(
-                                    "<green>Successfully regenerate game world and nether world!");
-
-                            worldService.loadWorld(
-                                    registry.getUhcWorld(),
-                                    gameService.getGame().getSetting().getBorderSize());
+                                    "<green>Successfully regenerated game world and nether world!");
                         }));
 
         buttons.put(

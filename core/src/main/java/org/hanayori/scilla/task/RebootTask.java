@@ -43,6 +43,7 @@ public class RebootTask extends AbstractScheduleTask {
 
         mainConfig.getWorld().setLoaded(false);
         mainConfig.getWorld().setPlayed(true);
+        mainConfig.save();
     }
 
     @Override
