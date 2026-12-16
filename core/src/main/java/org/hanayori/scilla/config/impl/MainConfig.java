@@ -1,15 +1,11 @@
 package org.hanayori.scilla.config.impl;
 
-import lombok.AllArgsConstructor;
 import lombok.Getter;
-import lombok.NoArgsConstructor;
 import lombok.Setter;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.inventory.ItemStack;
-import org.bukkit.potion.PotionEffect;
-import org.bukkit.potion.PotionEffectType;
 import org.hanayori.aster.component.Service;
 import org.hanayori.aster.config.Comment;
 import org.hanayori.aster.config.ConfigFile;
@@ -77,9 +73,6 @@ public final class MainConfig extends ConfigFile {
 
     @Comment("Manage whitelisted players or the whitelist status.")
     private WhiteList whiteList = new WhiteList();
-
-    @Comment("Customize your healing items (Golden Apple, Player Head, and Golden Head).")
-    private Healing healing = new Healing();
 
     @Comment("Settings related to chat format features.")
     private ChatFormat chatFormat = new ChatFormat();
@@ -226,67 +219,6 @@ public final class MainConfig extends ConfigFile {
 
         @Comment("A list of players who are pre-whitelisted.")
         private List<String> players = List.of("Lotiny", "MizukiRinka");
-    }
-
-    @Getter
-    public static class Healing {
-
-        @Comment("Settings for Golden Apples.")
-        private HealingItem goldenApple = new HealingItem(
-                false,
-                null,
-                null,
-                1.6F,
-                null,
-                List.of(
-                        new PotionEffect(PotionEffectType.REGENERATION, 200, 1),
-                        new PotionEffect(PotionEffectType.ABSORPTION, 3000, 0)));
-
-        @Comment("Settings for Player Heads.")
-        private HealingItem playerHead = new HealingItem(
-                false,
-                null,
-                null,
-                0.0F,
-                null,
-                List.of(
-                        new PotionEffect(PotionEffectType.SPEED, 280, 1),
-                        new PotionEffect(PotionEffectType.REGENERATION, 100, 1)));
-
-        @Comment("Settings for Golden Heads.")
-        private HealingItem goldenHead = new HealingItem(
-                true,
-                Material.PLAYER_HEAD,
-                "http://textures.minecraft.net/texture/2a26a2e579ad480e90f89ec04cda38e5662b95d113d6f2da34846f892ffc2e5b",
-                0.5F,
-                "<gold><bold>Golden Head</bold>",
-                List.of(
-                        new PotionEffect(PotionEffectType.REGENERATION, 200, 2),
-                        new PotionEffect(PotionEffectType.ABSORPTION, 3000, 0)));
-
-        @Getter
-        @AllArgsConstructor
-        @NoArgsConstructor
-        public static class HealingItem {
-
-            @Comment("If true, the custom potion effects below will be applied.")
-            private boolean enabled;
-
-            @Comment("The material for the Golden Head item (e.g., GOLDEN_APPLE, PLAYER_HEAD).")
-            private Material material;
-
-            @Comment("Skin URL for the head texture. This is only used if the material is set to PLAYER_HEAD.")
-            private String skinUrl;
-
-            @Comment("How long player consume this item in seconds (Only work on 1.21.4+).")
-            private float time;
-
-            @Comment("The display name of the item.")
-            private String name;
-
-            @Comment("Potion effects applied when this item is consumed.")
-            private List<PotionEffect> potionEffects;
-        }
     }
 
     @Getter

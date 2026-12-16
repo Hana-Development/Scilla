@@ -14,7 +14,6 @@ import org.bukkit.event.Listener;
 import org.bukkit.event.entity.PlayerDeathEvent;
 import org.bukkit.event.player.PlayerRespawnEvent;
 import org.bukkit.inventory.ItemStack;
-import org.bukkit.potion.PotionEffect;
 import org.hanayori.aster.component.Inject;
 import org.hanayori.aster.item.ItemBuilder;
 import org.hanayori.scilla.game.GameService;
@@ -28,7 +27,6 @@ import org.hanayori.scilla.team.TeamService;
 import org.hanayori.scilla.config.impl.MainConfig;
 import org.hanayori.scilla.provider.hotbar.HotBar;
 import org.hanayori.scilla.profile.ProfileService;
-import org.hanayori.scilla.utils.GoldenHead;
 import org.hanayori.scilla.utils.KeyEx;
 import org.hanayori.scilla.utils.Metadata;
 import org.hanayori.scilla.utils.PlayerUtils;
@@ -37,8 +35,6 @@ import org.hanayori.scilla.utils.TeamEx;
 import org.hanayori.aster.util.text.TextUtil;
 import org.hanayori.scilla.utils.UHCUtils;
 import org.hanayori.scilla.utils.elo.EloUtils;
-
-import java.util.List;
 
 public class PlayerDeathListener implements Listener {
 
@@ -59,17 +55,6 @@ public class PlayerDeathListener implements Listener {
 
     @Inject
     private HotBar hotBar;
-
-    private final boolean playerHeadEnabled;
-    private final float playerHeadConsumeTime;
-    private final List<PotionEffect> playerHeadConsumeEffects;
-
-    public PlayerDeathListener() {
-        MainConfig.Healing.HealingItem healingItem = mainConfig.getHealing().getPlayerHead();
-        this.playerHeadEnabled = healingItem.isEnabled();
-        this.playerHeadConsumeTime = healingItem.getTime();
-        this.playerHeadConsumeEffects = healingItem.getPotionEffects();
-    }
 
     @EventHandler(priority = EventPriority.HIGHEST)
     public void handlePlayerDeathEvent(PlayerDeathEvent event) {
@@ -213,11 +198,6 @@ public class PlayerDeathListener implements Listener {
 
     private void dropPlayerHead(Player player) {
         ItemStack itemToDrop = ItemBuilder.ofSkull(player.getName()).build();
-
-        if (playerHeadEnabled) {
-            GoldenHead.applyConsumable(itemToDrop, playerHeadConsumeTime, playerHeadConsumeEffects);
-        }
-
         UHCUtils.dropItem(player.getLocation(), itemToDrop);
     }
 

@@ -1,81 +1,87 @@
 package org.hanayori.scilla.utils;
 
+import com.destroystokyo.paper.profile.PlayerProfile;
 import io.papermc.paper.datacomponent.DataComponentTypes;
 import io.papermc.paper.datacomponent.item.Consumable;
+import io.papermc.paper.datacomponent.item.FoodProperties;
+import io.papermc.paper.datacomponent.item.ResolvableProfile;
 import io.papermc.paper.datacomponent.item.consumable.ConsumeEffect;
 import io.papermc.paper.datacomponent.item.consumable.ItemUseAnimation;
-import lombok.RequiredArgsConstructor;
+import lombok.SneakyThrows;
+import lombok.experimental.UtilityClass;
+import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.inventory.ItemStack;
-import org.bukkit.inventory.meta.components.FoodComponent;
 import org.bukkit.potion.PotionEffect;
-import org.hanayori.aster.component.DependsOn;
-import org.hanayori.aster.component.PostInit;
-import org.hanayori.aster.component.Service;
+import org.bukkit.potion.PotionEffectType;
+import org.bukkit.profile.PlayerTextures;
 import org.hanayori.aster.item.ItemBuilder;
-import org.hanayori.scilla.config.ConfigService;
-import org.hanayori.scilla.config.impl.MainConfig;
 
+import java.net.URI;
+import java.nio.charset.StandardCharsets;
 import java.util.List;
-import java.util.Objects;
+import java.util.UUID;
 
-@DependsOn(ConfigService.class)
-@Service
-@RequiredArgsConstructor
+@UtilityClass
+@SuppressWarnings("UnstableApiUsage")
 public class GoldenHead {
 
-    private static ItemStack cachedItem;
+    private final String DISPLAY_NAME = "<gold><bold>Golden Head</bold>";
+    private final String SKIN_URL =
+            "http://textures.minecraft.net/texture/2a26a2e579ad480e90f89ec04cda38e5662b95d113d6f2da34846f892ffc2e5b";
+    private final float CONSUME_SECONDS = 0.8F;
+    private final List<PotionEffect> EFFECTS = List.of(
+            new PotionEffect(PotionEffectType.REGENERATION, 100, 2),
+            new PotionEffect(PotionEffectType.ABSORPTION, 2400, 1));
 
-    private final MainConfig mainConfig;
+    private ItemStack cachedItem;
 
-    public static ItemStack getItem() {
+    public ItemStack getItem() {
+        if (cachedItem == null) {
+            cachedItem = createItem();
+        }
         return cachedItem.clone();
     }
 
-    public static boolean isGoldenHead(ItemStack item) {
+    public boolean isGoldenHead(ItemStack item) {
         return item != null && cachedItem != null && cachedItem.isSimilar(item);
     }
 
-    @PostInit
-    public void onPostInit() {
-        var config = mainConfig.getHealing().getGoldenHead();
-        Material material = config.getMaterial();
+    private ItemStack createItem() {
+        ItemStack item = ItemBuilder.of(Material.HONEY_BOTTLE)
+                .name(DISPLAY_NAME)
+                .build();
 
-        ItemBuilder builder;
-        if (material == Material.PLAYER_HEAD && config.getSkinUrl() != null) {
-            builder = ItemBuilder.of(Utilities.createSkull(config.getSkinUrl()));
-        } else {
-            builder = ItemBuilder.of(material);
-        }
-
-        ItemStack tempItem = builder.name(config.getName()).build();
-
-        Objects.requireNonNull(tempItem, "Failed to create a GoldenHead");
-
-        applyConsumable(tempItem, config.getTime(), config.getPotionEffects());
-
-        cachedItem = tempItem;
-    }
-
-    @SuppressWarnings("UnstableApiUsage")
-    public static void applyConsumable(ItemStack item, float time, List<PotionEffect> effects) {
-        item.editMeta(meta -> {
-            if (!meta.hasFood()) {
-                FoodComponent food = meta.getFood();
-                food.setCanAlwaysEat(true);
-                food.setNutrition(4);
-                food.setSaturation(9.6F);
-                meta.setFood(food);
-            }
-        });
-
+        item.setData(DataComponentTypes.ITEM_MODEL, Material.PLAYER_HEAD.getKey());
+        item.setData(DataComponentTypes.PROFILE, createProfile());
+        item.unsetData(DataComponentTypes.USE_REMAINDER);
+        item.setData(DataComponentTypes.MAX_STACK_SIZE, 64);
+        item.setData(
+                DataComponentTypes.FOOD,
+                FoodProperties.food()
+                        .canAlwaysEat(true)
+                        .nutrition(4)
+                        .saturation(9.6F)
+                        .build());
         item.setData(
                 DataComponentTypes.CONSUMABLE,
                 Consumable.consumable()
-                        .consumeSeconds(time)
+                        .consumeSeconds(CONSUME_SECONDS)
                         .animation(ItemUseAnimation.EAT)
                         .hasConsumeParticles(true)
-                        .addEffect(ConsumeEffect.applyStatusEffects(effects, 1))
+                        .addEffect(ConsumeEffect.applyStatusEffects(EFFECTS, 1.0F))
                         .build());
+
+        return item;
+    }
+
+    @SneakyThrows
+    private ResolvableProfile createProfile() {
+        PlayerProfile profile = Bukkit.createProfile(
+                UUID.nameUUIDFromBytes(SKIN_URL.getBytes(StandardCharsets.UTF_8)));
+        PlayerTextures textures = profile.getTextures();
+        textures.setSkin(URI.create(SKIN_URL).toURL());
+        profile.setTextures(textures);
+        return ResolvableProfile.resolvableProfile(profile);
     }
 }

@@ -119,8 +119,7 @@ public class Game {
             }
         });
 
-        if (!scenarioService.isEnabled("Custom Craft")
-                && mainConfig.getHealing().getGoldenHead().isEnabled()) {
+        if (!scenarioService.isEnabled("Custom Craft")) {
             gameService.addGoldenHeadRecipe();
         }
 

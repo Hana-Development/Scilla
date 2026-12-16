@@ -12,6 +12,7 @@ import org.hanayori.aster.item.ItemBuilder;
 import org.hanayori.scilla.scenario.Scenario;
 import org.hanayori.scilla.team.Team;
 import org.hanayori.scilla.scenario.annotations.IncompatibleWith;
+import org.hanayori.scilla.utils.GoldenHead;
 import org.hanayori.scilla.utils.UHCUtils;
 
 import java.util.UUID;
@@ -28,14 +29,16 @@ public class AbsorptionPartnerScenario extends Scenario {
     public ItemStack getIcon() {
         return ItemBuilder.of(Material.GOLDEN_CARROT)
                 .name("<#74D2ED>" + getName())
-                .lore("<gray>Whenever you eat a golden apple, your teammate", "<gray>will gain an absorption heart.")
+                .lore(
+                        "<gray>Whenever you eat a golden apple or golden head,",
+                        "<gray>your teammate will gain an absorption heart.")
                 .build();
     }
 
     @EventHandler
     public void handlePlayerItemConsume(PlayerItemConsumeEvent event) {
         ItemStack item = event.getItem();
-        if (item.getType() == Material.GOLDEN_APPLE) {
+        if (item.getType() == Material.GOLDEN_APPLE || GoldenHead.isGoldenHead(item)) {
             Player player = event.getPlayer();
             Team team = UHCUtils.getTeam(player);
             if (team != null) {
