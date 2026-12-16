@@ -1,0 +1,96 @@
+package org.hanayori.scilla.team;
+
+import lombok.Getter;
+import net.kyori.adventure.text.Component;
+import org.bukkit.Bukkit;
+import org.bukkit.entity.Player;
+import org.hanayori.scilla.Scilla;
+import org.hanayori.scilla.game.GameService;
+import org.hanayori.scilla.game.GameState;
+import org.hanayori.scilla.metadata.MetaStorage;
+import org.hanayori.scilla.profile.Profile;
+import org.hanayori.scilla.profile.ProfileService;
+import org.hanayori.scilla.utils.Message;
+import org.hanayori.scilla.utils.TeamEx;
+import org.hanayori.scilla.utils.UHCUtils;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.UUID;
+import java.util.stream.Collectors;
+
+public class Team {
+
+    @Getter
+    private final int id;
+
+    @Getter
+    private Profile leader;
+
+    private final List<UUID> members;
+
+    @Getter
+    private final MetaStorage storage;
+
+    public Team(int id, Profile leader) {
+        this.id = id;
+        this.leader = leader;
+        this.members = new ArrayList<>(List.of(leader.getUniqueId()));
+        this.storage = MetaStorage.create();
+        this.storage.put(TeamEx.TEAM_FILL, true);
+        this.storage.put(TeamEx.TEAM_KILLS, 0);
+        this.storage.put(TeamEx.TEAM_INVENTORY, Bukkit.createInventory(null, 27, Component.text("Team #" + id)));
+        Scilla.getService(TeamService.class).getTeams().put(id, this);
+    }
+
+    public void setLeader(Player player) {
+        this.leader = Scilla.getService(ProfileService.class).getProfile(player.getUniqueId());
+    }
+
+    public List<UUID> getMembers(boolean onlyAlive) {
+        if (onlyAlive) {
+            return this.members.stream().filter(UHCUtils::isAlive).collect(Collectors.toList());
+        } else {
+            return this.members;
+        }
+    }
+
+    public int getTeamKills() {
+        return this.storage.getOrThrow(TeamEx.TEAM_KILLS);
+    }
+
+    public void setTeamKills(int amount) {
+        this.storage.put(TeamEx.TEAM_KILLS, amount);
+    }
+
+    public void addMember(Player player) {
+        this.members.add(player.getUniqueId());
+        UHCUtils.setTeam(player, this);
+
+        if (Scilla.getService(GameService.class).getRegistry().getState() == GameState.INGAME) {
+            setTeamKills(UHCUtils.getGameKills(player));
+        }
+
+        sendMessage(Message.TEAM_MEMBER_JOINED.replace("<player>", player.getName()));
+    }
+
+    public void removeMember(Player player) {
+        sendMessage(Message.TEAM_MEMBER_LEFT.replace("<player>", player.getName()));
+
+        this.members.remove(player.getUniqueId());
+        UHCUtils.setTeam(player, null);
+    }
+
+    public void sendMessage(String message) {
+        for (UUID member : this.members) {
+            Player player = Bukkit.getPlayer(member);
+            if (player != null) {
+                player.sendRichMessage(message);
+            }
+        }
+    }
+
+    public boolean isSame(Team team) {
+        return team != null && this.id == team.getId();
+    }
+}

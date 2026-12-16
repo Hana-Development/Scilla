@@ -1,0 +1,35 @@
+name: Scilla
+version: '${version}'
+
+main: org.hanayori.scilla.Scilla
+api-version: '1.21.11'
+description: An open-sourced & powerful Minecraft UHC Plugin. Paper-only, supports 1.21.11 and 26.x+
+website: https://github.com/Hana-Development/Scilla
+authors: [ Lotiny ]
+
+dependencies:
+  server:
+    Aster:
+      load: BEFORE
+      required: true
+      join-classpath: true
+    Chunky:
+      load: BEFORE
+      required: true
+      join-classpath: true
+    PlaceholderAPI:
+      load: BEFORE
+      required: false
+      join-classpath: true
+    LuckPerms:
+      load: BEFORE
+      required: false
+      join-classpath: true
+    voicechat:
+      load: BEFORE
+      required: false
+      join-classpath: true
+    Apollo-Bukkit:
+      load: BEFORE
+      required: false
+      join-classpath: true

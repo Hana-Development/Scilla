@@ -1,0 +1,476 @@
+package org.hanayori.scilla.manager.border;
+
+import io.papermc.paper.threadedregions.scheduler.ScheduledTask;
+import lombok.Getter;
+import lombok.RequiredArgsConstructor;
+import lombok.Setter;
+import org.bukkit.Bukkit;
+import org.bukkit.Chunk;
+import org.bukkit.Location;
+import org.bukkit.Material;
+import org.bukkit.Tag;
+import org.bukkit.World;
+import org.bukkit.WorldBorder;
+import org.bukkit.block.Block;
+import org.bukkit.block.BlockFace;
+import org.bukkit.entity.LivingEntity;
+import org.bukkit.entity.Player;
+import org.hanayori.aster.component.PostDestroy;
+import org.hanayori.aster.component.PostInit;
+import org.hanayori.aster.component.Service;
+import org.hanayori.aster.schedule.Schedulers;
+import org.hanayori.scilla.api.event.ScillaBorderShrunkEvent;
+import org.hanayori.scilla.game.GameService;
+import org.hanayori.scilla.game.registry.CombatLogger;
+import org.hanayori.scilla.game.registry.GameRegistry;
+import org.hanayori.scilla.metadata.MetaKey;
+import org.hanayori.scilla.scenario.ScenarioService;
+import org.hanayori.scilla.team.Team;
+import org.hanayori.scilla.team.TeamService;
+import org.hanayori.scilla.config.impl.MainConfig;
+import org.hanayori.scilla.manager.WorldService;
+import org.hanayori.scilla.utils.Message;
+import org.hanayori.scilla.utils.Metadata;
+import org.hanayori.scilla.utils.Utilities;
+
+import java.util.List;
+import java.util.Objects;
+import java.util.UUID;
+import java.util.concurrent.ThreadLocalRandom;
+import java.util.concurrent.atomic.AtomicInteger;
+import java.util.concurrent.atomic.AtomicReference;
+
+@Getter
+@Service
+@RequiredArgsConstructor
+public class BorderService {
+
+    private final int BATCH_SIZE = 500;
+    private final int PROCESSING_DELAY_TICKS = 5;
+    private final MetaKey<Integer> BORDER_KEY = MetaKey.createIntegerKey("scilla:border-block");
+
+    private final GameService gameService;
+    private final TeamService teamService;
+    private final WorldService worldService;
+    private final ScenarioService scenarioService;
+    private final MainConfig mainConfig;
+
+    private int randomTeleport;
+    private int borderHeight;
+    private int borderInterval;
+    private int[] allowedBorderSizes;
+
+    @Setter
+    private boolean glassBorderEnabled;
+
+    @Setter
+    private Material visualBorderBlock;
+
+    @Setter
+    private boolean bedrockBorderEnabled;
+
+    @Setter
+    private Material borderBlock;
+
+    private boolean worldBorderEnabled;
+    private double worldBorderDamage;
+    private double worldBorderDamageBuffer;
+
+    @PostInit
+    public void onPostInit() {
+        MainConfig.Border border = mainConfig.getBorder();
+        this.randomTeleport = border.getRandomTeleport();
+        this.borderInterval = border.getInterval();
+        this.allowedBorderSizes =
+                border.getAllowedSize().stream().mapToInt(i -> i).toArray();
+
+        MainConfig.Border.BedrockBorder bedrock = border.getBedrockBorder();
+        this.bedrockBorderEnabled = bedrock.isEnabled();
+        this.borderBlock = bedrock.getBlock();
+        this.borderHeight = bedrock.getHeight();
+
+        MainConfig.Border.GlassBorder glass = border.getGlassBorder();
+        this.glassBorderEnabled = glass.isEnabled() && glass.getBlock() != Material.AIR;
+        this.visualBorderBlock = glass.getBlock();
+
+        MainConfig.Border.VisualBorder visual = border.getVisualBorder();
+        this.worldBorderEnabled = visual.isEnabled();
+        this.worldBorderDamage = visual.getDamage();
+        this.worldBorderDamageBuffer = visual.getDamageBuffer();
+    }
+
+    @PostDestroy
+    public void onPostDestroy() {
+        MainConfig.Border border = mainConfig.getBorder();
+
+        MainConfig.Border.BedrockBorder bedrock = border.getBedrockBorder();
+        bedrock.setEnabled(this.bedrockBorderEnabled);
+        bedrock.setBlock(this.borderBlock);
+        bedrock.setHeight(this.borderHeight);
+
+        MainConfig.Border.GlassBorder glass = border.getGlassBorder();
+        glass.setEnabled(this.glassBorderEnabled);
+        glass.setBlock(this.visualBorderBlock);
+
+        MainConfig.Border.VisualBorder visual = border.getVisualBorder();
+        visual.setEnabled(this.worldBorderEnabled);
+        visual.setDamage(this.worldBorderDamage);
+        visual.setDamageBuffer(this.worldBorderDamageBuffer);
+
+        mainConfig.save();
+    }
+
+    public void setBorderHeight(int height) {
+        this.borderHeight = Math.max(1, height);
+    }
+
+    public void setWorldBorderEnabled(boolean enabled) {
+        this.worldBorderEnabled = enabled;
+        refreshWorldBorders();
+    }
+
+    public void setWorldBorderDamage(double damage) {
+        this.worldBorderDamage = Math.max(0.0, Math.round(damage * 10.0) / 10.0);
+        refreshWorldBorders();
+    }
+
+    public void setWorldBorderDamageBuffer(double buffer) {
+        this.worldBorderDamageBuffer = Math.max(0.0, Math.round(buffer * 10.0) / 10.0);
+        refreshWorldBorders();
+    }
+
+    private void refreshWorldBorders() {
+        GameRegistry registry = gameService.getRegistry();
+        int borderSize = gameService.getGame().getSetting().getBorderSize();
+        setWorldBorder(registry.getUhcWorld(), borderSize);
+        if (gameService.getGame().getSetting().isNether()) {
+            setWorldBorder(registry.getNetherWorld(), borderSize / worldService.getNetherScale());
+        }
+    }
+
+    public void handleStartSeconds(int size) {
+        GameRegistry registry = gameService.getRegistry();
+
+        Utilities.broadcast(Message.BORDER_SHRUNK.replace("<size>", String.valueOf(size)));
+
+        World uhcWorld = Bukkit.getWorld(registry.getUhcWorld());
+        if (uhcWorld != null) {
+            shrinkBorder(uhcWorld, size);
+        }
+
+        if (gameService.getGame().getSetting().isNether()) {
+            World netherWorld = Bukkit.getWorld(registry.getNetherWorld());
+            if (netherWorld != null) {
+                shrinkBorder(netherWorld, size / 2);
+            }
+        }
+    }
+
+    public int getNextBorder() {
+        int currentBorder = gameService.getGame().getSetting().getBorderSize();
+
+        for (int i = 0; i < allowedBorderSizes.length; i++) {
+            if (allowedBorderSizes[i] == currentBorder) {
+                return i > 0 ? allowedBorderSizes[i - 1] : currentBorder;
+            }
+        }
+
+        return allowedBorderSizes[0];
+    }
+
+    private void shrinkBorder(World world, int size) {
+        String worldName = world.getName();
+        int lastBorderSize = allowedBorderSizes[0];
+        int netherBorderSize = 500;
+
+        Schedulers.getGlobalScheduler().run(() -> {
+            if (world.getEnvironment() != World.Environment.NORMAL) return;
+
+            shrinkBorder(worldName, size, getBorderHeight());
+            gameService.getGame().getSetting().setBorderSize(size);
+
+            if (size == netherBorderSize) {
+                World nether = Bukkit.getWorld(gameService.getRegistry().getNetherWorld());
+                if (nether != null) {
+                    for (Player player : nether.getPlayers()) {
+                        gameService.teleportToRandomLocation(player, netherBorderSize);
+                    }
+                    worldService.unloadWorld(nether);
+                }
+            } else if (size == 100 && !scenarioService.isEnabled("Permanight")) {
+                world.setTime(1000);
+                Utilities.setGameRule(world, "advance_time", false);
+                Utilities.broadcast("<#74D2ED>Permanently Day <#607B89>has been enabled!");
+            } else if (size == lastBorderSize
+                    && gameService.getGame().getSetting().isLastBorderFlat()) {
+                createFlatGround(world, lastBorderSize);
+                gameService.getRegistry().getAlivePlayers().stream()
+                        .map(Bukkit::getPlayer)
+                        .filter(Objects::nonNull)
+                        .filter(player -> player.getLocation().getBlockY() >= 60 && isInBorder(player, size))
+                        .forEach(player -> {
+                            Location location = player.getLocation();
+                            int highestY =
+                                    player.getWorld().getHighestBlockYAt(location.getBlockX(), location.getBlockZ());
+                            Location target = location.clone();
+                            target.setY(highestY);
+                            player.teleport(target);
+                        });
+
+                gameService.getRegistry().setCanShrink(false);
+            }
+
+            Schedulers.getGlobalScheduler().runLater(() -> setWorldBorder(world, size), 20L);
+
+            Bukkit.getPluginManager().callEvent(new ScillaBorderShrunkEvent(size, world));
+            checkBorder(size, world, size <= randomTeleport);
+        });
+    }
+
+    public void setWorldBorder(String worldName, int radius) {
+        World world = Bukkit.getWorld(worldName);
+        if (world != null) {
+            setWorldBorder(world, radius);
+        }
+    }
+
+    public void setWorldBorder(World world, int radius) {
+        WorldBorder border = world.getWorldBorder();
+        if (!worldBorderEnabled) {
+            border.reset();
+            return;
+        }
+        border.setCenter(0, 0);
+        border.setSize(radius * 2.0);
+        border.setDamageAmount(worldBorderDamage);
+        border.setDamageBuffer(worldBorderDamageBuffer);
+    }
+
+    private void createFlatGround(World world, int size) {
+        int minY = 54;
+        int maxY = 150;
+        Material bedrock = Material.BEDROCK;
+        Material grass = Material.GRASS_BLOCK;
+        Material air = Material.AIR;
+
+        int chunkMin = -size >> 4;
+        int chunkMax = size >> 4;
+
+        for (int chunkX = chunkMin; chunkX <= chunkMax; chunkX++) {
+            for (int chunkZ = chunkMin; chunkZ <= chunkMax; chunkZ++) {
+                Chunk chunk = world.getChunkAt(chunkX, chunkZ);
+
+                for (int cx = 0; cx < 16; cx++) {
+                    int worldX = (chunkX << 4) + cx;
+                    if (Math.abs(worldX) > size) continue;
+
+                    for (int cz = 0; cz < 16; cz++) {
+                        int worldZ = (chunkZ << 4) + cz;
+                        if (Math.abs(worldZ) > size) continue;
+
+                        for (int y = minY; y <= maxY; y++) {
+                            Block block = chunk.getBlock(cx, y, cz);
+                            if (y == minY) {
+                                block.setType(bedrock);
+                            } else if (y == minY + 1) {
+                                block.setType(grass);
+                            } else {
+                                block.setType(air);
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    private void checkBorder(int size, World world, boolean randomTeleportEnabled) {
+        GameRegistry registry = gameService.getRegistry();
+        int minCoord = -size + 5;
+        int maxCoord = size - 5;
+
+        if (randomTeleportEnabled) {
+            for (Team team : teamService.getTeams().values()) {
+                List<LivingEntity> outsideEntities = team.getMembers(true).stream()
+                        .map(uuid -> getLivingEntity(uuid, registry))
+                        .filter(Objects::nonNull)
+                        .filter(entity -> !isInBorder(entity, size)
+                                || (entity.getLocation().getBlockY() < 55 && size < 100))
+                        .toList();
+
+                if (outsideEntities.isEmpty()) continue;
+
+                int x = ThreadLocalRandom.current().nextInt(minCoord, maxCoord);
+                int z = ThreadLocalRandom.current().nextInt(minCoord, maxCoord);
+                int y = world.getHighestBlockYAt(x, z);
+                Location location = new Location(world, x, y + 2, z);
+
+                outsideEntities.forEach(entity -> teleportAndResetFallDistance(entity, location.clone()));
+            }
+        } else {
+            registry.getAlivePlayers().stream()
+                    .map(uuid -> getLivingEntity(uuid, registry))
+                    .filter(Objects::nonNull)
+                    .filter(entity -> !isInBorder(entity, size))
+                    .forEach(entity -> {
+                        Location loc = findLocation(entity, size).add(0, 2, 0);
+                        teleportAndResetFallDistance(entity, loc);
+                    });
+        }
+    }
+
+    private LivingEntity getLivingEntity(UUID uuid, GameRegistry registry) {
+        Player player = Bukkit.getPlayer(uuid);
+        if (player != null) {
+            return player;
+        }
+
+        CombatLogger logger = registry.getCombatLoggers().get(uuid);
+        return logger != null ? logger.getSpawnedEntity() : null;
+    }
+
+    private void teleportAndResetFallDistance(LivingEntity entity, Location location) {
+        if (entity != null && location != null) {
+            entity.teleport(location);
+            entity.setFallDistance(0);
+        }
+    }
+
+    private Location findLocation(LivingEntity entity, int size) {
+        if (entity == null) {
+            return null;
+        }
+
+        Location loc = entity.getLocation();
+        World world = loc.getWorld();
+        if (world == null) {
+            return loc;
+        }
+
+        int x = Math.clamp(loc.getBlockX(), -size + 3, size - 3);
+        int z = Math.clamp(loc.getBlockZ(), -size + 3, size - 3);
+        int y = world.getHighestBlockYAt(x, z);
+
+        return new Location(world, x, y, z);
+    }
+
+    public void shrinkBorder(String worldName, int radius, int blocksHigh) {
+        if (!bedrockBorderEnabled) return;
+        for (int i = 0; i < blocksHigh; i++) {
+            Schedulers.getGlobalScheduler().runLater(() -> addBorder(worldName, radius), Math.max(1L, i));
+        }
+    }
+
+    public void figureOutBlockToMakeBedrock(String worldName, int x, int z) {
+        World world = Bukkit.getWorld(worldName);
+        if (world == null) return;
+
+        Block block = world.getHighestBlockAt(x, z);
+        block = block.getRelative(BlockFace.UP);
+
+        Block below = block.getRelative(BlockFace.DOWN);
+        Material material = below.getType();
+        while (isBlockedWallBlocks(material) && below.getY() > 5) {
+            below = below.getRelative(BlockFace.DOWN);
+            material = below.getType();
+        }
+
+        Block toReplace = below.getRelative(BlockFace.UP);
+        while (Metadata.provideForBlock(toReplace).has(BORDER_KEY)) {
+            toReplace = toReplace.getRelative(BlockFace.UP);
+        }
+
+        placeBorderBlock(toReplace.getLocation());
+    }
+
+    private boolean isBlockedWallBlocks(Material material) {
+        return Tag.LEAVES.isTagged(material)
+                || Tag.LOGS.isTagged(material)
+                || Tag.FLOWERS.isTagged(material)
+                || material == Material.AIR
+                || material == Material.BROWN_MUSHROOM_BLOCK
+                || material == Material.RED_MUSHROOM_BLOCK
+                || material == Material.CACTUS
+                || material == Material.DEAD_BUSH
+                || material == Material.SUGAR_CANE
+                || material == Material.ICE
+                || material == Material.SNOW;
+    }
+
+    private void placeBorderBlock(Location location) {
+        Block block = location.getBlock();
+        block.setType(borderBlock != null ? borderBlock : Material.BEDROCK);
+        block.getState().update(false);
+        Metadata.provideForBlock(block).put(BORDER_KEY, 0);
+    }
+
+    private boolean isInBorder(LivingEntity entity, int size) {
+        Location loc = entity.getLocation();
+        double x = loc.getX();
+        double z = loc.getZ();
+        return Math.abs(x) <= size && Math.abs(z) <= size;
+    }
+
+    public void addBorder(String world, int radius) {
+        AtomicReference<ScheduledTask> taskRef = new AtomicReference<>();
+        AtomicInteger phase = new AtomicInteger(0);
+        AtomicInteger counter = new AtomicInteger(-radius);
+
+        ScheduledTask task = Schedulers.getGlobalScheduler()
+                .runTimer(
+                        () -> {
+                            int currentPhase = phase.get();
+                            int start = counter.get();
+                            int end = Math.min(start + BATCH_SIZE, radius);
+
+                            switch (currentPhase) {
+                                case 0 -> {
+                                    for (int z = start; z <= end; z++) {
+                                        figureOutBlockToMakeBedrock(world, -radius, z);
+                                    }
+                                    nextPhase(end, 1, counter, phase, radius);
+                                }
+                                case 1 -> {
+                                    for (int z = start; z <= end; z++) {
+                                        figureOutBlockToMakeBedrock(world, radius, z);
+                                    }
+                                    nextPhase(end, 2, counter, phase, radius);
+                                }
+                                case 2 -> {
+                                    for (int x = start; x <= end; x++) {
+                                        if (x != -radius && x != radius) {
+                                            figureOutBlockToMakeBedrock(world, x, -radius);
+                                        }
+                                    }
+                                    nextPhase(end, 3, counter, phase, radius - 1);
+                                }
+                                case 3 -> {
+                                    for (int x = start; x <= end; x++) {
+                                        if (x != -radius && x != radius) {
+                                            figureOutBlockToMakeBedrock(world, x, radius);
+                                        }
+                                    }
+
+                                    if (end >= radius - 1) {
+                                        taskRef.get().cancel();
+                                    } else {
+                                        counter.set(end + 1);
+                                    }
+                                }
+                            }
+                        },
+                        0L,
+                        PROCESSING_DELAY_TICKS);
+
+        taskRef.set(task);
+    }
+
+    private void nextPhase(int end, int nextPhase, AtomicInteger counter, AtomicInteger phase, int limit) {
+        if (end >= limit) {
+            phase.set(nextPhase);
+            counter.set(-limit);
+        } else {
+            counter.set(end + 1);
+        }
+    }
+}

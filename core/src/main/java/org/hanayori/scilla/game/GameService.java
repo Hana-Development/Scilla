@@ -1,0 +1,361 @@
+package org.hanayori.scilla.game;
+
+import lombok.Getter;
+import lombok.extern.slf4j.Slf4j;
+import org.bukkit.Bukkit;
+import org.bukkit.Location;
+import org.bukkit.Material;
+import org.bukkit.Sound;
+import org.bukkit.World;
+import org.bukkit.entity.Player;
+import org.hanayori.aster.component.DependsOn;
+import org.hanayori.aster.component.Inject;
+import org.hanayori.aster.component.PostInit;
+import org.hanayori.aster.component.Service;
+import org.hanayori.aster.nametag.NameTagService;
+import org.hanayori.aster.schedule.Schedulers;
+import org.hanayori.scilla.api.event.ScillaFinalHealEvent;
+import org.hanayori.scilla.api.event.ScillaGracePeriodEndEvent;
+import org.hanayori.scilla.game.registry.CombatLogger;
+import org.hanayori.scilla.game.registry.GameRegistry;
+import org.hanayori.scilla.profile.Profile;
+import org.hanayori.scilla.profile.StatType;
+import org.hanayori.scilla.scenario.Scenario;
+import org.hanayori.scilla.scenario.ScenarioService;
+import org.hanayori.scilla.team.Team;
+import org.hanayori.scilla.team.TeamService;
+import org.hanayori.scilla.config.ConfigService;
+import org.hanayori.scilla.config.impl.MainConfig;
+import org.hanayori.scilla.config.impl.UHCConfig;
+import org.hanayori.scilla.customitem.CustomItemRecipeCreatorImpl;
+import org.hanayori.scilla.hook.PluginHookService;
+import org.hanayori.scilla.hook.impl.apollo.ApolloHook;
+import org.hanayori.scilla.provider.VisibilityService;
+import org.hanayori.scilla.profile.ProfileService;
+import org.hanayori.scilla.task.AnnounceTask;
+import org.hanayori.scilla.utils.GoldenHead;
+import org.hanayori.scilla.utils.KeyEx;
+import org.hanayori.scilla.utils.Metadata;
+import org.hanayori.scilla.utils.PlayerUtils;
+import org.hanayori.scilla.utils.Snapshot;
+import org.hanayori.scilla.utils.TeamEx;
+import org.hanayori.scilla.utils.UHCUtils;
+import org.hanayori.scilla.utils.Utilities;
+import org.hanayori.scilla.utils.cooldown.CombatLoggerCooldown;
+
+import java.time.LocalDate;
+import java.util.Map;
+import java.util.Optional;
+import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.ThreadLocalRandom;
+
+@DependsOn(ConfigService.class)
+@Service
+@Slf4j
+public class GameService {
+
+    @Inject
+    private TeamService teamService;
+
+    @Inject
+    private PluginHookService pluginHookService;
+
+    @Inject
+    private ScenarioService scenarioService;
+
+    @Inject
+    private ProfileService profileService;
+
+    @Inject
+    private NameTagService nameTagService;
+
+    @Inject
+    private VisibilityService visibilityService;
+
+    @Inject
+    private MainConfig mainConfig;
+
+    @Inject
+    private UHCConfig uhcConfig;
+
+    @Getter
+    private final Map<UUID, GameSetting> gameSettingMap = new ConcurrentHashMap<>();
+
+    @Getter
+    private GameRegistry registry;
+
+    @Getter
+    private Game game;
+
+    private UUID settingToLoad;
+
+    @Getter
+    private CombatLoggerCooldown combatLoggerCooldown;
+
+    @PostInit
+    public void onPostInit() {
+        this.registry = new GameRegistry(mainConfig);
+        this.combatLoggerCooldown =
+                new CombatLoggerCooldown((mainConfig.getLogoutTimer() * 60L) * 1000L, CombatLogger::remove);
+        setupScoreboardTask();
+
+        scenarioService.registerScenarios();
+        loadSettings();
+        loadGame(settingToLoad);
+
+        if (mainConfig.getAutoStart().isEnabled()
+                && mainConfig.getAutoStart().getAnnounce().isEnabled()) {
+            new AnnounceTask().run(true, 20L);
+        }
+    }
+
+    private void setupScoreboardTask() {
+        Schedulers.getGlobalScheduler()
+                .runTimer(
+                        () -> {
+                            if (Bukkit.getOnlinePlayers().isEmpty()) {
+                                return;
+                            }
+
+                            visibilityService.updateAll();
+                            if (mainConfig.getNameTag().isEnabled()) {
+                                nameTagService.updateAll();
+                            }
+
+                            ApolloHook apolloHook = pluginHookService.getApolloHook();
+                            if (apolloHook != null) {
+                                teamService.getTeams().values().forEach(apolloHook::refreshTeam);
+                            }
+                        },
+                        20L,
+                        20L);
+    }
+
+    private void loadSettings() {
+        for (Map.Entry<UUID, UHCConfig.GameConfig> entry :
+                uhcConfig.getGameConfig().entrySet()) {
+            UUID id = entry.getKey();
+            UHCConfig.GameConfig gameConfig = entry.getValue();
+
+            GameSetting loadedSetting = new GameSetting(id);
+            loadedSetting.setConfigName(gameConfig.getName());
+            loadedSetting.setSavedBy(gameConfig.getSavedBy());
+            loadedSetting.setSavedDate(gameConfig.getSavedDate().toString());
+            loadedSetting.setTeamSize(gameConfig.getSetting().getTeamSize());
+            loadedSetting.setFinalHeal(gameConfig.getSetting().getFinalHeal());
+            loadedSetting.setGracePeriod(gameConfig.getSetting().getGracePeriod());
+            loadedSetting.setBorderSize(gameConfig.getSetting().getBorderSize());
+            loadedSetting.setFirstShrink(gameConfig.getSetting().getFirstShrink());
+            loadedSetting.setNetherTime(gameConfig.getSetting().getNetherTime());
+            loadedSetting.setAppleRate(gameConfig.getSetting().getAppleRate());
+            loadedSetting.setLastBorderFlat(gameConfig.getSetting().isLastBorderFlat());
+            loadedSetting.setLateScatter(gameConfig.getSetting().isLateScatter());
+            loadedSetting.setShears(gameConfig.getSetting().isShears());
+            loadedSetting.setGodApple(gameConfig.getSetting().isGodApple());
+            loadedSetting.setPearlDamage(gameConfig.getSetting().isEnderPearlDamage());
+            loadedSetting.setChatBeforePvp(gameConfig.getSetting().isChatBeforePvp());
+            loadedSetting.setNether(gameConfig.getSetting().isNether());
+            loadedSetting.setBedBomb(gameConfig.getSetting().isBedBomb());
+            loadedSetting.setSpeed1(gameConfig.getPotion().isSpeed1());
+            loadedSetting.setSpeed2(gameConfig.getPotion().isSpeed2());
+            loadedSetting.setStrength1(gameConfig.getPotion().isStrength1());
+            loadedSetting.setStrength2(gameConfig.getPotion().isStrength2());
+            loadedSetting.setPoison(gameConfig.getPotion().isPoison());
+            loadedSetting.setInvisible(gameConfig.getPotion().isInvisible());
+            loadedSetting.setEnabledScenarios(gameConfig.getScenarios());
+            loadedSetting.setDef(gameConfig.isDefault());
+            loadedSetting.setLoaded(gameConfig.isDefault());
+
+            if (loadedSetting.isLoaded()) {
+                settingToLoad = id;
+            }
+            this.gameSettingMap.put(id, loadedSetting);
+        }
+    }
+
+    public void loadGame(UUID configId) {
+        GameSetting loadedSetting = this.gameSettingMap.get(configId);
+        if (loadedSetting == null) {
+            log.warn("Failed to find game with ID '{}' in games list.", configId);
+            return;
+        }
+
+        this.game = new Game(loadedSetting);
+
+        scenarioService
+                .getEnabledScenarios()
+                .forEach(scenario -> scenarioService.disable(scenario, this, Bukkit.getConsoleSender(), false));
+
+        loadedSetting.getEnabledScenarios().forEach(s -> {
+            Scenario scenario = scenarioService.getScenario(s);
+            if (scenario == null) {
+                log.warn("Failed to find Scenario '{}' in scenarios list.", s);
+                return;
+            }
+
+            scenarioService.enable(scenario, this, Bukkit.getConsoleSender(), false);
+        });
+
+        log.info("Loaded game ID: {}!", loadedSetting.getConfigId());
+    }
+
+    public void saveGame(GameSetting setting) {
+        uhcConfig
+                .getGameConfig()
+                .put(
+                        setting.getConfigId(),
+                        new UHCConfig.GameConfig(
+                                setting.getConfigName(),
+                                setting.isDef(),
+                                setting.getEnabledScenarios(),
+                                new UHCConfig.Potion(
+                                        setting.isSpeed1(),
+                                        setting.isSpeed2(),
+                                        setting.isStrength1(),
+                                        setting.isStrength2(),
+                                        setting.isPoison(),
+                                        setting.isInvisible()),
+                                new UHCConfig.Setting(
+                                        setting.getTeamSize(),
+                                        setting.getFinalHeal(),
+                                        setting.getGracePeriod(),
+                                        setting.getBorderSize(),
+                                        setting.getFirstShrink(),
+                                        setting.isLastBorderFlat(),
+                                        setting.getAppleRate(),
+                                        setting.isShears(),
+                                        setting.isLateScatter(),
+                                        setting.isGodApple(),
+                                        setting.isPearlDamage(),
+                                        setting.isChatBeforePvp(),
+                                        setting.isNether(),
+                                        setting.getNetherTime(),
+                                        setting.isBedBomb()),
+                                setting.getSavedBy(),
+                                LocalDate.parse(setting.getSavedDate())));
+        uhcConfig.save();
+    }
+
+    public void addGoldenHeadRecipe() {
+        Bukkit.getServer()
+                .addRecipe(CustomItemRecipeCreatorImpl.shaped(
+                        "golden-head",
+                        GoldenHead.getItem(),
+                        "AAAABAAAA",
+                        Map.of('A', Material.GOLD_INGOT, 'B', Material.PLAYER_HEAD)));
+    }
+
+    public void registerPlayerDeath(Player player) {
+        Snapshot snapshot = new Snapshot(player.getUniqueId());
+        snapshot.setLevel(player.getLevel());
+        snapshot.setExp(player.getExp());
+        snapshot.setHealth(player.getHealth());
+        snapshot.setMaxHealth(PlayerUtils.getMaxHealth(player));
+        snapshot.setItems(player.getInventory().getContents());
+        snapshot.setArmors(player.getInventory().getArmorContents());
+        snapshot.setLocation(player.getLocation());
+        snapshot.setTeam(UHCUtils.getTeam(player));
+        snapshot.getEffects().addAll(player.getActivePotionEffects());
+
+        Metadata.provideForPlayer(player).put(KeyEx.SNAPSHOT_KEY, snapshot);
+    }
+
+    public Location findSafeScatterLocation(World world, int size) {
+        int x;
+        int z;
+        int y;
+
+        do {
+            x = ThreadLocalRandom.current().nextInt(-size + 1, size - 1);
+            z = ThreadLocalRandom.current().nextInt(-size + 1, size - 1);
+            y = world.getHighestBlockYAt(x, z);
+        } while (y <= 55 || y >= 80);
+
+        return new Location(world, x, y, z);
+    }
+
+    public void teleportToRandomLocation(Player player, int size) {
+        World world = Bukkit.getWorld(registry.getUhcWorld());
+        if (world != null) {
+            int x = ThreadLocalRandom.current().nextInt(-size, size);
+            int z = ThreadLocalRandom.current().nextInt(-size, size);
+            int y = world.getHighestBlockYAt(x, z);
+
+            Location location = new Location(world, x, y, z);
+            UHCUtils.getTeam(player).getStorage().put(TeamEx.SCATTER_LOCATION, location);
+            player.teleport(location);
+        }
+    }
+
+    public boolean checkWinner() {
+        if (registry.getState() != GameState.INGAME) {
+            return false;
+        }
+
+        Map<Integer, Team> teams = teamService.getTeams();
+        if (teams.size() != 1) {
+            return false;
+        }
+
+        this.game.stop();
+        return true;
+    }
+
+    public void executeFinalHeal() {
+        this.registry.getAlivePlayers().forEach(uuid -> {
+            Player player = Bukkit.getPlayer(uuid);
+            if (player != null) {
+                PlayerUtils.healPlayer(player);
+                player.setFoodLevel(20);
+            }
+        });
+        this.registry.setFinalHealHappened(true);
+        PlayerUtils.playSound(Sound.ENTITY_EXPERIENCE_ORB_PICKUP);
+        Utilities.broadcast("<#74D2ED>All players have been healed.");
+
+        Schedulers.getGlobalScheduler()
+                .run(() -> Bukkit.getPluginManager().callEvent(new ScillaFinalHealEvent()));
+    }
+
+    public void endGracePeriod() {
+        this.registry.setPvpEnabled(true);
+
+        PlayerUtils.playSound(Sound.ENTITY_EXPERIENCE_ORB_PICKUP);
+        Utilities.broadcast("<#74D2ED>PvP is now enabled.");
+
+        if (!this.game.getSetting().isChatBeforePvp() && this.registry.isChatMuted()) {
+            this.registry.setChatMuted(false);
+            Utilities.broadcast("<green>The chat is now un-muted!");
+        }
+
+        Schedulers.getGlobalScheduler()
+                .runLater(() -> Bukkit.getPluginManager().callEvent(new ScillaGracePeriodEndEvent()), 1L);
+    }
+
+    public Optional<CombatLogger> findCombatLogger(Player player) {
+        if (player == null) {
+            return Optional.empty();
+        }
+
+        return registry.getCombatLoggers().values().stream()
+                .filter(combatLogger -> combatLogger.getPlayerUniqueId().equals(player.getUniqueId()))
+                .findFirst();
+    }
+
+    public void disqualifyPlayer(UUID uuid) {
+        Profile profile = profileService.getProfile(uuid);
+        Team team =
+                Metadata.provideForPlayer(uuid).getOrThrow(KeyEx.SNAPSHOT_KEY).getTeam();
+
+        this.registry.getPlayers().replace(uuid, false);
+
+        if (team.getMembers(true).isEmpty()) {
+            teamService.getTeams().remove(team.getId());
+        }
+        profile.getStats(StatType.DEATHS).increase();
+
+        Utilities.broadcast(profile.getName() + " has died");
+        checkWinner();
+    }
+}
