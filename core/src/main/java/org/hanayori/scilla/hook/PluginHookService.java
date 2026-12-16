@@ -12,6 +12,7 @@ import org.hanayori.scilla.hook.impl.placeholderapi.PlaceholderAPISupport;
 import org.hanayori.scilla.hook.impl.rank.LuckPermsHook;
 import org.hanayori.scilla.hook.impl.rank.RankHook;
 import org.hanayori.scilla.hook.impl.svc.SVCHook;
+import org.hanayori.scilla.hook.impl.svc.SVCSupport;
 
 @Getter
 @Service
@@ -20,7 +21,7 @@ public class PluginHookService {
     private ApolloHook apolloHook;
     private PlaceholderAPISupport placeholderApi;
     private ChunkyHook chunkyHook;
-    private SVCHook svcHook;
+    private SVCSupport svcHook;
     private RankHook rankHook = RankHook.EMPTY;
 
     @PostInit

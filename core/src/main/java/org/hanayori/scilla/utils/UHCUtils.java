@@ -17,7 +17,7 @@ import org.hanayori.scilla.profile.Stats;
 import org.hanayori.scilla.scenario.ScenarioService;
 import org.hanayori.scilla.team.Team;
 import org.hanayori.scilla.hook.PluginHookService;
-import org.hanayori.scilla.hook.impl.svc.SVCHook;
+import org.hanayori.scilla.hook.impl.svc.SVCSupport;
 import org.hanayori.scilla.kit.Kit;
 import org.hanayori.scilla.kit.KitService;
 import org.hanayori.scilla.utils.cooldown.CombatCooldown;
@@ -138,7 +138,7 @@ public class UHCUtils {
             Metadata.provideForPlayer(player).put(KeyEx.TEAM_KEY, team);
         }
 
-        SVCHook svcHook = instance.pluginHookService.getSvcHook();
+        SVCSupport svcHook = instance.pluginHookService.getSvcHook();
         if (svcHook != null) {
             if (team == null) {
                 svcHook.leaveTeamGroup(player.getUniqueId());

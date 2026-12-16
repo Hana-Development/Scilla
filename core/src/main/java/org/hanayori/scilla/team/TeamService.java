@@ -10,7 +10,7 @@ import org.hanayori.scilla.profile.Profile;
 import org.hanayori.scilla.team.invitation.TeamInvitation;
 import org.hanayori.scilla.team.invitation.TeamInvitationCooldown;
 import org.hanayori.scilla.hook.PluginHookService;
-import org.hanayori.scilla.hook.impl.svc.SVCHook;
+import org.hanayori.scilla.hook.impl.svc.SVCSupport;
 import org.hanayori.scilla.profile.ProfileService;
 import org.hanayori.scilla.utils.Message;
 import org.hanayori.scilla.utils.UHCUtils;
@@ -80,7 +80,7 @@ public class TeamService {
 
         teams.remove(team.getId());
 
-        SVCHook svcHook = pluginHookService.getSvcHook();
+        SVCSupport svcHook = pluginHookService.getSvcHook();
         if (svcHook != null) {
             svcHook.removeTeamGroup(team.getId());
         }
