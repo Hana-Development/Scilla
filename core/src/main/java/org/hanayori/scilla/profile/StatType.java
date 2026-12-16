@@ -1,6 +1,7 @@
 package org.hanayori.scilla.profile;
 
-import org.bukkit.Material;
+import lombok.Getter;
+import lombok.RequiredArgsConstructor;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -11,14 +12,16 @@ import java.util.Map;
 /**
  * Tracked player statistic categories.
  */
+@Getter
+@RequiredArgsConstructor
 public enum StatType {
-    ELO("ELO", "ELO", Material.EXPERIENCE_BOTTLE),
-    WINS("Wins", "Wins", Material.NETHER_STAR),
-    KILLS("Kills", "Kills", Material.IRON_SWORD),
-    DEATHS("Deaths", "Deaths", Material.SKELETON_SKULL),
-    GAME_PLAYED("Game Played", "Games", Material.CHEST),
-    TOTAL_DAMAGE("Total Damage", "Damage", Material.REDSTONE),
-    DIAMOND_MINED("Diamond Mined", "Diamonds", Material.DIAMOND_ORE);
+    ELO("ELO", "ELO"),
+    WINS("Wins", "Wins"),
+    KILLS("Kills", "Kills"),
+    DEATHS("Deaths", "Deaths"),
+    GAME_PLAYED("Game Played", "Games"),
+    TOTAL_DAMAGE("Total Damage", "Damage"),
+    DIAMOND_MINED("Diamond Mined", "Diamonds");
 
     private static final Map<String, StatType> BY_DATA = new HashMap<>();
 
@@ -28,36 +31,8 @@ public enum StatType {
         }
     }
 
-    private final String displayName;
-    private final String unit;
-    private final Material material;
-
-    StatType(String displayName, String unit, Material material) {
-        this.displayName = displayName;
-        this.unit = unit;
-        this.material = material;
-    }
-
-    /**
-     * @return the human-readable display name for this stat type
-     */
-    public @NotNull String getDisplayName() {
-        return this.displayName;
-    }
-
-    /**
-     * @return the unit label shown next to values on leaderboards
-     */
-    public @NotNull String getUnit() {
-        return this.unit;
-    }
-
-    /**
-     * @return the icon material representing this stat type in menus
-     */
-    public @NotNull Material getMaterial() {
-        return this.material;
-    }
+    private final @NotNull String displayName;
+    private final @NotNull String unit;
 
     /**
      * Looks up a {@link StatType} by its lowercase storage key (e.g. {@code "kills"}).

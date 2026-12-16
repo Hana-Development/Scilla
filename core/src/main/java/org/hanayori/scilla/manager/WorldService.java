@@ -59,21 +59,7 @@ public class WorldService {
     }
 
     public void setupWorlds() {
-        GameRegistry registry = gameService.getRegistry();
-
-        if (mainConfig.getWorld().isPlayed()) {
-            deleteWorld(registry.getUhcWorld());
-            deleteWorld(registry.getNetherWorld());
-        }
-
-        createWorld(registry.getUhcWorld(), World.Environment.NORMAL, WorldType.NORMAL);
-        createWorld(registry.getNetherWorld(), World.Environment.NETHER, WorldType.NORMAL);
-
-        if (!mainConfig.getWorld().isLoaded()) {
-            int borderSize = gameService.getGame().getSetting().getBorderSize();
-            int configSize = mainConfig.getPreGenerateWorldSize();
-            loadWorld(registry.getUhcWorld(), configSize == -1 ? borderSize : configSize);
-        }
+        recreateGameWorlds(mainConfig.getWorld().isPlayed(), !mainConfig.getWorld().isLoaded());
 
         World world = LocationEx.LOBBY.getLocation().getWorld();
         if (world != null) {
@@ -186,7 +172,7 @@ public class WorldService {
 
     private Set<Path> collectWorldPaths(String worldName) {
         Set<Path> targetPaths = new LinkedHashSet<>();
-        Path dimensionPath = resolveDimensionPath(getLevelDirectoryOrNull(), worldName);
+        Path dimensionPath = resolveDimensionPath(Bukkit.getServer().getLevelDirectory(), worldName);
         if (dimensionPath != null) {
             targetPaths.add(dimensionPath.toAbsolutePath().normalize());
         }
@@ -195,21 +181,28 @@ public class WorldService {
     }
 
     public void regenerateWorlds() {
-        GameRegistry registry = gameService.getRegistry();
-
         mainConfig.getWorld().setLoaded(false);
         mainConfig.getWorld().setPlayed(true);
         mainConfig.save();
 
-        deleteWorld(registry.getUhcWorld());
-        deleteWorld(registry.getNetherWorld());
+        recreateGameWorlds(true, true);
+    }
+
+    private void recreateGameWorlds(boolean deleteExisting, boolean pregenerate) {
+        GameRegistry registry = gameService.getRegistry();
+        if (deleteExisting) {
+            deleteWorld(registry.getUhcWorld());
+            deleteWorld(registry.getNetherWorld());
+        }
 
         createWorld(registry.getUhcWorld(), World.Environment.NORMAL, WorldType.NORMAL);
         createWorld(registry.getNetherWorld(), World.Environment.NETHER, WorldType.NORMAL);
 
-        int borderSize = gameService.getGame().getSetting().getBorderSize();
-        int configSize = mainConfig.getPreGenerateWorldSize();
-        loadWorld(registry.getUhcWorld(), configSize == -1 ? borderSize : configSize);
+        if (pregenerate) {
+            int borderSize = gameService.getGame().getSetting().getBorderSize();
+            int configSize = mainConfig.getPreGenerateWorldSize();
+            loadWorld(registry.getUhcWorld(), configSize == -1 ? borderSize : configSize);
+        }
     }
 
     public void clearEntities(World world) {
@@ -224,14 +217,6 @@ public class WorldService {
         }
         String normalizedKey = worldName.toLowerCase(Locale.ENGLISH).replace(" ", "_");
         return levelDirectory.resolve("dimensions").resolve("minecraft").resolve(normalizedKey);
-    }
-
-    private Path getLevelDirectoryOrNull() {
-        try {
-            return Bukkit.getServer().getLevelDirectory();
-        } catch (NoSuchMethodError ignored) {
-            return null;
-        }
     }
 
     private void evacuatePlayers(World world) {

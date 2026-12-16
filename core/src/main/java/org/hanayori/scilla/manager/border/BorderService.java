@@ -252,7 +252,7 @@ public class BorderService implements Listener {
                 gameService.getRegistry().setCanShrink(false);
             }
 
-            Schedulers.getGlobalScheduler().runLater(() -> setWorldBorder(world, size), 20L);
+            Schedulers.getGlobalScheduler().runLater(() -> setWorldBorder(worldName, size), 20L);
 
             Bukkit.getPluginManager().callEvent(new ScillaBorderShrunkEvent(size, world));
             checkBorder(size, world, size <= randomTeleport);
@@ -270,13 +270,6 @@ public class BorderService implements Listener {
                 syncWorldBorder(player);
             }
         }
-    }
-
-    public void setWorldBorder(World world, int radius) {
-        if (world == null) {
-            return;
-        }
-        setWorldBorder(world.getName(), radius);
     }
 
     public void syncWorldBorder(Player player) {

@@ -117,18 +117,16 @@ public class LeaderboardDialog {
                 default -> "<#41C3E0>";
             };
 
+            String entry;
             if (i < topList.size()) {
                 Profile profile = topList.get(i);
                 String name = profile.getName() != null ? profile.getName() : "Unknown";
                 int value = profile.getStats(statType).getAmount();
-                dialogLines.add(DialogLine.of(
-                        rankColor + "#" + rank + "<reset> <head:" + name + "> <white>" + name
-                                + " <gray>- <white>" + String.format("%,d", value) + " " + statType.getUnit()));
+                entry = "<head:" + name + "> <white>" + name + " <gray>- <white>" + String.format("%,d", value);
             } else {
-                dialogLines.add(DialogLine.of(
-                        rankColor + "#" + rank + "<reset> <head:entity/player/slim/alex> <gray>--- <dark_gray>- <gray>--- "
-                                + statType.getUnit()));
+                entry = "<head:entity/player/slim/alex> <gray>--- <dark_gray>- <gray>---";
             }
+            dialogLines.add(DialogLine.of(rankColor + "#" + rank + "<reset> " + entry + " " + statType.getUnit()));
         }
 
         return dialogLines;
