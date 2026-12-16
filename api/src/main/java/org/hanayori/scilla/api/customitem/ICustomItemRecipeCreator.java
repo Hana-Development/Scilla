@@ -1,10 +1,14 @@
-package me.lotiny.misty.api.customitem;
+package org.hanayori.scilla.api.customitem;
 
 import org.bukkit.inventory.Recipe;
+import org.jetbrains.annotations.NotNull;
 
 import java.util.Map;
 
-public interface CustomItemRecipeCreator {
+/**
+ * Helper for creating Bukkit shaped and shapeless recipes for a {@link CustomItem}.
+ */
+public interface ICustomItemRecipeCreator {
 
     /**
      * Builds a shaped recipe for the associated custom item.
@@ -13,7 +17,7 @@ public interface CustomItemRecipeCreator {
      * @param ingredients the ingredient mapping
      * @return the resulting shaped recipe
      */
-    Recipe createShaped(String shape, Map<Character, Object> ingredients);
+    @NotNull Recipe createShaped(@NotNull String shape, @NotNull Map<Character, Object> ingredients);
 
     /**
      * Builds a shapeless recipe for the associated custom item.
@@ -21,5 +25,5 @@ public interface CustomItemRecipeCreator {
      * @param ingredients the ingredient mapping
      * @return the resulting shapeless recipe
      */
-    Recipe createShapeless(Map<Object, Integer> ingredients);
+    @NotNull Recipe createShapeless(@NotNull Map<Object, Integer> ingredients);
 }

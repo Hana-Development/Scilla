@@ -1,14 +1,21 @@
-package me.lotiny.misty.api.customitem;
+package org.hanayori.scilla.api.customitem;
 
-import lombok.Getter;
-
-@Getter
+/**
+ * Defines how many times a player may craft a {@link CustomItem}.
+ */
 public final class CraftLimit {
 
     private final int amount;
 
     private CraftLimit(int amount) {
         this.amount = amount;
+    }
+
+    /**
+     * @return the maximum number of crafts allowed per player, or {@code -1} if unique
+     */
+    public int getAmount() {
+        return this.amount;
     }
 
     /**
@@ -31,7 +38,7 @@ public final class CraftLimit {
     }
 
     /**
-     * @return {@code true} if the item may only be crafted once per player.
+     * @return {@code true} if the item may only be crafted once per player
      */
     public boolean isUnique() {
         return this.amount == -1;
