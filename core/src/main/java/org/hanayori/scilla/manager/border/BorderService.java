@@ -13,7 +13,6 @@ import org.bukkit.Tag;
 import org.bukkit.World;
 import org.bukkit.WorldBorder;
 import org.bukkit.block.Block;
-import org.bukkit.block.BlockFace;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
@@ -32,22 +31,28 @@ import org.hanayori.scilla.game.GameService;
 import org.hanayori.scilla.game.GameState;
 import org.hanayori.scilla.game.registry.CombatLogger;
 import org.hanayori.scilla.game.registry.GameRegistry;
-import org.hanayori.scilla.metadata.MetaKey;
 import org.hanayori.scilla.scenario.ScenarioService;
 import org.hanayori.scilla.team.Team;
 import org.hanayori.scilla.team.TeamService;
 import org.hanayori.scilla.config.impl.MainConfig;
 import org.hanayori.scilla.manager.WorldService;
 import org.hanayori.scilla.utils.Message;
-import org.hanayori.scilla.utils.Metadata;
 import org.hanayori.scilla.utils.Utilities;
 
+import java.util.ArrayDeque;
+import java.util.ArrayList;
+import java.util.Deque;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Queue;
+import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.ConcurrentLinkedQueue;
 import java.util.concurrent.ThreadLocalRandom;
+import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicReference;
 
@@ -59,9 +64,10 @@ public class BorderService implements Listener {
     static final double WORLD_BORDER_CENTER = 0.5;
     static final double WORLD_BORDER_PIXEL_OFFSET = 1.0 / 16.0;
 
-    private final int BATCH_SIZE = 500;
-    private final int PROCESSING_DELAY_TICKS = 5;
-    private final MetaKey<Integer> BORDER_KEY = MetaKey.createIntegerKey("scilla:border-block");
+    private static final int MAX_CONCURRENT_CHUNK_LOADS = 8;
+    private static final long MAX_TICK_TIME_NANOS = 2_000_000L;
+
+    private final Set<ScheduledTask> activeBorderTasks = ConcurrentHashMap.newKeySet();
     private final Map<String, Integer> worldBorderRadii = new ConcurrentHashMap<>();
 
     private final GameService gameService;
@@ -116,6 +122,8 @@ public class BorderService implements Listener {
 
     @PostDestroy
     public void onPostDestroy() {
+        cancelActiveBorderTasks();
+
         MainConfig.Border border = mainConfig.getBorder();
 
         MainConfig.Border.BedrockBorder bedrock = border.getBedrockBorder();
@@ -536,32 +544,139 @@ public class BorderService implements Listener {
     }
 
     public void shrinkBorder(String worldName, int radius, int blocksHigh) {
-        if (!bedrockBorderEnabled) return;
-        for (int i = 0; i < blocksHigh; i++) {
-            Schedulers.getGlobalScheduler().runLater(() -> addBorder(worldName, radius), Math.max(1L, i));
-        }
-    }
+        if (!bedrockBorderEnabled || blocksHigh <= 0 || radius < 0) return;
 
-    public void figureOutBlockToMakeBedrock(String worldName, int x, int z) {
         World world = Bukkit.getWorld(worldName);
         if (world == null) return;
 
-        Block block = world.getHighestBlockAt(x, z);
-        block = block.getRelative(BlockFace.UP);
+        Material wallMaterial = borderBlock != null ? borderBlock : Material.BEDROCK;
+        Deque<ChunkColumnBatch> pendingChunks = new ArrayDeque<>(groupPerimeterColumnsByChunk(radius));
+        if (pendingChunks.isEmpty()) return;
 
-        Block below = block.getRelative(BlockFace.DOWN);
-        Material material = below.getType();
-        while (isBlockedWallBlocks(material) && below.getY() > 5) {
-            below = below.getRelative(BlockFace.DOWN);
-            material = below.getType();
+        Queue<ReadyChunkBatch> readyChunks = new ConcurrentLinkedQueue<>();
+        AtomicInteger inFlightLoads = new AtomicInteger(0);
+        AtomicBoolean cancelled = new AtomicBoolean(false);
+        AtomicReference<ScheduledTask> taskRef = new AtomicReference<>();
+
+        ScheduledTask task = Schedulers.getGlobalScheduler()
+                .runTimer(
+                        () -> {
+                            if (cancelled.get() || Bukkit.getWorld(worldName) != world) {
+                                finishBorderTask(taskRef, cancelled);
+                                return;
+                            }
+
+                            while (!pendingChunks.isEmpty()
+                                    && inFlightLoads.get() + readyChunks.size() < MAX_CONCURRENT_CHUNK_LOADS) {
+                                ChunkColumnBatch batch = pendingChunks.poll();
+                                if (batch == null) break;
+
+                                inFlightLoads.incrementAndGet();
+                                world.getChunkAtAsync(batch.chunkX(), batch.chunkZ())
+                                        .whenComplete((chunk, throwable) -> {
+                                            if (!cancelled.get() && chunk != null && throwable == null) {
+                                                readyChunks.add(new ReadyChunkBatch(chunk, batch.columns()));
+                                            }
+                                            inFlightLoads.decrementAndGet();
+                                        });
+                            }
+
+                            long deadline = System.nanoTime() + MAX_TICK_TIME_NANOS;
+                            ReadyChunkBatch ready;
+                            while ((ready = readyChunks.poll()) != null) {
+                                buildChunkBorderColumns(world, ready.chunk(), ready.columns(), blocksHigh, wallMaterial);
+                                if (System.nanoTime() >= deadline) {
+                                    break;
+                                }
+                            }
+
+                            if (pendingChunks.isEmpty() && inFlightLoads.get() == 0 && readyChunks.isEmpty()) {
+                                finishBorderTask(taskRef, cancelled);
+                            }
+                        },
+                        1L,
+                        1L);
+
+        taskRef.set(task);
+        activeBorderTasks.add(task);
+    }
+
+    private void finishBorderTask(AtomicReference<ScheduledTask> taskRef, AtomicBoolean cancelled) {
+        cancelled.set(true);
+        ScheduledTask task = taskRef.get();
+        if (task != null) {
+            task.cancel();
+            activeBorderTasks.remove(task);
+        }
+    }
+
+    private void cancelActiveBorderTasks() {
+        for (ScheduledTask task : activeBorderTasks) {
+            task.cancel();
+        }
+        activeBorderTasks.clear();
+    }
+
+    static List<ChunkColumnBatch> groupPerimeterColumnsByChunk(int radius) {
+        if (radius < 0) {
+            return List.of();
         }
 
-        Block toReplace = below.getRelative(BlockFace.UP);
-        while (Metadata.provideForBlock(toReplace).has(BORDER_KEY)) {
-            toReplace = toReplace.getRelative(BlockFace.UP);
+        Map<Long, List<ColumnCoord>> grouped = new LinkedHashMap<>();
+        if (radius == 0) {
+            addColumnToChunkGroup(grouped, 0, 0);
+        } else {
+            for (int z = -radius; z <= radius; z++) {
+                addColumnToChunkGroup(grouped, -radius, z);
+            }
+            for (int z = -radius; z <= radius; z++) {
+                addColumnToChunkGroup(grouped, radius, z);
+            }
+            for (int x = -radius + 1; x <= radius - 1; x++) {
+                addColumnToChunkGroup(grouped, x, -radius);
+            }
+            for (int x = -radius + 1; x <= radius - 1; x++) {
+                addColumnToChunkGroup(grouped, x, radius);
+            }
         }
 
-        placeBorderBlock(toReplace.getLocation());
+        List<ChunkColumnBatch> batches = new ArrayList<>(grouped.size());
+        for (Map.Entry<Long, List<ColumnCoord>> entry : grouped.entrySet()) {
+            long key = entry.getKey();
+            int chunkX = (int) (key >> 32);
+            int chunkZ = (int) key;
+            batches.add(new ChunkColumnBatch(chunkX, chunkZ, entry.getValue()));
+        }
+        return batches;
+    }
+
+    private static void addColumnToChunkGroup(Map<Long, List<ColumnCoord>> grouped, int x, int z) {
+        int chunkX = x >> 4;
+        int chunkZ = z >> 4;
+        long chunkKey = (((long) chunkX) << 32) | (chunkZ & 0xFFFFFFFFL);
+        grouped.computeIfAbsent(chunkKey, ignored -> new ArrayList<>(16)).add(new ColumnCoord(x, z));
+    }
+
+    private void buildChunkBorderColumns(
+            World world, Chunk chunk, List<ColumnCoord> columns, int blocksHigh, Material wallMaterial) {
+        int minScanY = world.getMinHeight() + 5;
+        int maxBuildY = world.getMaxHeight() - 1;
+
+        for (ColumnCoord column : columns) {
+            int localX = column.x() & 15;
+            int localZ = column.z() & 15;
+
+            int y = world.getHighestBlockYAt(column.x(), column.z());
+            while (y > minScanY && isBlockedWallBlocks(chunk.getBlock(localX, y, localZ).getType())) {
+                y--;
+            }
+
+            int startY = y + 1;
+            int endY = Math.min(startY + blocksHigh - 1, maxBuildY);
+            for (int currentY = startY; currentY <= endY; currentY++) {
+                chunk.getBlock(localX, currentY, localZ).setType(wallMaterial, false);
+            }
+        }
     }
 
     private boolean isBlockedWallBlocks(Material material) {
@@ -578,13 +693,6 @@ public class BorderService implements Listener {
                 || material == Material.SNOW;
     }
 
-    private void placeBorderBlock(Location location) {
-        Block block = location.getBlock();
-        block.setType(borderBlock != null ? borderBlock : Material.BEDROCK);
-        block.getState().update(false);
-        Metadata.provideForBlock(block).put(BORDER_KEY, 0);
-    }
-
     private boolean isInBorder(LivingEntity entity, int size) {
         Location loc = entity.getLocation();
         double x = loc.getX();
@@ -592,66 +700,9 @@ public class BorderService implements Listener {
         return Math.abs(x) <= size && Math.abs(z) <= size;
     }
 
-    public void addBorder(String world, int radius) {
-        AtomicReference<ScheduledTask> taskRef = new AtomicReference<>();
-        AtomicInteger phase = new AtomicInteger(0);
-        AtomicInteger counter = new AtomicInteger(-radius);
+    record ColumnCoord(int x, int z) {}
 
-        ScheduledTask task = Schedulers.getGlobalScheduler()
-                .runTimer(
-                        () -> {
-                            int currentPhase = phase.get();
-                            int start = counter.get();
-                            int end = Math.min(start + BATCH_SIZE, radius);
+    record ChunkColumnBatch(int chunkX, int chunkZ, List<ColumnCoord> columns) {}
 
-                            switch (currentPhase) {
-                                case 0 -> {
-                                    for (int z = start; z <= end; z++) {
-                                        figureOutBlockToMakeBedrock(world, -radius, z);
-                                    }
-                                    nextPhase(end, 1, counter, phase, radius);
-                                }
-                                case 1 -> {
-                                    for (int z = start; z <= end; z++) {
-                                        figureOutBlockToMakeBedrock(world, radius, z);
-                                    }
-                                    nextPhase(end, 2, counter, phase, radius);
-                                }
-                                case 2 -> {
-                                    for (int x = start; x <= end; x++) {
-                                        if (x != -radius && x != radius) {
-                                            figureOutBlockToMakeBedrock(world, x, -radius);
-                                        }
-                                    }
-                                    nextPhase(end, 3, counter, phase, radius - 1);
-                                }
-                                case 3 -> {
-                                    for (int x = start; x <= end; x++) {
-                                        if (x != -radius && x != radius) {
-                                            figureOutBlockToMakeBedrock(world, x, radius);
-                                        }
-                                    }
-
-                                    if (end >= radius - 1) {
-                                        taskRef.get().cancel();
-                                    } else {
-                                        counter.set(end + 1);
-                                    }
-                                }
-                            }
-                        },
-                        0L,
-                        PROCESSING_DELAY_TICKS);
-
-        taskRef.set(task);
-    }
-
-    private void nextPhase(int end, int nextPhase, AtomicInteger counter, AtomicInteger phase, int limit) {
-        if (end >= limit) {
-            phase.set(nextPhase);
-            counter.set(-limit);
-        } else {
-            counter.set(end + 1);
-        }
-    }
+    private record ReadyChunkBatch(Chunk chunk, List<ColumnCoord> columns) {}
 }

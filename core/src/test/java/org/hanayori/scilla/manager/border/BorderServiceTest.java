@@ -3,7 +3,10 @@ package org.hanayori.scilla.manager.border;
 import org.hanayori.scilla.game.GameState;
 import org.junit.jupiter.api.Test;
 
+import java.util.HashSet;
+import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -100,5 +103,36 @@ class BorderServiceTest {
         assertFalse(BorderService.isWithinBorderBounds(0.5, -499.5, radius));
         assertFalse(BorderService.isWithinBorderBounds(0.5, 500.5, radius));
         assertFalse(BorderService.isWithinBorderBounds(600.0, 0.0, radius));
+    }
+
+    @Test
+    void groupsPerimeterColumnsByChunkWithoutDuplicates() {
+        assertTrue(BorderService.groupPerimeterColumnsByChunk(-1).isEmpty());
+
+        List<BorderService.ChunkColumnBatch> zeroRadius = BorderService.groupPerimeterColumnsByChunk(0);
+        assertEquals(1, zeroRadius.size());
+        assertEquals(List.of(new BorderService.ColumnCoord(0, 0)), zeroRadius.getFirst().columns());
+
+        for (int radius : new int[] {1, 16, 25, 100}) {
+            List<BorderService.ChunkColumnBatch> batches = BorderService.groupPerimeterColumnsByChunk(radius);
+            Set<BorderService.ColumnCoord> seenColumns = new HashSet<>();
+            Set<Long> seenChunks = new HashSet<>();
+
+            for (BorderService.ChunkColumnBatch batch : batches) {
+                long chunkKey = (((long) batch.chunkX()) << 32) | (batch.chunkZ() & 0xFFFFFFFFL);
+                assertTrue(seenChunks.add(chunkKey), "Duplicate chunk batch for radius " + radius);
+                assertFalse(batch.columns().isEmpty());
+
+                for (BorderService.ColumnCoord col : batch.columns()) {
+                    assertEquals(batch.chunkX(), col.x() >> 4);
+                    assertEquals(batch.chunkZ(), col.z() >> 4);
+                    assertTrue(Math.abs(col.x()) == radius || Math.abs(col.z()) == radius);
+                    assertTrue(Math.abs(col.x()) <= radius && Math.abs(col.z()) <= radius);
+                    assertTrue(seenColumns.add(col), "Duplicate perimeter column " + col);
+                }
+            }
+
+            assertEquals(8 * radius, seenColumns.size());
+        }
     }
 }
