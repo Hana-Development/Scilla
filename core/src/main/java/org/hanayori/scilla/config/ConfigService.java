@@ -15,6 +15,7 @@ import org.hanayori.scilla.config.impl.ScenarioConfig;
 import org.hanayori.scilla.config.impl.ScoreboardConfig;
 import org.hanayori.scilla.config.impl.DatabaseConfig;
 import org.hanayori.scilla.config.impl.UHCConfig;
+import org.hanayori.scilla.config.impl.WorldConfig;
 import org.hanayori.scilla.utils.LocationEx;
 import org.hanayori.scilla.utils.Message;
 
@@ -34,6 +35,7 @@ public class ConfigService {
     private final ScoreboardConfig scoreboardConfig;
     private final DatabaseConfig databaseConfig;
     private final UHCConfig uhcConfig;
+    private final WorldConfig worldConfig;
 
     @PostInit
     public void onPostInit() {
@@ -56,7 +58,8 @@ public class ConfigService {
                 scenarioConfig,
                 scoreboardConfig,
                 databaseConfig,
-                uhcConfig);
+                uhcConfig,
+                worldConfig);
     }
 
     public void loadAll() {
