@@ -12,13 +12,13 @@ import java.util.Map;
  * Tracked player statistic categories.
  */
 public enum StatType {
-    ELO(Material.EXPERIENCE_BOTTLE),
-    WINS(Material.NETHER_STAR),
-    KILLS(Material.IRON_SWORD),
-    DEATHS(Material.SKELETON_SKULL),
-    GAME_PLAYED(Material.CHEST),
-    TOTAL_DAMAGE(Material.REDSTONE),
-    DIAMOND_MINED(Material.DIAMOND_ORE);
+    ELO("ELO", "ELO", Material.EXPERIENCE_BOTTLE),
+    WINS("Wins", "Wins", Material.NETHER_STAR),
+    KILLS("Kills", "Kills", Material.IRON_SWORD),
+    DEATHS("Deaths", "Deaths", Material.SKELETON_SKULL),
+    GAME_PLAYED("Game Played", "Games", Material.CHEST),
+    TOTAL_DAMAGE("Total Damage", "Damage", Material.REDSTONE),
+    DIAMOND_MINED("Diamond Mined", "Diamonds", Material.DIAMOND_ORE);
 
     private static final Map<String, StatType> BY_DATA = new HashMap<>();
 
@@ -28,10 +28,28 @@ public enum StatType {
         }
     }
 
+    private final String displayName;
+    private final String unit;
     private final Material material;
 
-    StatType(Material material) {
+    StatType(String displayName, String unit, Material material) {
+        this.displayName = displayName;
+        this.unit = unit;
         this.material = material;
+    }
+
+    /**
+     * @return the human-readable display name for this stat type
+     */
+    public @NotNull String getDisplayName() {
+        return this.displayName;
+    }
+
+    /**
+     * @return the unit label shown next to values on leaderboards
+     */
+    public @NotNull String getUnit() {
+        return this.unit;
     }
 
     /**
