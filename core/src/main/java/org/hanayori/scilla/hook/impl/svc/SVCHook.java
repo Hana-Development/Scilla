@@ -11,11 +11,12 @@ import de.maxhenkel.voicechat.api.events.PacketEvent;
 import de.maxhenkel.voicechat.api.events.PlayerConnectedEvent;
 import de.maxhenkel.voicechat.api.events.StaticSoundPacketEvent;
 import de.maxhenkel.voicechat.api.events.VoicechatServerStartedEvent;
+import lombok.AccessLevel;
 import lombok.Getter;
-import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
+import org.hanayori.aster.component.Inject;
 import org.hanayori.scilla.Scilla;
 import org.hanayori.scilla.game.GameService;
 import org.hanayori.scilla.team.Team;
@@ -28,12 +29,16 @@ import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
 @Getter
-@RequiredArgsConstructor
 @Slf4j
 public class SVCHook implements PluginHook, VoicechatPlugin {
 
-    private final GameService gameService;
-    private final TeamService teamService;
+    @Inject
+    @Getter(AccessLevel.NONE)
+    private GameService gameService;
+
+    @Inject
+    @Getter(AccessLevel.NONE)
+    private TeamService teamService;
 
     private final Map<Integer, Group> teamGroups = new ConcurrentHashMap<>();
     private volatile VoicechatServerApi serverApi;

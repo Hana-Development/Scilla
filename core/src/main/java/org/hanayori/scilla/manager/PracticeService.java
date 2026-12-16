@@ -39,6 +39,7 @@ public class PracticeService {
 
     private final GameService gameService;
     private final PracticeConfig practiceConfig;
+    private final HotBar hotBar;
     private final Set<UUID> players = new HashSet<>();
     private Kit kit;
     private int maxPlayers;
@@ -91,7 +92,7 @@ public class PracticeService {
         Schedulers.getGlobalScheduler()
                 .runLater(
                         () -> {
-                            HotBar.get().apply(player);
+                            hotBar.apply(player);
                             LocationEx.LOBBY.teleport(player);
                             PlayerUtils.playSound(player, Sound.BLOCK_NOTE_BLOCK_BASS);
                         },
@@ -156,7 +157,7 @@ public class PracticeService {
             Player player = Bukkit.getPlayer(uuid);
             if (player != null) {
                 LocationEx.LOBBY.teleport(player);
-                HotBar.get().apply(player);
+                hotBar.apply(player);
             }
         }
 

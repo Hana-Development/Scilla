@@ -9,7 +9,7 @@ import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.entity.EntityDamageByEntityEvent;
 import org.bukkit.event.entity.PlayerDeathEvent;
-import org.hanayori.scilla.Scilla;
+import org.hanayori.aster.component.Inject;
 import org.hanayori.scilla.game.GameService;
 import org.hanayori.scilla.profile.Profile;
 import org.hanayori.scilla.profile.StatType;
@@ -22,6 +22,15 @@ import org.hanayori.scilla.utils.UHCUtils;
 import org.hanayori.scilla.utils.cooldown.CombatCooldown;
 
 public class CombatListener implements Listener {
+
+    @Inject
+    private ProfileService profileService;
+
+    @Inject
+    private ScenarioService scenarioService;
+
+    @Inject
+    private GameService gameService;
 
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void handlePlayerDamageByPlayer(EntityDamageByEntityEvent event) {
@@ -37,7 +46,7 @@ public class CombatListener implements Listener {
         Team damagerTeam = UHCUtils.getTeam(damager);
 
         if (damagedTeam != damagerTeam) {
-            Profile profile = Scilla.getService(ProfileService.class).getProfile(damager.getUniqueId());
+            Profile profile = profileService.getProfile(damager.getUniqueId());
             profile.getStats(StatType.TOTAL_DAMAGE).increase((int) Math.round(event.getFinalDamage()));
 
             addCombatCooldown(damagedTeam, damagerTeam);
@@ -93,11 +102,11 @@ public class CombatListener implements Listener {
         team.getStorage().remove(KeyEx.COMBAT_COOLDOWN_KEY);
         UHCUtils.sendAlert("<red>Team #" + team.getId() + " has left combat with Team #" + targetTeam.getId() + ".");
 
-        if (Scilla.getService(ScenarioService.class).isEnabled("Do Not Disturb")) {
+        if (scenarioService.isEnabled("Do Not Disturb")) {
             Player target = Bukkit.getPlayer(targetTeam.getMembers(false).getFirst());
             team.sendMessage(Message.DO_NOT_DISTURB_UNLINKED_WITH.replace(
                     "<linked>",
-                    (Scilla.getService(GameService.class).getGame().getSetting().getTeamSize() > 1)
+                    (gameService.getGame().getSetting().getTeamSize() > 1)
                             ? "Team #" + targetTeam.getId()
                             : target == null ? "null" : target.getName()));
         }
@@ -113,7 +122,7 @@ public class CombatListener implements Listener {
         team.getStorage().remove(KeyEx.COMBAT_COOLDOWN_KEY);
         opponentTeam.getStorage().remove(KeyEx.COMBAT_COOLDOWN_KEY);
 
-        if (Scilla.getService(ScenarioService.class).isEnabled("Do Not Disturb")) {
+        if (scenarioService.isEnabled("Do Not Disturb")) {
             sendUnlinkedMessage(team, opponentTeam);
             sendUnlinkedMessage(opponentTeam, team);
         }
@@ -123,7 +132,7 @@ public class CombatListener implements Listener {
         Player target = Bukkit.getPlayer(opponentTeam.getMembers(false).getFirst());
         team.sendMessage(Message.DO_NOT_DISTURB_UNLINKED_WITH.replace(
                 "<linked>",
-                (Scilla.getService(GameService.class).getGame().getSetting().getTeamSize() > 1)
+                (gameService.getGame().getSetting().getTeamSize() > 1)
                         ? "Team #" + opponentTeam.getId()
                         : target == null ? "null" : target.getName()));
     }

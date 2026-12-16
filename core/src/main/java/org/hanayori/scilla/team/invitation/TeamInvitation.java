@@ -1,12 +1,13 @@
 package org.hanayori.scilla.team.invitation;
 
+import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.event.ClickEvent;
 import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.entity.Player;
-import org.hanayori.scilla.Scilla;
+import org.hanayori.aster.component.Inject;
 import org.hanayori.scilla.team.Team;
 import org.hanayori.scilla.team.TeamService;
 import org.hanayori.scilla.utils.Message;
@@ -16,6 +17,10 @@ import org.hanayori.aster.util.text.TextUtil;
 @RequiredArgsConstructor
 public class TeamInvitation {
 
+    @Inject
+    @Getter(AccessLevel.NONE)
+    private TeamService teamService;
+
     private final Player inviter;
     private final Player invited;
     private final Team team;
@@ -23,7 +28,7 @@ public class TeamInvitation {
     private boolean finished = false;
 
     public void send() {
-        Scilla.getService(TeamService.class).getInvitationCooldown().addCooldown(this);
+        teamService.getInvitationCooldown().addCooldown(this);
         inviter.sendRichMessage(Message.TEAM_INVITE_SEND
                 .replace("<invited>", invited.getName())
                 .replace("<inviter>", inviter.getName()));
@@ -40,7 +45,7 @@ public class TeamInvitation {
     }
 
     public void accept() {
-        if (!Scilla.getService(TeamService.class).getInvitationCooldown().isCooldown(this)) {
+        if (!teamService.getInvitationCooldown().isCooldown(this)) {
             invited.sendRichMessage(Message.TEAM_JOIN_FAILED);
             return;
         }

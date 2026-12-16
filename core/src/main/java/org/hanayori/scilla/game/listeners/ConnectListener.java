@@ -7,8 +7,8 @@ import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
+import org.hanayori.aster.component.Inject;
 import org.hanayori.aster.schedule.Schedulers;
-import org.hanayori.scilla.Scilla;
 import org.hanayori.scilla.game.GameService;
 import org.hanayori.scilla.game.registry.CombatLogger;
 import org.hanayori.scilla.metadata.MetaStorage;
@@ -26,12 +26,19 @@ import java.util.UUID;
 
 public class ConnectListener implements Listener {
 
+    @Inject
+    private GameService gameService;
+
+    @Inject
+    private TeamService teamService;
+
+    @Inject
+    private HotBar hotBar;
+
     @EventHandler
     public void onPlayerJoin(PlayerJoinEvent event) {
         Player player = event.getPlayer();
         UUID uuid = player.getUniqueId();
-        GameService gameService = Scilla.getService(GameService.class);
-        TeamService teamService = Scilla.getService(TeamService.class);
 
         event.joinMessage(null);
 
@@ -52,7 +59,7 @@ public class ConnectListener implements Listener {
                                 player.setFlying(true);
                                 player.setGameMode(GameMode.ADVENTURE);
                                 player.teleport(UHCUtils.getCenter());
-                                HotBar.get().apply(player);
+                                hotBar.apply(player);
                             },
                             5L);
 
@@ -92,7 +99,6 @@ public class ConnectListener implements Listener {
     public void onPlayerQuit(PlayerQuitEvent event) {
         Player player = event.getPlayer();
         UUID uuid = player.getUniqueId();
-        GameService gameService = Scilla.getService(GameService.class);
 
         event.quitMessage(null);
 

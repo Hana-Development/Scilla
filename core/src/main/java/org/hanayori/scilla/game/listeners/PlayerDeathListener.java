@@ -15,8 +15,8 @@ import org.bukkit.event.entity.PlayerDeathEvent;
 import org.bukkit.event.player.PlayerRespawnEvent;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.potion.PotionEffect;
+import org.hanayori.aster.component.Inject;
 import org.hanayori.aster.item.ItemBuilder;
-import org.hanayori.scilla.Scilla;
 import org.hanayori.scilla.game.GameService;
 import org.hanayori.scilla.game.registry.GameRegistry;
 import org.hanayori.scilla.metadata.MetaStorage;
@@ -42,39 +42,37 @@ import java.util.List;
 
 public class PlayerDeathListener implements Listener {
 
+    @Inject
+    private MainConfig mainConfig;
+
+    @Inject
+    private GameService gameService;
+
+    @Inject
+    private ScenarioService scenarioService;
+
+    @Inject
+    private TeamService teamService;
+
+    @Inject
+    private ProfileService profileService;
+
+    @Inject
+    private HotBar hotBar;
+
     private final boolean playerHeadEnabled;
     private final float playerHeadConsumeTime;
     private final List<PotionEffect> playerHeadConsumeEffects;
 
     public PlayerDeathListener() {
-        MainConfig.Healing.HealingItem healingItem =
-                Scilla.getService(MainConfig.class).getHealing().getPlayerHead();
+        MainConfig.Healing.HealingItem healingItem = mainConfig.getHealing().getPlayerHead();
         this.playerHeadEnabled = healingItem.isEnabled();
         this.playerHeadConsumeTime = healingItem.getTime();
         this.playerHeadConsumeEffects = healingItem.getPotionEffects();
     }
 
-    private GameService gameService() {
-        return Scilla.getService(GameService.class);
-    }
-
-    private ScenarioService scenarioService() {
-        return Scilla.getService(ScenarioService.class);
-    }
-
-    private TeamService teamService() {
-        return Scilla.getService(TeamService.class);
-    }
-
-    private ProfileService profileService() {
-        return Scilla.getService(ProfileService.class);
-    }
-
     @EventHandler(priority = EventPriority.HIGHEST)
     public void handlePlayerDeathEvent(PlayerDeathEvent event) {
-        GameService gameService = gameService();
-        ProfileService profileService = profileService();
-        ScenarioService scenarioService = scenarioService();
         GameRegistry registry = gameService.getRegistry();
 
         Player player = event.getEntity();
@@ -90,7 +88,7 @@ public class PlayerDeathListener implements Listener {
         gameService.registerPlayerDeath(player);
         profile.getStats(StatType.DEATHS).increase();
 
-        if (Scilla.getService(MainConfig.class).isStrikeLightningOnDeath()) {
+        if (mainConfig.isStrikeLightningOnDeath()) {
             player.getWorld().strikeLightningEffect(player.getLocation());
         }
 
@@ -109,7 +107,7 @@ public class PlayerDeathListener implements Listener {
     @EventHandler
     public void handlePlayerRespawn(PlayerRespawnEvent event) {
         Player player = event.getPlayer();
-        GameRegistry registry = gameService().getRegistry();
+        GameRegistry registry = gameService.getRegistry();
 
         World uhcWorld = Bukkit.getWorld(registry.getUhcWorld());
         if (uhcWorld != null) {
@@ -122,7 +120,7 @@ public class PlayerDeathListener implements Listener {
 
             player.setAllowFlight(true);
             player.setFlying(true);
-            HotBar.get().apply(player);
+            hotBar.apply(player);
         }
     }
 
@@ -152,7 +150,7 @@ public class PlayerDeathListener implements Listener {
                                                     + UHCUtils.getGameKills(killer) + "<gray>]<#607B89>")
                             + "<reset>"));
 
-            if (gameService().getGame().getSetting().getTeamSize() > 1) {
+            if (gameService.getGame().getSetting().getTeamSize() > 1) {
                 Team killerTeam = UHCUtils.getTeam(killer);
                 if (killerTeam != null) {
                     killerTeam.setTeamKills(killerTeam.getTeamKills() + 1);
@@ -201,7 +199,7 @@ public class PlayerDeathListener implements Listener {
         registry.getPlayers().replace(player.getUniqueId(), false);
 
         if (team.getMembers(true).isEmpty()) {
-            if (scenarioService().isEnabled("Backpacks")) {
+            if (scenarioService.isEnabled("Backpacks")) {
                 for (ItemStack item :
                         team.getStorage().getOrThrow(TeamEx.TEAM_INVENTORY).getContents()) {
                     if (item != null && item.getType() != Material.AIR) {
@@ -209,7 +207,7 @@ public class PlayerDeathListener implements Listener {
                     }
                 }
             }
-            teamService().getTeams().remove(team.getId());
+            teamService.getTeams().remove(team.getId());
         }
     }
 

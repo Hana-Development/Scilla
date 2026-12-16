@@ -1,9 +1,10 @@
 package org.hanayori.scilla.game;
 
+import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.Setter;
 import org.bukkit.command.CommandSender;
-import org.hanayori.scilla.Scilla;
+import org.hanayori.aster.component.Inject;
 import org.hanayori.scilla.team.Team;
 import org.hanayori.scilla.team.TeamService;
 import org.hanayori.scilla.utils.Message;
@@ -17,6 +18,16 @@ import java.util.UUID;
 @Getter
 @Setter
 public class GameSetting {
+
+    @Inject
+    @Getter(AccessLevel.NONE)
+    @Setter(AccessLevel.NONE)
+    private transient GameService gameService;
+
+    @Inject
+    @Getter(AccessLevel.NONE)
+    @Setter(AccessLevel.NONE)
+    private transient TeamService teamService;
 
     private UUID configId;
 
@@ -94,8 +105,6 @@ public class GameSetting {
     }
 
     public void setMaxTeamSize(int size) {
-        GameService gameService = Scilla.getService(GameService.class);
-        TeamService teamService = Scilla.getService(TeamService.class);
         if (size < gameService.getGame().getSetting().getTeamSize()) {
             List<Team> teamsToDisband = new ArrayList<>();
             teamService.getTeams().forEach((id, team) -> {

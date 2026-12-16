@@ -1,17 +1,18 @@
 package org.hanayori.scilla.task;
 
-import lombok.Getter;
 import org.bukkit.Bukkit;
+import org.hanayori.aster.component.Inject;
 import org.hanayori.aster.schedule.Schedulers;
-import org.hanayori.scilla.Scilla;
 import org.hanayori.scilla.config.impl.MainConfig;
 import org.hanayori.scilla.utils.Message;
 import org.hanayori.aster.util.text.TextUtil;
 import org.hanayori.scilla.utils.TimeFormatUtils;
 import org.hanayori.scilla.utils.Utilities;
 
-@Getter
 public class RebootTask extends AbstractScheduleTask {
+
+    @Inject
+    private MainConfig mainConfig;
 
     @Override
     public Runnable tick() {
@@ -40,9 +41,8 @@ public class RebootTask extends AbstractScheduleTask {
         setSeconds(60);
         sendCountdownMessage();
 
-        MainConfig config = Scilla.getService(MainConfig.class);
-        config.getWorld().setLoaded(false);
-        config.getWorld().setPlayed(true);
+        mainConfig.getWorld().setLoaded(false);
+        mainConfig.getWorld().setPlayed(true);
     }
 
     @Override

@@ -9,8 +9,8 @@ import org.bukkit.Sound;
 import org.bukkit.World;
 import org.bukkit.entity.Player;
 import org.bukkit.event.Listener;
+import org.hanayori.aster.component.Inject;
 import org.hanayori.aster.schedule.Schedulers;
-import org.hanayori.scilla.Scilla;
 import org.hanayori.scilla.api.event.ScillaPlayerScatterEvent;
 import org.hanayori.scilla.api.event.ScillaGameStartEvent;
 import org.hanayori.scilla.api.event.ScillaGameWinEvent;
@@ -48,6 +48,30 @@ public class Game {
     @Getter
     private final GameSetting setting;
 
+    @Inject
+    private GameService gameService;
+
+    @Inject
+    private WorldService worldService;
+
+    @Inject
+    private ScenarioService scenarioService;
+
+    @Inject
+    private BorderService borderService;
+
+    @Inject
+    private ProfileService profileService;
+
+    @Inject
+    private TeamService teamService;
+
+    @Inject
+    private MainConfig mainConfig;
+
+    @Inject
+    private VisualBorderGenerator visualBorderGenerator;
+
     private final List<Listener> listeners = List.of(
             new CombatListener(),
             new CombatLoggerListener(),
@@ -61,12 +85,6 @@ public class Game {
 
     public void start() {
         registerListeners();
-
-        GameService gameService = Scilla.getService(GameService.class);
-        WorldService worldService = Scilla.getService(WorldService.class);
-        ScenarioService scenarioService = Scilla.getService(ScenarioService.class);
-        BorderService borderService = Scilla.getService(BorderService.class);
-        ProfileService profileService = Scilla.getService(ProfileService.class);
 
         GameRegistry registry = gameService.getRegistry();
         int borderSize = gameService.getGame().getSetting().getBorderSize();
@@ -101,9 +119,8 @@ public class Game {
             }
         });
 
-        MainConfig config = Scilla.getService(MainConfig.class);
         if (!scenarioService.isEnabled("Custom Craft")
-                && config.getHealing().getGoldenHead().isEnabled()) {
+                && mainConfig.getHealing().getGoldenHead().isEnabled()) {
             gameService.addGoldenHeadRecipe();
         }
 
@@ -117,17 +134,13 @@ public class Game {
 
         registry.setState(GameState.INGAME);
 
-        Scilla.getService(VisualBorderGenerator.class).enable();
+        visualBorderGenerator.enable();
 
         Bukkit.getServer().getPluginManager().callEvent(new ScillaGameStartEvent());
     }
 
     public void stop() {
         unregisterListeners();
-
-        GameService gameService = Scilla.getService(GameService.class);
-        TeamService teamService = Scilla.getService(TeamService.class);
-        ProfileService profileService = Scilla.getService(ProfileService.class);
 
         GameRegistry registry = gameService.getRegistry();
         Team winningTeam = teamService.getTeams().values().stream().findFirst().orElseThrow();

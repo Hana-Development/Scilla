@@ -3,7 +3,7 @@ package org.hanayori.scilla.task;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.Sound;
-import org.hanayori.scilla.Scilla;
+import org.hanayori.aster.component.Inject;
 import org.hanayori.scilla.game.GameService;
 import org.hanayori.scilla.team.Team;
 import org.hanayori.scilla.config.impl.MainConfig;
@@ -15,6 +15,12 @@ import org.hanayori.scilla.utils.UHCUtils;
 import org.hanayori.scilla.utils.Utilities;
 
 public class LastCountdownTask extends AbstractScheduleTask {
+
+    @Inject
+    private MainConfig mainConfig;
+
+    @Inject
+    private GameService gameService;
 
     @Override
     public Runnable tick() {
@@ -48,11 +54,11 @@ public class LastCountdownTask extends AbstractScheduleTask {
 
     @Override
     public void onStart() {
-        setSeconds(Scilla.getService(MainConfig.class).getStabilizeSeconds());
+        setSeconds(mainConfig.getStabilizeSeconds());
     }
 
     @Override
     public void onCancel() {
-        Scilla.getService(GameService.class).getGame().start();
+        gameService.getGame().start();
     }
 }

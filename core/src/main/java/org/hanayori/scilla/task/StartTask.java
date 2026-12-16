@@ -6,8 +6,8 @@ import org.bukkit.Location;
 import org.bukkit.Sound;
 import org.bukkit.World;
 import org.bukkit.entity.Player;
+import org.hanayori.aster.component.Inject;
 import org.hanayori.aster.schedule.Schedulers;
-import org.hanayori.scilla.Scilla;
 import org.hanayori.scilla.game.GameService;
 import org.hanayori.scilla.game.GameState;
 import org.hanayori.scilla.game.registry.GameRegistry;
@@ -28,10 +28,33 @@ import org.hanayori.scilla.utils.Utilities;
 
 import java.util.UUID;
 
-@Getter
 public class StartTask extends AbstractScheduleTask {
 
+    @Inject
+    private GameService gameService;
+
+    @Inject
+    private PracticeService practiceService;
+
+    @Inject
+    private WorldService worldService;
+
+    @Inject
+    private BorderService borderService;
+
+    @Inject
+    private ScenarioService scenarioService;
+
+    @Inject
+    private TeamService teamService;
+
+    @Inject
+    private MainConfig mainConfig;
+
+    @Getter
     private final boolean force;
+
+    @Getter
     private final String clearChatString;
 
     public StartTask(int seconds, boolean force) {
@@ -40,39 +63,13 @@ public class StartTask extends AbstractScheduleTask {
         this.clearChatString = " \n".repeat(100);
     }
 
-    private GameService gameService() {
-        return Scilla.getService(GameService.class);
-    }
-
-    private PracticeService practiceService() {
-        return Scilla.getService(PracticeService.class);
-    }
-
-    private WorldService worldService() {
-        return Scilla.getService(WorldService.class);
-    }
-
-    private BorderService borderService() {
-        return Scilla.getService(BorderService.class);
-    }
-
-    private ScenarioService scenarioService() {
-        return Scilla.getService(ScenarioService.class);
-    }
-
-    private TeamService teamService() {
-        return Scilla.getService(TeamService.class);
-    }
-
     @Override
     public Runnable tick() {
         return () -> {
             decrementSeconds();
             int currentSeconds = getSeconds();
 
-            MainConfig config = Scilla.getService(MainConfig.class);
-            MainConfig.AutoStart autoStart = config.getAutoStart();
-            GameService gameService = gameService();
+            MainConfig.AutoStart autoStart = mainConfig.getAutoStart();
 
             if (autoStart.isEnabled() && !force) {
                 if (autoStart.getMinPlayers()
@@ -90,13 +87,12 @@ public class StartTask extends AbstractScheduleTask {
             }
 
             if (isImportanceSeconds(currentSeconds)) {
-                if (currentSeconds == (config.getWhitelistOffBefore() * 60)) {
+                if (currentSeconds == (mainConfig.getWhitelistOffBefore() * 60)) {
                     if (gameService.getRegistry().isWhitelist()) {
                         gameService.getRegistry().setWhitelist(Bukkit.getConsoleSender(), false);
                     }
                 }
 
-                PracticeService practiceService = practiceService();
                 if (currentSeconds == 60 && practiceService.isOpened()) {
                     practiceService.setOpened(false, Bukkit.getConsoleSender());
                 }
@@ -114,7 +110,7 @@ public class StartTask extends AbstractScheduleTask {
 
     private void cancelCountdown(MainConfig.AutoStart autoStart) {
         remove();
-        gameService().getRegistry().setStartTask(null);
+        gameService.getRegistry().setStartTask(null);
         PlayerUtils.playSound(Sound.UI_BUTTON_CLICK);
         Utilities.broadcast("<red>The countdown time has been cancelled.");
 
@@ -124,10 +120,6 @@ public class StartTask extends AbstractScheduleTask {
     }
 
     private void handleScatter() {
-        GameService gameService = gameService();
-        WorldService worldService = worldService();
-        BorderService borderService = borderService();
-        ScenarioService scenarioService = scenarioService();
 
         GameRegistry registry = gameService.getRegistry();
         registry.setState(GameState.SCATTERING);
@@ -163,7 +155,7 @@ public class StartTask extends AbstractScheduleTask {
     }
 
     private void processPlayersForScattering(World world, int borderSize) {
-        for (UUID uuid : gameService().getRegistry().getAlivePlayers()) {
+        for (UUID uuid : gameService.getRegistry().getAlivePlayers()) {
             Player player = Bukkit.getPlayer(uuid);
             if (player != null) {
                 handlePlayerScattering(player, world, borderSize);
@@ -172,7 +164,6 @@ public class StartTask extends AbstractScheduleTask {
     }
 
     private void handlePlayerScattering(Player player, World world, int borderSize) {
-        GameService gameService = gameService();
         if (gameService.getRegistry().isClearChat()) {
             player.sendRichMessage(this.clearChatString);
         }
@@ -210,7 +201,7 @@ public class StartTask extends AbstractScheduleTask {
     }
 
     private Team assignTeam(Player player) {
-        if (scenarioService().isEnabled("Red vs Blue")) {
+        if (scenarioService.isEnabled("Red vs Blue")) {
             return handleRedVsBlueTeam(player);
         } else {
             return handleNormalTeam(player);
@@ -218,7 +209,6 @@ public class StartTask extends AbstractScheduleTask {
     }
 
     private Team handleRedVsBlueTeam(Player player) {
-        TeamService teamService = teamService();
         Team redTeam = teamService.getTeams().get(0);
         Team blueTeam = teamService.getTeams().get(1);
 
@@ -240,9 +230,7 @@ public class StartTask extends AbstractScheduleTask {
     }
 
     private Team handleNormalTeam(Player player) {
-        GameService gameService = gameService();
-        TeamService teamService = teamService();
-        if (gameService.getGame().getSetting().getTeamSize() == 1 || scenarioService().isEnabled("Love At First Sight")) {
+        if (gameService.getGame().getSetting().getTeamSize() == 1 || scenarioService.isEnabled("Love At First Sight")) {
             teamService.createTeam(player);
             return UHCUtils.getTeam(player);
         }
@@ -265,7 +253,7 @@ public class StartTask extends AbstractScheduleTask {
         if (team == null) return;
 
         if (!team.getStorage().has(TeamEx.SCATTER_LOCATION)) {
-            Location safeLoc = gameService().findSafeScatterLocation(world, borderSize);
+            Location safeLoc = gameService.findSafeScatterLocation(world, borderSize);
             team.getStorage().put(TeamEx.SCATTER_LOCATION, safeLoc);
         }
     }

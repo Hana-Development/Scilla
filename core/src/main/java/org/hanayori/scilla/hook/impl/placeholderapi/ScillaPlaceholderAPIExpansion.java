@@ -6,6 +6,7 @@ import net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer;
 import org.bukkit.Bukkit;
 import org.bukkit.OfflinePlayer;
 import org.bukkit.entity.Player;
+import org.hanayori.aster.component.Inject;
 import org.hanayori.scilla.Scilla;
 import org.hanayori.scilla.game.GameService;
 import org.hanayori.scilla.game.GameState;
@@ -27,19 +28,20 @@ import java.util.UUID;
 
 public class ScillaPlaceholderAPIExpansion extends PlaceholderExpansion {
 
-    private final ScenarioService scenarioService;
-    private final GameService gameService;
-    private final LeaderboardService leaderboardService;
-    private final PluginHookService pluginHookService;
-    private final MainConfig mainConfig;
+    @Inject
+    private ScenarioService scenarioService;
 
-    public ScillaPlaceholderAPIExpansion() {
-        this.scenarioService = Scilla.getService(ScenarioService.class);
-        this.gameService = Scilla.getService(GameService.class);
-        this.leaderboardService = Scilla.getService(LeaderboardService.class);
-        this.pluginHookService = Scilla.getService(PluginHookService.class);
-        this.mainConfig = Scilla.getService(MainConfig.class);
-    }
+    @Inject
+    private GameService gameService;
+
+    @Inject
+    private LeaderboardService leaderboardService;
+
+    @Inject
+    private PluginHookService pluginHookService;
+
+    @Inject
+    private MainConfig mainConfig;
 
     @Override
     public @NotNull String getIdentifier() {

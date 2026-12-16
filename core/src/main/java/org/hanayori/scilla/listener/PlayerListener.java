@@ -60,6 +60,7 @@ public class PlayerListener implements Listener {
     private final ScenarioService scenarioService;
     private final PracticeService practiceService;
     private final MainConfig mainConfig;
+    private final HotBar hotBar;
 
     private List<String> joinMessage;
 
@@ -97,7 +98,7 @@ public class PlayerListener implements Listener {
         registry.getPlayers().putIfAbsent(uuid, true);
 
         handleJoinMessage(player);
-        HotBar.get().apply(player);
+        hotBar.apply(player);
 
         if (autoStart
                 && registry.getStartTask() == null
@@ -236,7 +237,7 @@ public class PlayerListener implements Listener {
         practiceService.getPlayers().remove(player.getUniqueId());
         event.setRespawnLocation(LocationEx.LOBBY.getLocation());
 
-        Schedulers.getGlobalScheduler().runLater(() -> HotBar.get().apply(player), 5L);
+        Schedulers.getGlobalScheduler().runLater(() -> hotBar.apply(player), 5L);
     }
 
     private Player resolvePlayerDamager(Entity entity) {

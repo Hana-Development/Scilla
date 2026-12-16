@@ -4,7 +4,7 @@ import lombok.Getter;
 import net.kyori.adventure.text.Component;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
-import org.hanayori.scilla.Scilla;
+import org.hanayori.aster.component.Inject;
 import org.hanayori.scilla.game.GameService;
 import org.hanayori.scilla.game.GameState;
 import org.hanayori.scilla.metadata.MetaStorage;
@@ -20,6 +20,15 @@ import java.util.UUID;
 import java.util.stream.Collectors;
 
 public class Team {
+
+    @Inject
+    private TeamService teamService;
+
+    @Inject
+    private ProfileService profileService;
+
+    @Inject
+    private GameService gameService;
 
     @Getter
     private final int id;
@@ -40,11 +49,11 @@ public class Team {
         this.storage.put(TeamEx.TEAM_FILL, true);
         this.storage.put(TeamEx.TEAM_KILLS, 0);
         this.storage.put(TeamEx.TEAM_INVENTORY, Bukkit.createInventory(null, 27, Component.text("Team #" + id)));
-        Scilla.getService(TeamService.class).getTeams().put(id, this);
+        teamService.getTeams().put(id, this);
     }
 
     public void setLeader(Player player) {
-        this.leader = Scilla.getService(ProfileService.class).getProfile(player.getUniqueId());
+        this.leader = profileService.getProfile(player.getUniqueId());
     }
 
     public List<UUID> getMembers(boolean onlyAlive) {
@@ -67,7 +76,7 @@ public class Team {
         this.members.add(player.getUniqueId());
         UHCUtils.setTeam(player, this);
 
-        if (Scilla.getService(GameService.class).getRegistry().getState() == GameState.INGAME) {
+        if (gameService.getRegistry().getState() == GameState.INGAME) {
             setTeamKills(UHCUtils.getGameKills(player));
         }
 

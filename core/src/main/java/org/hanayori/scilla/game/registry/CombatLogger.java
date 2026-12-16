@@ -9,8 +9,8 @@ import org.bukkit.entity.Villager;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.potion.PotionEffect;
 import org.bukkit.potion.PotionEffectType;
+import org.hanayori.aster.component.Inject;
 import org.hanayori.aster.schedule.Schedulers;
-import org.hanayori.scilla.Scilla;
 import org.hanayori.scilla.game.GameService;
 import org.hanayori.scilla.metadata.MetaKey;
 import org.hanayori.scilla.scenario.ScenarioService;
@@ -29,6 +29,12 @@ public class CombatLogger {
 
     public static final MetaKey<UUID> COMBAT_LOGGER_KEY = MetaKey.create("scilla:combat-logger", UUID.class);
 
+    @Inject
+    private GameService gameService;
+
+    @Inject
+    private ScenarioService scenarioService;
+
     @Getter
     private final String playerName;
 
@@ -46,7 +52,7 @@ public class CombatLogger {
         this.nameFormat = "<yellow>%s";
         this.playerName = player.getName();
         this.playerUniqueId = player.getUniqueId();
-        Scilla.getService(GameService.class).getCombatLoggerCooldown().addCooldown(this);
+        gameService.getCombatLoggerCooldown().addCooldown(this);
     }
 
     public void spawn(Location location) {
@@ -55,7 +61,7 @@ public class CombatLogger {
         Villager entity = world.spawn(location, Villager.class);
 
         Metadata.provideForEntity(entity).put(COMBAT_LOGGER_KEY, this.playerUniqueId);
-        Scilla.getService(GameService.class).getRegistry().getCombatLoggers().put(entity.getUniqueId(), this);
+        gameService.getRegistry().getCombatLoggers().put(entity.getUniqueId(), this);
 
         entity.customName(TextUtil.colorize(this.nameFormat));
         entity.setCustomNameVisible(true);
@@ -69,8 +75,6 @@ public class CombatLogger {
     public void remove() {
         if (!spawnedEntity.isDead() && spawnedEntity.isValid()) {
             Location location = spawnedEntity.getLocation().clone();
-            GameService gameService = Scilla.getService(GameService.class);
-            ScenarioService scenarioService = Scilla.getService(ScenarioService.class);
 
             gameService.getRegistry().getCombatLoggers().remove(spawnedEntity.getUniqueId());
             Metadata.clearEntity(spawnedEntity.getUniqueId());

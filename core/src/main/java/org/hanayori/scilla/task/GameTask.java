@@ -1,9 +1,8 @@
 package org.hanayori.scilla.task;
 
-import lombok.Getter;
 import org.bukkit.Bukkit;
+import org.hanayori.aster.component.Inject;
 import org.hanayori.aster.schedule.Schedulers;
-import org.hanayori.scilla.Scilla;
 import org.hanayori.scilla.api.event.ScillaMinuteEvent;
 import org.hanayori.scilla.game.ConfigType;
 import org.hanayori.scilla.game.GameService;
@@ -13,13 +12,14 @@ import org.hanayori.scilla.utils.Message;
 import org.hanayori.scilla.utils.TimeFormatUtils;
 import org.hanayori.scilla.utils.Utilities;
 
-@Getter
 public class GameTask extends AbstractScheduleTask {
+
+    @Inject
+    private GameService gameService;
 
     @Override
     public Runnable tick() {
         return () -> {
-            GameService gameService = Scilla.getService(GameService.class);
             GameRegistry registry = gameService.getRegistry();
             if (registry.getState() == GameState.ENDING) {
                 cancel();

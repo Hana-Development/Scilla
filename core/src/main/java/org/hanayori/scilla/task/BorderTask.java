@@ -3,7 +3,7 @@ package org.hanayori.scilla.task;
 import lombok.Getter;
 import lombok.Setter;
 import org.bukkit.Sound;
-import org.hanayori.scilla.Scilla;
+import org.hanayori.aster.component.Inject;
 import org.hanayori.scilla.game.GameService;
 import org.hanayori.scilla.game.GameState;
 import org.hanayori.scilla.manager.border.BorderService;
@@ -12,20 +12,21 @@ import org.hanayori.scilla.utils.PlayerUtils;
 import org.hanayori.scilla.utils.TimeFormatUtils;
 import org.hanayori.scilla.utils.Utilities;
 
-@Getter
-@Setter
 public class BorderTask extends AbstractScheduleTask {
 
+    @Inject
+    private GameService gameService;
+
+    @Inject
+    private BorderService borderService;
+
+    @Getter
+    @Setter
     private boolean forceShrink;
+
+    @Getter
+    @Setter
     private int size;
-
-    private GameService gameService() {
-        return Scilla.getService(GameService.class);
-    }
-
-    private BorderService borderService() {
-        return Scilla.getService(BorderService.class);
-    }
 
     @Override
     public Runnable tick() {
@@ -35,7 +36,7 @@ public class BorderTask extends AbstractScheduleTask {
                 return;
             }
 
-            if (!gameService().getRegistry().isFirstShrunk()) {
+            if (!gameService.getRegistry().isFirstShrunk()) {
                 handleFirstShrink();
             } else {
                 handleRegularShrink();
@@ -50,14 +51,14 @@ public class BorderTask extends AbstractScheduleTask {
     }
 
     private boolean shouldContinue() {
-        return gameService().getRegistry().isCanShrink()
-                && gameService().getRegistry().getState() != GameState.ENDING;
+        return gameService.getRegistry().isCanShrink()
+                && gameService.getRegistry().getState() != GameState.ENDING;
     }
 
     private void handleFirstShrink() {
         incrementSeconds();
 
-        int firstShrinkTime = gameService().getGame().getSetting().getFirstShrink() * 60;
+        int firstShrinkTime = gameService.getGame().getSetting().getFirstShrink() * 60;
 
         if (isImportantSecondFirstShrink(firstShrinkTime)) {
             PlayerUtils.playSound(Sound.BLOCK_NOTE_BLOCK_HARP);
@@ -65,8 +66,7 @@ public class BorderTask extends AbstractScheduleTask {
         }
 
         if (getSeconds() == firstShrinkTime) {
-            gameService().getRegistry().setFirstShrunk(true);
-            BorderService borderService = borderService();
+            gameService.getRegistry().setFirstShrunk(true);
             setSeconds(borderService.getBorderInterval() * 60);
             if (forceShrink) {
                 borderService.handleStartSeconds(size);
@@ -92,7 +92,7 @@ public class BorderTask extends AbstractScheduleTask {
     private void createBorderMessageFirstShrink(int firstShrinkTime) {
         int shrinkIn = firstShrinkTime - getSeconds();
         Utilities.broadcast(Message.BORDER_SHRINKING_TIME
-                .replace("<size>", forceShrink ? String.valueOf(size) : String.valueOf(borderService().getNextBorder()))
+                .replace("<size>", forceShrink ? String.valueOf(size) : String.valueOf(borderService.getNextBorder()))
                 .replace("<time>", TimeFormatUtils.formatTimeUnit(shrinkIn)));
     }
 
@@ -105,7 +105,6 @@ public class BorderTask extends AbstractScheduleTask {
         }
 
         if (getSeconds() == 0) {
-            BorderService borderService = borderService();
             setSeconds(borderService.getBorderInterval() * 60);
             if (forceShrink) {
                 borderService.handleStartSeconds(size);
@@ -132,7 +131,7 @@ public class BorderTask extends AbstractScheduleTask {
     }
 
     private void createBorderMessageRegularShrink(int seconds) {
-        String sizeValue = forceShrink ? String.valueOf(size) : String.valueOf(borderService().getNextBorder());
+        String sizeValue = forceShrink ? String.valueOf(size) : String.valueOf(borderService.getNextBorder());
         String timeValue = TimeFormatUtils.formatTimeUnit(seconds);
 
         Utilities.broadcast(

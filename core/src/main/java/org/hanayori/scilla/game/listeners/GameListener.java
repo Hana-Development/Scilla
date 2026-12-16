@@ -32,7 +32,7 @@ import org.bukkit.inventory.meta.PotionMeta;
 import org.bukkit.potion.PotionEffect;
 import org.bukkit.potion.PotionEffectType;
 import org.bukkit.potion.PotionType;
-import org.hanayori.scilla.Scilla;
+import org.hanayori.aster.component.Inject;
 import org.hanayori.scilla.game.GameService;
 import org.hanayori.scilla.game.GameSetting;
 import org.hanayori.scilla.game.registry.GameRegistry;
@@ -52,17 +52,14 @@ import java.util.stream.Stream;
 
 public class GameListener implements Listener {
 
-    private GameService gameService() {
-        return Scilla.getService(GameService.class);
-    }
+    @Inject
+    private GameService gameService;
 
-    private ProfileService profileService() {
-        return Scilla.getService(ProfileService.class);
-    }
+    @Inject
+    private ProfileService profileService;
 
-    private WorldService worldService() {
-        return Scilla.getService(WorldService.class);
-    }
+    @Inject
+    private WorldService worldService;
 
     @EventHandler
     public void handlePrepareItemCraftEvent(PrepareItemCraftEvent event) {
@@ -70,7 +67,7 @@ public class GameListener implements Listener {
         if (recipe == null) return;
 
         if (recipe.getResult().getType() == Material.ENCHANTED_GOLDEN_APPLE) {
-            if (gameService().getGame().getSetting().isGodApple()) return;
+            if (gameService.getGame().getSetting().isGodApple()) return;
 
             event.getInventory().setResult(null);
         }
@@ -91,7 +88,7 @@ public class GameListener implements Listener {
 
         // Strength II etc. are base types (STRONG_*) on modern versions, not custom effects.
         PotionType base = meta.getBasePotionType();
-        GameSetting setting = gameService().getGame().getSetting();
+        GameSetting setting = gameService.getGame().getSetting();
         boolean shouldRemove = Stream.concat(
                         meta.getCustomEffects().stream(),
                         base == null ? Stream.empty() : base.getPotionEffects().stream())
@@ -125,7 +122,7 @@ public class GameListener implements Listener {
 
     @EventHandler(ignoreCancelled = true)
     public void handleAppleDrop(LeavesDecayEvent event) {
-        GameSetting setting = gameService().getGame().getSetting();
+        GameSetting setting = gameService.getGame().getSetting();
         int rate = setting.getAppleRate();
         if (ThreadLocalRandom.current().nextInt(100) < rate) {
             Block block = event.getBlock();
@@ -142,7 +139,7 @@ public class GameListener implements Listener {
         Block block = event.getBlock();
         Material blockType = block.getType();
         if (Tag.LEAVES.isTagged(blockType)) {
-            int rate = gameService().getGame().getSetting().getAppleRate();
+            int rate = gameService.getGame().getSetting().getAppleRate();
             if (ThreadLocalRandom.current().nextInt(100) < rate) {
                 UHCUtils.dropItem(block.getLocation(), new ItemStack(Material.APPLE));
             }
@@ -152,7 +149,7 @@ public class GameListener implements Listener {
     @EventHandler(ignoreCancelled = true)
     public void handleBlockPlaceEvent(BlockPlaceEvent event) {
         Player player = event.getPlayer();
-        GameRegistry registry = gameService().getRegistry();
+        GameRegistry registry = gameService.getRegistry();
         if (player.getGameMode() == GameMode.CREATIVE) {
             return;
         }
@@ -189,7 +186,7 @@ public class GameListener implements Listener {
     public void handlePlayerBucketEmptyEvent(PlayerBucketEmptyEvent event) {
         Player player = event.getPlayer();
         Material bucket = event.getBucket();
-        GameRegistry registry = gameService().getRegistry();
+        GameRegistry registry = gameService.getRegistry();
         if (bucket != Material.LAVA_BUCKET) return;
 
         if (!registry.isPvpEnabled()) {
@@ -211,7 +208,7 @@ public class GameListener implements Listener {
         if (!(event.getEntity() instanceof Player player)) {
             return;
         }
-        GameRegistry registry = gameService().getRegistry();
+        GameRegistry registry = gameService.getRegistry();
 
         if (!UHCUtils.isAlive(player.getUniqueId()) || !registry.isDamage()) {
             event.setCancelled(true);
@@ -239,7 +236,7 @@ public class GameListener implements Listener {
             return;
         }
 
-        GameRegistry registry = gameService().getRegistry();
+        GameRegistry registry = gameService.getRegistry();
         if (!registry.isPvpEnabled()) {
             event.setCancelled(true);
             return;
@@ -288,7 +285,7 @@ public class GameListener implements Listener {
 
         Block block = event.getBlock();
         if (Tag.DIAMOND_ORES.isTagged(block.getType())) {
-            Profile profile = profileService().getProfile(player.getUniqueId());
+            Profile profile = profileService.getProfile(player.getUniqueId());
             profile.getStats(StatType.DIAMOND_MINED).increase();
         }
     }
@@ -302,7 +299,6 @@ public class GameListener implements Listener {
             return;
         }
 
-        GameService gameService = gameService();
         GameRegistry registry = gameService.getRegistry();
         GameTask gameTask = (GameTask) registry.getGameTask();
         GameSetting setting = gameService.getGame().getSetting();
@@ -336,7 +332,7 @@ public class GameListener implements Listener {
 
         if (event.getCause() == PlayerTeleportEvent.TeleportCause.NETHER_PORTAL) {
             Location location = event.getFrom();
-            int scale = worldService().getNetherScale();
+            int scale = worldService.getNetherScale();
             if (location.getWorld().getEnvironment() == World.Environment.NETHER) {
                 location.setWorld(Bukkit.getWorld(uhcWorld));
                 location.setX(location.getX() * scale);
@@ -354,7 +350,7 @@ public class GameListener implements Listener {
     public void handlePlayerTeleportEvent(PlayerTeleportEvent event) {
         Player player = event.getPlayer();
         Location to = event.getTo();
-        GameSetting setting = gameService().getGame().getSetting();
+        GameSetting setting = gameService.getGame().getSetting();
         double border = setting.getBorderSize();
         boolean pearlDamage = setting.isPearlDamage();
 
@@ -402,7 +398,7 @@ public class GameListener implements Listener {
     @EventHandler(ignoreCancelled = true)
     public void handlePlayerBedEnterEvent(PlayerBedEnterEvent event) {
         Player player = event.getPlayer();
-        GameSetting setting = gameService().getGame().getSetting();
+        GameSetting setting = gameService.getGame().getSetting();
         if (setting.isBedBomb()) return;
 
         World world = event.getBed().getLocation().getWorld();

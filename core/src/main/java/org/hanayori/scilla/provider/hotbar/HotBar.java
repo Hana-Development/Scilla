@@ -17,7 +17,6 @@ import org.hanayori.aster.component.PostInit;
 import org.hanayori.aster.component.Service;
 import org.hanayori.aster.item.ItemBuilder;
 import org.hanayori.aster.item.ItemKey;
-import org.hanayori.scilla.Scilla;
 import org.hanayori.scilla.game.GameService;
 import org.hanayori.scilla.config.ConfigService;
 import org.hanayori.scilla.config.impl.HotBarConfig;
@@ -46,10 +45,6 @@ public class HotBar implements Listener {
     private final Map<String, HotBarEntry> entries = new ConcurrentHashMap<>();
     private final Map<String, Integer> lobbyItems = new ConcurrentHashMap<>();
     private final Map<String, Integer> spectatorItems = new ConcurrentHashMap<>();
-
-    public static HotBar get() {
-        return Scilla.getService(HotBar.class);
-    }
 
     @PostInit
     public void onPostInit() {

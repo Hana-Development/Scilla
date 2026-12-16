@@ -4,7 +4,7 @@ import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.World;
 import org.bukkit.entity.Player;
-import org.hanayori.scilla.Scilla;
+import org.hanayori.aster.component.Inject;
 import org.hanayori.scilla.game.GameService;
 import org.hanayori.scilla.game.registry.GameRegistry;
 import org.hanayori.scilla.utils.Message;
@@ -16,10 +16,12 @@ import java.util.UUID;
 
 public class ScatterTask extends AbstractScheduleTask {
 
+    @Inject
+    private GameService gameService;
+
     @Override
     public Runnable tick() {
         return () -> {
-            GameService gameService = Scilla.getService(GameService.class);
             GameRegistry registry = gameService.getRegistry();
             if (registry.getPlayersToScatter().isEmpty()) {
                 cancel();
@@ -27,7 +29,7 @@ public class ScatterTask extends AbstractScheduleTask {
             }
 
             UUID uuid = registry.getPlayersToScatter().removeFirst();
-            scatter(uuid, gameService, registry);
+            scatter(uuid, registry);
         };
     }
 
@@ -36,11 +38,11 @@ public class ScatterTask extends AbstractScheduleTask {
         Utilities.broadcast(Message.SCATTER_FINISHED);
 
         LastCountdownTask task = new LastCountdownTask();
-        Scilla.getService(GameService.class).getRegistry().setLastCountdownTask(task);
+        gameService.getRegistry().setLastCountdownTask(task);
         task.run(false, 20L);
     }
 
-    private void scatter(UUID uuid, GameService gameService, GameRegistry registry) {
+    private void scatter(UUID uuid, GameRegistry registry) {
         Player player = Bukkit.getPlayer(uuid);
         if (player == null) return;
 

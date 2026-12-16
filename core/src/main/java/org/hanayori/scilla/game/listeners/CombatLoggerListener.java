@@ -14,7 +14,7 @@ import org.bukkit.event.entity.EntityDeathEvent;
 import org.bukkit.event.entity.EntityInteractEvent;
 import org.bukkit.event.entity.EntityPortalEvent;
 import org.bukkit.event.player.PlayerInteractEntityEvent;
-import org.hanayori.scilla.Scilla;
+import org.hanayori.aster.component.Inject;
 import org.hanayori.scilla.game.GameService;
 import org.hanayori.scilla.game.GameState;
 import org.hanayori.scilla.game.registry.CombatLogger;
@@ -38,21 +38,18 @@ import java.util.UUID;
 
 public class CombatLoggerListener implements Listener {
 
-    private GameService gameService() {
-        return Scilla.getService(GameService.class);
-    }
+    @Inject
+    private GameService gameService;
 
-    private ScenarioService scenarioService() {
-        return Scilla.getService(ScenarioService.class);
-    }
+    @Inject
+    private ScenarioService scenarioService;
 
-    private ProfileService profileService() {
-        return Scilla.getService(ProfileService.class);
-    }
+    @Inject
+    private ProfileService profileService;
 
     @EventHandler(priority = EventPriority.HIGHEST)
     public void onEntityDeath(EntityDeathEvent event) {
-        if (gameService().getRegistry().getCombatLoggers().isEmpty() || !(event.getEntity() instanceof Villager)) {
+        if (gameService.getRegistry().getCombatLoggers().isEmpty() || !(event.getEntity() instanceof Villager)) {
             return;
         }
         if (Metadata.provideForEntity(event.getEntity()).has(CombatLogger.COMBAT_LOGGER_KEY)) {
@@ -62,7 +59,7 @@ public class CombatLoggerListener implements Listener {
 
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onEntityInteract(PlayerInteractEntityEvent event) {
-        if (gameService().getRegistry().getCombatLoggers().isEmpty() || !(event.getRightClicked() instanceof Villager)) {
+        if (gameService.getRegistry().getCombatLoggers().isEmpty() || !(event.getRightClicked() instanceof Villager)) {
             return;
         }
         if (Metadata.provideForEntity(event.getRightClicked()).has(CombatLogger.COMBAT_LOGGER_KEY)) {
@@ -72,7 +69,7 @@ public class CombatLoggerListener implements Listener {
 
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onEntityPortal(EntityPortalEvent event) {
-        if (gameService().getRegistry().getCombatLoggers().isEmpty() || !(event.getEntity() instanceof Villager)) {
+        if (gameService.getRegistry().getCombatLoggers().isEmpty() || !(event.getEntity() instanceof Villager)) {
             return;
         }
         if (Metadata.provideForEntity(event.getEntity()).has(CombatLogger.COMBAT_LOGGER_KEY)) {
@@ -82,7 +79,6 @@ public class CombatLoggerListener implements Listener {
 
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onEntityDamageByEntity(EntityDamageByEntityEvent event) {
-        GameService gameService = gameService();
         if (gameService.getRegistry().getCombatLoggers().isEmpty() || !(event.getEntity() instanceof Villager)) {
             return;
         }
@@ -130,7 +126,7 @@ public class CombatLoggerListener implements Listener {
 
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onEntityPressurePlate(EntityInteractEvent event) {
-        if (gameService().getRegistry().getCombatLoggers().isEmpty() || !(event.getEntity() instanceof Villager)) {
+        if (gameService.getRegistry().getCombatLoggers().isEmpty() || !(event.getEntity() instanceof Villager)) {
             return;
         }
         if (Metadata.provideForEntity(event.getEntity()).has(CombatLogger.COMBAT_LOGGER_KEY)
@@ -140,7 +136,6 @@ public class CombatLoggerListener implements Listener {
     }
 
     private void handleCombatLoggerDeath(EntityDeathEvent event) {
-        GameService gameService = gameService();
         GameRegistry registry = gameService.getRegistry();
         UUID entityId = event.getEntity().getUniqueId();
 
@@ -155,7 +150,6 @@ public class CombatLoggerListener implements Listener {
 
         Player killer = Objects.requireNonNull(event.getEntity().getKiller(), "Killer is null");
 
-        ProfileService profileService = profileService();
         Profile killerProfile = profileService.getProfile(killer.getUniqueId());
         Profile dyingProfile = profileService.getProfile(playerUuid);
 
@@ -166,7 +160,7 @@ public class CombatLoggerListener implements Listener {
         broadcastCombatLoggerDeath(killerProfile, dyingProfile, playerMeta, killer);
 
         logger.dropInventory();
-        scenarioService().dropScenarioItems(logger.getSpawnedEntity().getLocation());
+        scenarioService.dropScenarioItems(logger.getSpawnedEntity().getLocation());
 
         finalizeDeath(registry, snapshot, entityId, dyingProfile);
     }
@@ -182,7 +176,7 @@ public class CombatLoggerListener implements Listener {
 
     private void updateKillsAndTeams(Player killer) {
         UHCUtils.increaseGameKills(killer);
-        if (gameService().getGame().getSetting().getTeamSize() > 1) {
+        if (gameService.getGame().getSetting().getTeamSize() > 1) {
             Team killerTeam = UHCUtils.getTeam(killer);
             if (killerTeam != null) {
                 killerTeam.setTeamKills(killerTeam.getTeamKills() + 1);
@@ -225,8 +219,7 @@ public class CombatLoggerListener implements Listener {
     private void finalizeDeath(GameRegistry registry, Snapshot snapshot, UUID entityId, Profile dyingProfile) {
         registry.getPlayers().replace(snapshot.getUuid(), false);
         registry.getCombatLoggers().remove(entityId);
-        gameService().checkWinner();
-        ProfileService profileService = profileService();
+        gameService.checkWinner();
         profileService.save(dyingProfile).thenRun(() -> profileService.evict(dyingProfile.getUniqueId()));
     }
 }

@@ -1,11 +1,10 @@
 package org.hanayori.scilla.hook.impl.chunky;
 
 import lombok.Getter;
-import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.bukkit.Bukkit;
+import org.hanayori.aster.component.Inject;
 import org.hanayori.aster.schedule.Schedulers;
-import org.hanayori.scilla.Scilla;
 import org.hanayori.scilla.game.GameService;
 import org.hanayori.scilla.config.impl.MainConfig;
 import org.hanayori.scilla.hook.PluginHook;
@@ -13,12 +12,17 @@ import org.hanayori.scilla.manager.WorldService;
 import org.hanayori.scilla.utils.Utilities;
 import org.popcraft.chunky.api.ChunkyAPI;
 
-@RequiredArgsConstructor
 @Slf4j
 public class ChunkyHook implements PluginHook {
 
-    private final GameService gameService;
-    private final WorldService worldService;
+    @Inject
+    private GameService gameService;
+
+    @Inject
+    private WorldService worldService;
+
+    @Inject
+    private MainConfig mainConfig;
 
     private int size;
 
@@ -93,10 +97,9 @@ public class ChunkyHook implements PluginHook {
     private void completeLoading() {
         this.completed = true;
 
-        MainConfig config = Scilla.getService(MainConfig.class);
-        config.getWorld().setLoaded(true);
-        config.getWorld().setPlayed(false);
-        config.save();
+        mainConfig.getWorld().setLoaded(true);
+        mainConfig.getWorld().setPlayed(false);
+        mainConfig.save();
 
         Utilities.broadcast("<red>Server rebooting in 5 seconds...");
         Utilities.stop(100L);
