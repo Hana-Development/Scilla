@@ -1,11 +1,11 @@
 pluginManagement {
     repositories {
+        maven("https://repo.hanayori.org/releases")
         gradlePluginPortal()
         mavenCentral()
-        maven("https://repo.imanity.dev/imanity-libraries")
     }
 }
 
-rootProject.name = "Misty"
+rootProject.name = "Scilla"
 include(":api")
 include(":core")

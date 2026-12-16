@@ -4,10 +4,9 @@ group = rootProperties("group")
 version = rootProperties("version")
 
 base {
-    archivesName.set("MistyAPI")
+    archivesName.set("ScillaAPI")
 }
 
 dependencies {
-    // Paper dependency
     compileOnly("io.papermc.paper:paper-api:26.3.build.+")
 }
