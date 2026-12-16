@@ -113,7 +113,6 @@ public class Game {
         Schedulers.getGlobalScheduler().run(() -> {
             World gameWorld = Bukkit.getWorld(registry.getUhcWorld());
             if (gameWorld != null) {
-                worldService.clearEntities(gameWorld);
                 Utilities.setGameRule(gameWorld, "advance_time", true);
                 gameWorld.setTime(0);
             }

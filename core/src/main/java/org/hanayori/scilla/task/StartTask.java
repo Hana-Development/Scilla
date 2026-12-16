@@ -127,8 +127,6 @@ public class StartTask extends AbstractScheduleTask {
 
         if (world == null) return;
 
-        worldService.clearEntities(world);
-
         scenarioService.getScenariosToEnable().forEach(name -> {
             Scenario scenario = scenarioService.getScenario(name);
             scenarioService.enable(scenario, gameService, Bukkit.getConsoleSender(), false);

@@ -99,7 +99,6 @@ public class WorldService {
         }
 
         org.hanayori.scilla.utils.Metadata.clearBlocksInWorld(world);
-        clearEntities(world);
 
         world.setDifficulty(Difficulty.EASY);
         Utilities.setGameRule(world, "natural_health_regeneration", false);
@@ -144,8 +143,6 @@ public class WorldService {
     public void loadWorld(String worldName, int worldRadius) {
         World world = Bukkit.getWorld(worldName);
         if (world == null) return;
-
-        clearEntities(world);
 
         if (pluginHookService.getChunkyHook().fillWorld(worldName, worldRadius)) {
             Utilities.broadcast("<white>Started loading the world <#74D2ED>" + worldName + "<white>...");
