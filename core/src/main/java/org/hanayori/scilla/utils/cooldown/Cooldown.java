@@ -4,7 +4,6 @@ import io.papermc.paper.threadedregions.scheduler.ScheduledTask;
 import org.hanayori.aster.schedule.Schedulers;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.Locale;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Consumer;
@@ -23,6 +22,10 @@ public class Cooldown<T> {
     public Cooldown(long defaultCooldown, @Nullable Consumer<T> removalListener) {
         this.defaultCooldown = defaultCooldown;
         this.removalListener = removalListener;
+    }
+
+    public long getDefaultCooldown() {
+        return defaultCooldown;
     }
 
     public void removalListener(@Nullable Consumer<T> removalListener) {
@@ -81,10 +84,6 @@ public class Cooldown<T> {
             return 0L;
         }
         return remaining;
-    }
-
-    public String formatSeconds(long millis) {
-        return String.format(Locale.US, "%.1f", Math.max(0L, millis) / 1000.0);
     }
 
     public void clear() {

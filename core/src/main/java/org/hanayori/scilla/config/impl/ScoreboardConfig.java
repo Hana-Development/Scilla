@@ -51,8 +51,6 @@ public final class ScoreboardConfig extends ConfigFile {
                 "<white>Players<gray>: <#74D2ED><players>/<total_players>",
                 "<white>Kills<gray>: <#74D2ED><kills>",
                 "<white>Border<gray>: <#74D2ED><border> <gray>(<red><shrink_in><gray>)",
-                "<dnd>",
-                "<no_clean>",
                 "<gray><st>------------------");
         private List<String> gameTeam = List.of(
                 "<gray><st>------------------",
@@ -61,8 +59,6 @@ public final class ScoreboardConfig extends ConfigFile {
                 "<white>Kills<gray>: <#74D2ED><kills>",
                 "<white>Team Kills<gray>: <#74D2ED><team_kills>",
                 "<white>Border<gray>: <#74D2ED><border> <gray>(<red><shrink_in><gray>)",
-                "<dnd>",
-                "<no_clean>",
                 "<gray><st>------------------");
         private List<String> end = List.of(
                 "<gray><st>------------------",
@@ -76,7 +72,5 @@ public final class ScoreboardConfig extends ConfigFile {
     public static class Placeholder {
 
         private String startTime = "<white>Start in <#74D2ED><time>";
-        private String noClean = "<white>No Clean<gray>: <#74D2ED><time>s";
-        private String doNotDisturb = "<white>DnD<gray>: <#74D2ED><time>s";
     }
 }

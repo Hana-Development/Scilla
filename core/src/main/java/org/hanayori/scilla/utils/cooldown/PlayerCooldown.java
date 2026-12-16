@@ -3,13 +3,10 @@ package org.hanayori.scilla.utils.cooldown;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 
-import java.text.DecimalFormat;
 import java.util.UUID;
 import java.util.function.Consumer;
 
 public class PlayerCooldown extends Cooldown<UUID> {
-
-    private final DecimalFormat secondFormat;
 
     public PlayerCooldown(long defaultCooldown) {
         this(defaultCooldown, null);
@@ -26,7 +23,6 @@ public class PlayerCooldown extends Cooldown<UUID> {
                                 removalListener.accept(player);
                             }
                         });
-        this.secondFormat = new DecimalFormat("#0.0");
     }
 
     public void addCooldown(Player player) {
@@ -47,9 +43,5 @@ public class PlayerCooldown extends Cooldown<UUID> {
 
     public long getCooldown(Player player) {
         return super.getCooldown(player.getUniqueId());
-    }
-
-    public String getCooldownMillis(Player player) {
-        return secondFormat.format((float) this.getCooldown(player) / 1000.0F);
     }
 }

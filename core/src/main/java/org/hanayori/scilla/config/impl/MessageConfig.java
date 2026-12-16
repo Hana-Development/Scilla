@@ -158,11 +158,10 @@ public final class MessageConfig extends ConfigFile {
 
     private String betterEnchantUsed = "<red>Enchant removed!";
 
-    private String doNotDisturbNotLinkedTo = "<gray>[<light_purple>DnD<gray>] <red>You are not linked to this team.";
-    private String doNotDisturbLinkedWith =
-            "<gray>[<light_purple>DnD<gray>] <white>You are now linked with <#74D2ED><linked><white>.";
-    private String doNotDisturbUnlinkedWith =
-            "<gray>[<light_purple>DnD<gray>] <white>You are now unlinked from <#74D2ED><linked><white>.";
+    private String doNotDisturbNotLinkedTo = "<red><b>Do Not Disturb</b> <white>» You are not linked to this team.";
+    private String doNotDisturbLinkedWith = "<red><b>Do Not Disturb</b> <white>» You are now linked with <red><linked><white>.";
+    private String doNotDisturbUnlinkedWith = "<red><b>Do Not Disturb</b> <white>» You are now unlinked from <red><linked><white>.";
+    private String doNotDisturbBossBar = "<red><b>Do Not Disturb</b> <white>» Linked to <red><linked> <white>for <red><time>s";
 
     private String rvbResetCaptains = "<prefix> <red>Team captains have been reset.";
     private String rvbAssignCaptainRed =
@@ -180,9 +179,10 @@ public final class MessageConfig extends ConfigFile {
 
     private String forbiddenAlchemyDrop = "<green>You have received <#74D2ED>1x<item><green> from mining Redstone Ore.";
 
-    private String noCleanApplied = "<green>You are now protected by No-Clean for 20 seconds.";
-    private String noCleanExpired = "<red>You are no longer protected by No-Clean!";
-    private String noCleanProtected = "<red>This player is protected by No-Clean.";
+    private String noCleanApplied = "<green><b>No Clean</b> <white>» You are now protected by No Clean for 20 seconds.";
+    private String noCleanExpired = "<green><b>No Clean</b> <white>» You are no longer protected by No Clean!";
+    private String noCleanProtected = "<green><b>No Clean</b> <white>» This player is protected by No Clean.";
+    private String noCleanBossBar = "<green><b>No Clean</b> <white>» Invincible for <green><time>s";
 
     private String webLimitReached =
             "<red>You have too many webs in your inventory! They have been removed to the limit of 8.";

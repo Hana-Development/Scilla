@@ -7,10 +7,8 @@ import org.hanayori.aster.scoreboard.ScoreboardAdapter;
 import org.hanayori.scilla.game.GameService;
 import org.hanayori.scilla.scenario.Scenario;
 import org.hanayori.scilla.scenario.ScenarioService;
-import org.hanayori.scilla.team.Team;
 import org.hanayori.scilla.config.impl.ScoreboardConfig;
 import org.hanayori.scilla.hook.PluginHookService;
-import org.hanayori.scilla.utils.UHCUtils;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -38,19 +36,13 @@ public class ScoreboardProvider extends ScoreboardAdapter {
         List<String> lines = getScoreboardLines();
         List<String> result = new ArrayList<>(lines.size());
 
-        Team team = UHCUtils.getTeam(player);
         boolean hasStartTask = gameService.getRegistry().getStartTask() != null;
-        boolean noCleanActive = scenarioService.isEnabled("No Clean") && UHCUtils.hasNoClean(player);
-        boolean dndActive = scenarioService.isEnabled("Do Not Disturb") && team != null && UHCUtils.isInCombat(team);
 
         for (String line : lines) {
             if (line.equals("<start_timer>") && !hasStartTask) {
                 continue;
             }
-            if (line.equals("<no_clean>") && !noCleanActive) {
-                continue;
-            }
-            if (line.equals("<dnd>") && !dndActive) {
+            if (line.equals("<no_clean>") || line.equals("<dnd>")) {
                 continue;
             }
             if (line.equals("<scenarios>")) {

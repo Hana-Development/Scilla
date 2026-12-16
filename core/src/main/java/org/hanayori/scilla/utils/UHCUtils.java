@@ -20,7 +20,6 @@ import org.hanayori.scilla.hook.PluginHookService;
 import org.hanayori.scilla.hook.impl.svc.SVCHook;
 import org.hanayori.scilla.kit.Kit;
 import org.hanayori.scilla.kit.KitService;
-import org.hanayori.scilla.scenario.impl.NoCleanScenario;
 import org.hanayori.scilla.utils.cooldown.CombatCooldown;
 import org.jetbrains.annotations.NotNull;
 
@@ -117,10 +116,6 @@ public class UHCUtils {
     public static void spawnXpOrb(Location location, int quantity) {
         ExperienceOrb orb = (ExperienceOrb) location.getWorld().spawnEntity(location, EntityType.EXPERIENCE_ORB);
         orb.setExperience(quantity);
-    }
-
-    public static boolean hasNoClean(Player player) {
-        return Metadata.provideForPlayer(player).getOrNull(NoCleanScenario.NO_CLEAN_KEY) != null;
     }
 
     public static boolean isInCombat(Team team) {
