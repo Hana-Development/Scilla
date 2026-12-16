@@ -12,8 +12,8 @@ import org.bukkit.event.inventory.PrepareItemCraftEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.Recipe;
+import org.hanayori.aster.component.Inject;
 import org.hanayori.aster.item.ItemBuilder;
-import org.hanayori.scilla.Scilla;
 import org.hanayori.scilla.api.event.ScillaMinuteEvent;
 import org.hanayori.scilla.game.GameService;
 import org.hanayori.scilla.metadata.MetaKey;
@@ -22,6 +22,9 @@ import org.hanayori.scilla.utils.Message;
 import org.hanayori.scilla.utils.Metadata;
 
 public class CentralEnchantmentScenario extends Scenario {
+
+    @Inject
+    private GameService gameService;
 
     private final MetaKey<Boolean> ENCHANT_KEY = MetaKey.create("scilla:enchant-key", Boolean.class);
 
@@ -47,7 +50,7 @@ public class CentralEnchantmentScenario extends Scenario {
         int minute = event.getMinutes();
         if (minute != 1) return;
 
-        World world = Bukkit.getWorld(Scilla.getService(GameService.class).getRegistry().getUhcWorld());
+        World world = Bukkit.getWorld(gameService.getRegistry().getUhcWorld());
         if (world == null) return;
 
         Location center = new Location(world, 0, 0, 0);

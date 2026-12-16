@@ -11,8 +11,8 @@ import org.bukkit.event.EventHandler;
 import org.bukkit.event.block.BlockBreakEvent;
 import org.bukkit.event.entity.EntityDeathEvent;
 import org.bukkit.inventory.ItemStack;
+import org.hanayori.aster.component.Inject;
 import org.hanayori.aster.item.ItemBuilder;
-import org.hanayori.scilla.Scilla;
 import org.hanayori.scilla.scenario.Scenario;
 import org.hanayori.scilla.scenario.ScenarioService;
 import org.hanayori.scilla.scenario.annotations.IncompatibleWith;
@@ -24,6 +24,9 @@ import org.hanayori.scilla.utils.scenario.OreType;
 
 @IncompatibleWith(RandomizerScenario.class)
 public class CutCleanScenario extends Scenario {
+
+    @Inject
+    private ScenarioService scenarioService;
 
     @Override
     public String getName() {
@@ -74,7 +77,6 @@ public class CutCleanScenario extends Scenario {
     }
 
     private int getOreMultiplier() {
-        ScenarioService scenarioService = Scilla.getService(ScenarioService.class);
         if (scenarioService.isEnabled("Double Ores")) {
             return 2;
         } else if (scenarioService.isEnabled("Triple Ores")) {
@@ -98,7 +100,7 @@ public class CutCleanScenario extends Scenario {
             case CHICKEN -> {
                 event.getDrops().clear();
                 event.getDrops().add(ItemStackUtils.of(Material.COOKED_CHICKEN, 1));
-                if (!Scilla.getService(ScenarioService.class).isEnabled("Bald Chicken")) {
+                if (!scenarioService.isEnabled("Bald Chicken")) {
                     event.getDrops().add(ItemStackUtils.of(Material.FEATHER, 1));
                 }
             }

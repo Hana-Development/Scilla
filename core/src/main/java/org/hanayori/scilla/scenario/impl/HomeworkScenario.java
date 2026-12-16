@@ -7,8 +7,8 @@ import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.inventory.ItemStack;
+import org.hanayori.aster.component.Inject;
 import org.hanayori.aster.item.ItemBuilder;
-import org.hanayori.scilla.Scilla;
 import org.hanayori.scilla.api.event.ScillaPlayerScatterEvent;
 import org.hanayori.scilla.api.event.ScillaMinuteEvent;
 import org.hanayori.scilla.game.GameService;
@@ -25,6 +25,12 @@ import java.util.UUID;
 import java.util.concurrent.ThreadLocalRandom;
 
 public class HomeworkScenario extends Scenario {
+
+    @Inject
+    private GameService gameService;
+
+    @Inject
+    private HomeworkUtils homeworkUtils;
 
     private final MetaKey<Material> HOMEWORK_ITEM_KEY =
             MetaKey.create("scilla:homework-item-key", Material.class);
@@ -58,7 +64,7 @@ public class HomeworkScenario extends Scenario {
         int minutes = event.getMinutes();
 
         if (minutes % 10 == 0) {
-            for (UUID uuid : Scilla.getService(GameService.class).getRegistry().getAlivePlayers()) {
+            for (UUID uuid : gameService.getRegistry().getAlivePlayers()) {
                 Player player = Bukkit.getPlayer(uuid);
                 if (player != null) {
                     handleHomework(player);
@@ -81,7 +87,7 @@ public class HomeworkScenario extends Scenario {
             }
         }
 
-        ScenarioConfig.Homework homework = HomeworkUtils.get().getRandomHomework();
+        ScenarioConfig.Homework homework = homeworkUtils.getRandomHomework();
 
         Material material = homework.getMaterial();
         Metadata.provideForPlayer(player).put(HOMEWORK_ITEM_KEY, material);

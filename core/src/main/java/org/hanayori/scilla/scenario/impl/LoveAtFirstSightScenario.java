@@ -5,8 +5,8 @@ import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.player.PlayerInteractEntityEvent;
 import org.bukkit.inventory.ItemStack;
+import org.hanayori.aster.component.Inject;
 import org.hanayori.aster.item.ItemBuilder;
-import org.hanayori.scilla.Scilla;
 import org.hanayori.scilla.scenario.Scenario;
 import org.hanayori.scilla.team.Team;
 import org.hanayori.scilla.team.TeamService;
@@ -16,6 +16,9 @@ import org.hanayori.scilla.utils.UHCUtils;
 
 @IncompatibleWith(RedVsBlueScenario.class)
 public class LoveAtFirstSightScenario extends Scenario {
+
+    @Inject
+    private TeamService teamService;
 
     @Override
     public String getName() {
@@ -47,7 +50,7 @@ public class LoveAtFirstSightScenario extends Scenario {
                 return;
             }
 
-            Scilla.getService(TeamService.class).getTeams().remove(targetTeam.getId());
+            teamService.getTeams().remove(targetTeam.getId());
             playerTeam.addMember(target);
             player.sendRichMessage(Message.LOVE_AT_FIRST_SIGHT_TEAM_WITH.replace("<player>", target.getName()));
             target.sendRichMessage(Message.LOVE_AT_FIRST_SIGHT_TEAM_WITH.replace("<player>", player.getName()));

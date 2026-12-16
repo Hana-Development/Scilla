@@ -5,8 +5,8 @@ import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.inventory.ItemStack;
+import org.hanayori.aster.component.Inject;
 import org.hanayori.aster.item.ItemBuilder;
-import org.hanayori.scilla.Scilla;
 import org.hanayori.scilla.api.event.ScillaMinuteEvent;
 import org.hanayori.scilla.game.GameService;
 import org.hanayori.scilla.scenario.Scenario;
@@ -15,6 +15,9 @@ import org.hanayori.scilla.utils.Message;
 import java.util.UUID;
 
 public class EntropyScenario extends Scenario {
+
+    @Inject
+    private GameService gameService;
 
     @Override
     public String getName() {
@@ -36,7 +39,7 @@ public class EntropyScenario extends Scenario {
         int minutes = event.getMinutes();
 
         if (minutes % 10 == 0) {
-            for (UUID uuid : Scilla.getService(GameService.class).getRegistry().getAlivePlayers()) {
+            for (UUID uuid : gameService.getRegistry().getAlivePlayers()) {
                 Player player = Bukkit.getPlayer(uuid);
                 if (player != null) {
                     int levels = player.getLevel();

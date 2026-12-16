@@ -7,14 +7,17 @@ import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.entity.PlayerDeathEvent;
 import org.bukkit.inventory.ItemStack;
+import org.hanayori.aster.component.Inject;
 import org.hanayori.aster.item.ItemBuilder;
-import org.hanayori.scilla.Scilla;
 import org.hanayori.scilla.api.event.ScillaPlayerScatterEvent;
 import org.hanayori.scilla.game.GameService;
 import org.hanayori.scilla.scenario.Scenario;
 import org.hanayori.scilla.utils.ItemStackUtils;
 
 public class PearlGiverScenario extends Scenario {
+
+    @Inject
+    private GameService gameService;
 
     @Override
     public String getName() {
@@ -40,7 +43,7 @@ public class PearlGiverScenario extends Scenario {
 
     @EventHandler
     public void handlePlayerDeath(PlayerDeathEvent event) {
-        Scilla.getService(GameService.class).getRegistry().getAlivePlayers().forEach(uuid -> {
+        gameService.getRegistry().getAlivePlayers().forEach(uuid -> {
             Player player = Bukkit.getPlayer(uuid);
             if (player != null) {
                 player.getInventory().addItem(ItemStackUtils.of(Material.ENDER_PEARL));

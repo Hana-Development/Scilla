@@ -10,9 +10,9 @@ import org.bukkit.event.EventPriority;
 import org.bukkit.event.block.BlockBreakEvent;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.PlayerInventory;
+import org.hanayori.aster.component.Inject;
 import org.hanayori.aster.item.ItemBuilder;
 import org.hanayori.aster.schedule.Schedulers;
-import org.hanayori.scilla.Scilla;
 import org.hanayori.scilla.api.event.ScillaBorderShrunkEvent;
 import org.hanayori.scilla.api.event.ScillaPlayerScatterEvent;
 import org.hanayori.scilla.game.GameService;
@@ -21,6 +21,9 @@ import org.hanayori.scilla.utils.ItemStackUtils;
 import org.hanayori.scilla.utils.UHCUtils;
 
 public class SkyHighScenario extends Scenario {
+
+    @Inject
+    private GameService gameService;
 
     private ScheduledTask task;
 
@@ -77,7 +80,7 @@ public class SkyHighScenario extends Scenario {
             }
             task = Schedulers.getGlobalScheduler()
                     .runTimer(
-                            () -> Scilla.getService(GameService.class)
+                            () -> gameService
                                     .getRegistry()
                                     .getAlivePlayers()
                                     .forEach(uuid -> {

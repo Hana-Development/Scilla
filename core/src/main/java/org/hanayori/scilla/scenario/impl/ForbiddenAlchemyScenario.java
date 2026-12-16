@@ -8,8 +8,8 @@ import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.block.BlockBreakEvent;
 import org.bukkit.inventory.ItemStack;
+import org.hanayori.aster.component.Inject;
 import org.hanayori.aster.item.ItemBuilder;
-import org.hanayori.scilla.Scilla;
 import org.hanayori.scilla.scenario.Scenario;
 import org.hanayori.scilla.config.impl.ScenarioConfig;
 import org.hanayori.scilla.utils.ItemStackUtils;
@@ -24,12 +24,14 @@ import java.util.concurrent.ThreadLocalRandom;
 
 public class ForbiddenAlchemyScenario extends Scenario {
 
+    @Inject
+    private ScenarioConfig scenarioConfig;
+
     private final int chance;
     private final Map<Material, Integer> brewingDrops;
 
     public ForbiddenAlchemyScenario() {
-        ScenarioConfig.ForbiddenAlchemy config =
-                Scilla.getService(ScenarioConfig.class).getForbiddenAlchemy();
+        ScenarioConfig.ForbiddenAlchemy config = scenarioConfig.getForbiddenAlchemy();
         chance = config.getChance();
         brewingDrops = config.getIngredients();
     }

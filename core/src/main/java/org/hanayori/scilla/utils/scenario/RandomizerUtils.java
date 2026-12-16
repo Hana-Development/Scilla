@@ -8,7 +8,6 @@ import org.bukkit.entity.EntityType;
 import org.bukkit.inventory.ItemStack;
 import org.hanayori.aster.component.PostInit;
 import org.hanayori.aster.component.Service;
-import org.hanayori.scilla.Scilla;
 import org.hanayori.scilla.utils.ItemStackUtils;
 import org.hanayori.scilla.utils.LootTableHelper;
 
@@ -32,10 +31,6 @@ public class RandomizerUtils {
 
     @Getter
     private LootTableHelper lootTableHelper;
-
-    public static RandomizerUtils get() {
-        return Scilla.getService(RandomizerUtils.class);
-    }
 
     @PostInit
     public void onPostInit() {

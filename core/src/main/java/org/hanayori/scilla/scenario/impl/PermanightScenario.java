@@ -6,8 +6,8 @@ import org.bukkit.World;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.inventory.ItemStack;
+import org.hanayori.aster.component.Inject;
 import org.hanayori.aster.item.ItemBuilder;
-import org.hanayori.scilla.Scilla;
 import org.hanayori.scilla.api.event.ScillaGameStartEvent;
 import org.hanayori.scilla.game.GameService;
 import org.hanayori.scilla.game.GameState;
@@ -15,6 +15,9 @@ import org.hanayori.scilla.scenario.Scenario;
 import org.hanayori.scilla.utils.Utilities;
 
 public class PermanightScenario extends Scenario {
+
+    @Inject
+    private GameService gameService;
 
     @Override
     public String getName() {
@@ -36,13 +39,13 @@ public class PermanightScenario extends Scenario {
 
     @Override
     public void onEnable() {
-        if (Scilla.getService(GameService.class).getRegistry().getState() == GameState.INGAME) {
+        if (gameService.getRegistry().getState() == GameState.INGAME) {
             setNightTime();
         }
     }
 
     private void setNightTime() {
-        World world = Bukkit.getWorld(Scilla.getService(GameService.class).getRegistry().getUhcWorld());
+        World world = Bukkit.getWorld(gameService.getRegistry().getUhcWorld());
         if (world != null) {
             world.setTime(16000);
             Utilities.setGameRule(world, "advance_time", false);

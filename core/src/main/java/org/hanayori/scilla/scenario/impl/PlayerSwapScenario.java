@@ -6,9 +6,9 @@ import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.inventory.ItemStack;
+import org.hanayori.aster.component.Inject;
 import org.hanayori.aster.item.ItemBuilder;
 import org.hanayori.aster.schedule.Schedulers;
-import org.hanayori.scilla.Scilla;
 import org.hanayori.scilla.api.event.ScillaMinuteEvent;
 import org.hanayori.scilla.game.GameService;
 import org.hanayori.scilla.game.registry.GameRegistry;
@@ -21,6 +21,9 @@ import java.util.UUID;
 import java.util.concurrent.ThreadLocalRandom;
 
 public class PlayerSwapScenario extends Scenario {
+
+    @Inject
+    private GameService gameService;
 
     @Override
     public String getName() {
@@ -37,7 +40,7 @@ public class PlayerSwapScenario extends Scenario {
 
     @EventHandler
     public void handleMinute(ScillaMinuteEvent event) {
-        GameRegistry registry = Scilla.getService(GameService.class).getRegistry();
+        GameRegistry registry = gameService.getRegistry();
         int minutes = event.getMinutes();
 
         if (registry.getPlayers().size() < 2) return;

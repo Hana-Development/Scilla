@@ -4,7 +4,6 @@ import lombok.RequiredArgsConstructor;
 import org.hanayori.aster.component.DependsOn;
 import org.hanayori.aster.component.PostInit;
 import org.hanayori.aster.component.Service;
-import org.hanayori.scilla.Scilla;
 import org.hanayori.scilla.config.ConfigService;
 import org.hanayori.scilla.config.impl.ScenarioConfig;
 import org.hanayori.scilla.utils.RandomSelector;
@@ -20,10 +19,6 @@ public class HomeworkUtils {
     private final ScenarioConfig scenarioConfig;
 
     private Set<ScenarioConfig.Homework> homeworks;
-
-    public static HomeworkUtils get() {
-        return Scilla.getService(HomeworkUtils.class);
-    }
 
     @PostInit
     public void onPostInit() {

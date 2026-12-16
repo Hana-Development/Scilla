@@ -3,6 +3,7 @@ package org.hanayori.scilla.scenario;
 import com.google.common.reflect.ClassPath;
 import lombok.Getter;
 import lombok.extern.slf4j.Slf4j;
+import org.hanayori.aster.component.Inject;
 import org.hanayori.aster.component.Service;
 import org.hanayori.scilla.Scilla;
 import org.hanayori.scilla.game.ConfigType;
@@ -38,6 +39,9 @@ import java.util.Map;
 @Service
 @Slf4j
 public class ScenarioService {
+
+    @Inject
+    private TeamService teamService;
 
     private final List<Scenario> scenarios = new ArrayList<>();
     private final Map<String, Scenario> scenariosByKey = new HashMap<>();
@@ -163,7 +167,6 @@ public class ScenarioService {
 
         if (scenario.equals(RedVsBlueScenario.class) || scenario.equals(LoveAtFirstSightScenario.class)) {
             if (gameService.getRegistry().getState() == GameState.LOBBY) {
-                TeamService teamService = Scilla.getService(TeamService.class);
                 teamService.getTeams().values().forEach(teamService::deleteTeam);
             }
             gameService.getGame().getSetting().setConfig(ConfigType.GAME_TYPE, 2, null);

@@ -1,5 +1,6 @@
 package org.hanayori.scilla.scenario.impl;
 
+import org.hanayori.aster.component.Inject;
 import org.hanayori.aster.item.ItemBuilder;
 import org.hanayori.scilla.scenario.Scenario;
 import org.hanayori.scilla.scenario.annotations.IncompatibleWith;
@@ -22,6 +23,7 @@ import java.util.Collection;
 @IncompatibleWith({FlowerPowerScenario.class, CutCleanScenario.class})
 public class RandomizerScenario extends Scenario {
 
+    @Inject
     private RandomizerUtils utils;
 
     @Override
@@ -53,7 +55,7 @@ public class RandomizerScenario extends Scenario {
             UHCUtils.dropItem(location, ItemStackUtils.of(mat));
         } else {
             Collection<ItemStack> drops =
-                    RandomizerUtils.get().getLootTableHelper().getLootItems(location, event.getPlayer(), (int) object);
+                    utils.getLootTableHelper().getLootItems(location, event.getPlayer(), (int) object);
             for (ItemStack drop : drops) {
                 UHCUtils.dropItem(location, drop);
             }
@@ -66,10 +68,5 @@ public class RandomizerScenario extends Scenario {
         ItemStack drop = utils.getDropItem(entityType);
         event.getDrops().clear();
         event.getDrops().add(drop);
-    }
-
-    @Override
-    public void onEnable() {
-        utils = RandomizerUtils.get();
     }
 }

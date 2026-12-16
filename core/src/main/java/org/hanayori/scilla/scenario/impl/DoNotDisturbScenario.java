@@ -7,8 +7,8 @@ import org.bukkit.entity.Projectile;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.entity.EntityDamageByEntityEvent;
 import org.bukkit.inventory.ItemStack;
+import org.hanayori.aster.component.Inject;
 import org.hanayori.aster.item.ItemBuilder;
-import org.hanayori.scilla.Scilla;
 import org.hanayori.scilla.game.GameService;
 import org.hanayori.scilla.scenario.Scenario;
 import org.hanayori.scilla.team.Team;
@@ -16,6 +16,9 @@ import org.hanayori.scilla.utils.Message;
 import org.hanayori.scilla.utils.UHCUtils;
 
 public class DoNotDisturbScenario extends Scenario {
+
+    @Inject
+    private GameService gameService;
 
     @Override
     public String getName() {
@@ -67,7 +70,7 @@ public class DoNotDisturbScenario extends Scenario {
     }
 
     private void sendLinkedMessage(Team damagerTeam, Team damagedTeam, String damagerName, String damagedName) {
-        boolean isTeam = Scilla.getService(GameService.class).getGame().getSetting().getTeamSize() > 1;
+        boolean isTeam = gameService.getGame().getSetting().getTeamSize() > 1;
         String damagerMessage = isTeam ? "Team #" + damagedTeam.getId() : damagedName;
         String damagedMessage = isTeam ? "Team #" + damagerTeam.getId() : damagerName;
         damagerTeam.sendMessage(Message.DO_NOT_DISTURB_LINKED_WITH.replace("<linked>", damagerMessage));

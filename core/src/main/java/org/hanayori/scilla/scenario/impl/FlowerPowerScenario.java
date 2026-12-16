@@ -1,5 +1,6 @@
 package org.hanayori.scilla.scenario.impl;
 
+import org.hanayori.aster.component.Inject;
 import org.hanayori.aster.item.ItemBuilder;
 import org.hanayori.scilla.scenario.Scenario;
 import org.hanayori.scilla.scenario.annotations.IncompatibleWith;
@@ -17,6 +18,7 @@ import org.bukkit.inventory.ItemStack;
 @IncompatibleWith(RandomizerScenario.class)
 public class FlowerPowerScenario extends Scenario {
 
+    @Inject
     private FlowerPowerUtils utils;
 
     @Override
@@ -51,10 +53,5 @@ public class FlowerPowerScenario extends Scenario {
             ItemStack drop = utils.getRandomDrop();
             UHCUtils.dropItem(location, drop);
         }
-    }
-
-    @Override
-    public void onEnable() {
-        utils = FlowerPowerUtils.get();
     }
 }

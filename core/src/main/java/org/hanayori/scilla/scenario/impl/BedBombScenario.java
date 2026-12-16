@@ -8,12 +8,15 @@ import org.bukkit.event.EventHandler;
 import org.bukkit.event.block.Action;
 import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.inventory.ItemStack;
+import org.hanayori.aster.component.Inject;
 import org.hanayori.aster.item.ItemBuilder;
-import org.hanayori.scilla.Scilla;
 import org.hanayori.scilla.game.GameService;
 import org.hanayori.scilla.scenario.Scenario;
 
 public class BedBombScenario extends Scenario {
+
+    @Inject
+    private GameService gameService;
 
     @Override
     public String getName() {
@@ -36,7 +39,7 @@ public class BedBombScenario extends Scenario {
         if (block == null) return;
 
         World world = block.getWorld();
-        if (!world.getName().equals(Scilla.getService(GameService.class).getRegistry().getUhcWorld())) return;
+        if (!world.getName().equals(gameService.getRegistry().getUhcWorld())) return;
 
         if (Tag.BEDS.isTagged(block.getType())) {
             event.setCancelled(true);

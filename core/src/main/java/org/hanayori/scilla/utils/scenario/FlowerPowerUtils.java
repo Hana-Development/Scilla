@@ -7,7 +7,6 @@ import org.bukkit.inventory.ItemStack;
 import org.hanayori.aster.component.DependsOn;
 import org.hanayori.aster.component.PostInit;
 import org.hanayori.aster.component.Service;
-import org.hanayori.scilla.Scilla;
 import org.hanayori.scilla.game.GameService;
 import org.hanayori.scilla.config.ConfigService;
 import org.hanayori.scilla.config.impl.ScenarioConfig;
@@ -33,10 +32,6 @@ public class FlowerPowerUtils {
 
     @Getter
     private int dropXp;
-
-    public static FlowerPowerUtils get() {
-        return Scilla.getService(FlowerPowerUtils.class);
-    }
 
     @PostInit
     public void onPostInit() {

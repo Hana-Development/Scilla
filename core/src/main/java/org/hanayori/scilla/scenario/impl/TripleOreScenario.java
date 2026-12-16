@@ -9,8 +9,8 @@ import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.block.BlockBreakEvent;
 import org.bukkit.inventory.ItemStack;
+import org.hanayori.aster.component.Inject;
 import org.hanayori.aster.item.ItemBuilder;
-import org.hanayori.scilla.Scilla;
 import org.hanayori.scilla.scenario.Scenario;
 import org.hanayori.scilla.scenario.ScenarioService;
 import org.hanayori.scilla.scenario.annotations.IncompatibleWith;
@@ -24,6 +24,9 @@ import java.util.Optional;
 
 @IncompatibleWith(DoubleOreScenario.class)
 public class TripleOreScenario extends Scenario {
+
+    @Inject
+    private ScenarioService scenarioService;
 
     @Override
     public String getName() {
@@ -43,7 +46,7 @@ public class TripleOreScenario extends Scenario {
         Player player = event.getPlayer();
 
         if (player.getGameMode() == GameMode.CREATIVE
-                || Scilla.getService(ScenarioService.class).isEnabled("Cut Clean")) {
+                || scenarioService.isEnabled("Cut Clean")) {
             return;
         }
 

@@ -10,9 +10,9 @@ import org.bukkit.block.BlockFace;
 import org.bukkit.block.Chest;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
+import org.hanayori.aster.component.Inject;
 import org.hanayori.aster.hologram.Hologram;
 import org.hanayori.aster.schedule.Schedulers;
-import org.hanayori.scilla.Scilla;
 import org.hanayori.scilla.scenario.ScenarioService;
 import org.hanayori.scilla.scenario.impl.SafelootScenario;
 import org.hanayori.scilla.scenario.impl.TimebombScenario;
@@ -29,6 +29,9 @@ import java.util.concurrent.atomic.AtomicReference;
 @RequiredArgsConstructor
 public class Coffin {
 
+    @Inject
+    private ScenarioService scenarioService;
+
     private final Player victim;
     private final Player killer;
 
@@ -38,7 +41,6 @@ public class Coffin {
     private int time = 30;
 
     public void spawn(Location location) {
-        ScenarioService scenarioService = Scilla.getService(ScenarioService.class);
         Block chest = location.getBlock();
         chest.setType(Material.CHEST);
         chest.getRelative(BlockFace.UP).setType(Material.AIR);

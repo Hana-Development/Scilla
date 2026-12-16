@@ -9,9 +9,9 @@ import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
+import org.hanayori.aster.component.Inject;
 import org.hanayori.aster.item.ItemBuilder;
 import org.hanayori.aster.schedule.Schedulers;
-import org.hanayori.scilla.Scilla;
 import org.hanayori.scilla.api.event.ScillaGracePeriodEndEvent;
 import org.hanayori.scilla.game.GameService;
 import org.hanayori.scilla.scenario.Scenario;
@@ -26,6 +26,9 @@ import java.util.List;
 import java.util.UUID;
 
 public class TrackerScenario extends Scenario {
+
+    @Inject
+    private GameService gameService;
 
     private ScheduledTask task;
 
@@ -46,7 +49,6 @@ public class TrackerScenario extends Scenario {
 
     @EventHandler
     public void handlePvpEnabled(ScillaGracePeriodEndEvent event) {
-        GameService gameService = Scilla.getService(GameService.class);
         List<UUID> uuids = gameService.getRegistry().getAlivePlayers();
         uuids.forEach(uuid -> {
             Player player = Bukkit.getPlayer(uuid);

@@ -6,8 +6,8 @@ import org.bukkit.event.EventHandler;
 import org.bukkit.event.inventory.PrepareItemCraftEvent;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.Recipe;
+import org.hanayori.aster.component.Inject;
 import org.hanayori.aster.item.ItemBuilder;
-import org.hanayori.scilla.Scilla;
 import org.hanayori.scilla.api.customitem.ICustomItemRegistry;
 import org.hanayori.scilla.scenario.Scenario;
 import org.hanayori.scilla.scenario.annotations.IncompatibleWith;
@@ -15,6 +15,9 @@ import org.hanayori.scilla.utils.scenario.Tools;
 
 @IncompatibleWith({HasteyBabiesScenario.class, HasteyMenScenario.class})
 public class HasteyBoysScenario extends Scenario {
+
+    @Inject
+    private ICustomItemRegistry customItemRegistry;
 
     @Override
     public String getName() {
@@ -36,7 +39,7 @@ public class HasteyBoysScenario extends Scenario {
 
         ItemStack result = recipe.getResult();
         if (Tools.isTool(result.getType())
-                && !Scilla.getService(ICustomItemRegistry.class).isCustomItem(result)) {
+                && !customItemRegistry.isCustomItem(result)) {
             event.getInventory()
                     .setResult(ItemBuilder.of(result.getType())
                             .enchant(Enchantment.EFFICIENCY, 3)

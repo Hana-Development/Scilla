@@ -22,8 +22,8 @@ import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.Recipe;
 import org.bukkit.inventory.ShapedRecipe;
 import org.bukkit.inventory.ShapelessRecipe;
+import org.hanayori.aster.component.Inject;
 import org.hanayori.aster.item.ItemBuilder;
-import org.hanayori.scilla.Scilla;
 import org.hanayori.scilla.api.customitem.CraftLimit;
 import org.hanayori.scilla.api.customitem.CustomItem;
 import org.hanayori.scilla.api.customitem.ICustomItemRegistry;
@@ -48,6 +48,12 @@ import java.util.Set;
 @IncompatibleWith({BarebonesScenario.class, GoldRushScenario.class})
 public class CustomCraftScenario extends Scenario {
 
+    @Inject
+    private ICustomItemRegistry customItemRegistry;
+
+    @Inject
+    private ScenarioService scenarioService;
+
     private boolean isRecipeRegistered = false;
 
     @Override
@@ -65,7 +71,6 @@ public class CustomCraftScenario extends Scenario {
 
     @EventHandler
     public void handlePrepareCraft(PrepareItemCraftEvent event) {
-        ICustomItemRegistry customItemRegistry = Scilla.getService(ICustomItemRegistry.class);
         ItemStack result = event.getInventory().getResult();
         CustomItem item = customItemRegistry.getCustomItem(result);
         if (item == null) return;
@@ -100,7 +105,6 @@ public class CustomCraftScenario extends Scenario {
             ItemStack craftedItem = event.getCurrentItem();
             if (ItemStackUtils.isNull(craftedItem)) return;
 
-            ICustomItemRegistry customItemRegistry = Scilla.getService(ICustomItemRegistry.class);
             Player player = (Player) event.getWhoClicked();
             CustomItem item = customItemRegistry.getCustomItem(craftedItem);
             if (item == null) return;
@@ -205,9 +209,8 @@ public class CustomCraftScenario extends Scenario {
     }
 
     private void check(Player player, ItemStack itemStack) {
-        if (Scilla.getService(ScenarioService.class).isEnabled("Companion Bench")) return;
+        if (scenarioService.isEnabled("Companion Bench")) return;
 
-        ICustomItemRegistry customItemRegistry = Scilla.getService(ICustomItemRegistry.class);
         List<Recipe> recipes = customItemRegistry.findCraftableRecipes(player, itemStack, false);
         List<Recipe> updateRecipes = customItemRegistry.findCraftableRecipes(player, itemStack, true);
 
@@ -262,7 +265,6 @@ public class CustomCraftScenario extends Scenario {
     public void onEnable() {
         if (!isRecipeRegistered) {
             isRecipeRegistered = true;
-            ICustomItemRegistry customItemRegistry = Scilla.getService(ICustomItemRegistry.class);
             for (CustomItem customItem : customItemRegistry.getCustomItems().values()) {
                 customItem.getRecipes().forEach(recipe -> {
                     if (recipe instanceof ShapedRecipe shapedRecipe) {
