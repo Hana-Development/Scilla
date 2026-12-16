@@ -2,7 +2,12 @@ package org.hanayori.scilla.manager.border;
 
 import org.junit.jupiter.api.Test;
 
+import java.util.Map;
+
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class BorderServiceTest {
 
@@ -26,5 +31,28 @@ class BorderServiceTest {
             // 1 px behind front face is (+radius) + 1/16.
             assertEquals(radius + onePixel, maxEdge, 1e-9);
         }
+    }
+
+    @Test
+    void identifiesOnlyConfiguredGameWorlds() {
+        assertTrue(BorderService.isGameWorld("uhc_game", "uhc_game", "uhc_nether", false));
+        assertFalse(BorderService.isGameWorld("uhc_nether", "uhc_game", "uhc_nether", false));
+        assertTrue(BorderService.isGameWorld("uhc_nether", "uhc_game", "uhc_nether", true));
+
+        assertFalse(BorderService.isGameWorld("world", "uhc_game", "uhc_nether", true));
+        assertFalse(BorderService.isGameWorld("practice", "uhc_game", "uhc_nether", true));
+        assertFalse(BorderService.isGameWorld(null, "uhc_game", "uhc_nether", true));
+    }
+
+    @Test
+    void resolvesWorldBorderRadiusOnlyForActiveGameWorlds() {
+        Map<String, Integer> radii = Map.of("uhc_game", 500, "uhc_nether", 250, "world", 500);
+
+        assertEquals(500, BorderService.resolveWorldBorderRadius(true, "uhc_game", "uhc_game", "uhc_nether", true, radii));
+        assertEquals(250, BorderService.resolveWorldBorderRadius(true, "uhc_nether", "uhc_game", "uhc_nether", true, radii));
+
+        assertNull(BorderService.resolveWorldBorderRadius(true, "world", "uhc_game", "uhc_nether", true, radii));
+        assertNull(BorderService.resolveWorldBorderRadius(true, "uhc_nether", "uhc_game", "uhc_nether", false, radii));
+        assertNull(BorderService.resolveWorldBorderRadius(false, "uhc_game", "uhc_game", "uhc_nether", true, radii));
     }
 }

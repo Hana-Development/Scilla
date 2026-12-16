@@ -15,12 +15,19 @@ import org.bukkit.block.Block;
 import org.bukkit.block.BlockFace;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
+import org.bukkit.event.EventHandler;
+import org.bukkit.event.EventPriority;
+import org.bukkit.event.Listener;
+import org.bukkit.event.player.PlayerChangedWorldEvent;
+import org.bukkit.event.player.PlayerJoinEvent;
+import org.bukkit.event.player.PlayerRespawnEvent;
 import org.hanayori.aster.component.PostDestroy;
 import org.hanayori.aster.component.PostInit;
 import org.hanayori.aster.component.Service;
 import org.hanayori.aster.schedule.Schedulers;
 import org.hanayori.scilla.api.event.ScillaBorderShrunkEvent;
 import org.hanayori.scilla.game.GameService;
+import org.hanayori.scilla.game.GameState;
 import org.hanayori.scilla.game.registry.CombatLogger;
 import org.hanayori.scilla.game.registry.GameRegistry;
 import org.hanayori.scilla.metadata.MetaKey;
@@ -34,8 +41,10 @@ import org.hanayori.scilla.utils.Metadata;
 import org.hanayori.scilla.utils.Utilities;
 
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ThreadLocalRandom;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicReference;
@@ -43,7 +52,7 @@ import java.util.concurrent.atomic.AtomicReference;
 @Getter
 @Service
 @RequiredArgsConstructor
-public class BorderService {
+public class BorderService implements Listener {
 
     static final double WORLD_BORDER_CENTER = 0.5;
     static final double WORLD_BORDER_PIXEL_OFFSET = 1.0 / 16.0;
@@ -51,6 +60,7 @@ public class BorderService {
     private final int BATCH_SIZE = 500;
     private final int PROCESSING_DELAY_TICKS = 5;
     private final MetaKey<Integer> BORDER_KEY = MetaKey.createIntegerKey("scilla:border-block");
+    private final Map<String, Integer> worldBorderRadii = new ConcurrentHashMap<>();
 
     private final GameService gameService;
     private final TeamService teamService;
@@ -144,11 +154,20 @@ public class BorderService {
 
     private void refreshWorldBorders() {
         GameRegistry registry = gameService.getRegistry();
+        GameState state = registry.getState();
+        if (state != GameState.INGAME && state != GameState.ENDING) {
+            worldBorderRadii.clear();
+            clearAllPlayerWorldBorders();
+            return;
+        }
         int borderSize = gameService.getGame().getSetting().getBorderSize();
         setWorldBorder(registry.getUhcWorld(), borderSize);
         if (gameService.getGame().getSetting().isNether()) {
             setWorldBorder(registry.getNetherWorld(), borderSize / worldService.getNetherScale());
+        } else {
+            worldBorderRadii.remove(registry.getNetherWorld());
         }
+        syncAllPlayerWorldBorders();
     }
 
     public void handleStartSeconds(int size) {
@@ -231,22 +250,116 @@ public class BorderService {
     }
 
     public void setWorldBorder(String worldName, int radius) {
+        if (!isGameWorld(worldName)) {
+            return;
+        }
+        worldBorderRadii.put(worldName, radius);
         World world = Bukkit.getWorld(worldName);
         if (world != null) {
-            setWorldBorder(world, radius);
+            for (Player player : world.getPlayers()) {
+                syncWorldBorder(player);
+            }
         }
     }
 
     public void setWorldBorder(World world, int radius) {
-        WorldBorder border = world.getWorldBorder();
-        if (!worldBorderEnabled) {
-            border.reset();
+        if (world == null) {
             return;
         }
+        setWorldBorder(world.getName(), radius);
+    }
+
+    public void syncWorldBorder(Player player) {
+        if (player == null || !player.isOnline()) {
+            return;
+        }
+        World world = player.getWorld();
+        Integer radius = resolveWorldBorderRadius(world.getName());
+        if (radius == null) {
+            player.setWorldBorder(null);
+            return;
+        }
+        player.setWorldBorder(createVirtualWorldBorder(radius));
+    }
+
+    private void syncAllPlayerWorldBorders() {
+        for (Player player : Bukkit.getOnlinePlayers()) {
+            syncWorldBorder(player);
+        }
+    }
+
+    private void clearAllPlayerWorldBorders() {
+        for (Player player : Bukkit.getOnlinePlayers()) {
+            player.setWorldBorder(null);
+        }
+    }
+
+    private WorldBorder createVirtualWorldBorder(int radius) {
+        WorldBorder border = Bukkit.createWorldBorder();
         border.setCenter(WORLD_BORDER_CENTER, WORLD_BORDER_CENTER);
         border.setSize(calculateWorldBorderSize(radius));
         border.setDamageAmount(worldBorderDamage);
         border.setDamageBuffer(worldBorderDamageBuffer);
+        return border;
+    }
+
+    private Integer resolveWorldBorderRadius(String worldName) {
+        GameRegistry registry = gameService.getRegistry();
+        return resolveWorldBorderRadius(
+                worldBorderEnabled,
+                worldName,
+                registry.getUhcWorld(),
+                registry.getNetherWorld(),
+                gameService.getGame().getSetting().isNether(),
+                worldBorderRadii);
+    }
+
+    static Integer resolveWorldBorderRadius(
+            boolean enabled,
+            String worldName,
+            String uhcWorld,
+            String netherWorld,
+            boolean netherEnabled,
+            Map<String, Integer> radii) {
+        if (!enabled || !isGameWorld(worldName, uhcWorld, netherWorld, netherEnabled)) {
+            return null;
+        }
+        return radii.get(worldName);
+    }
+
+    private boolean isGameWorld(String worldName) {
+        GameRegistry registry = gameService.getRegistry();
+        return isGameWorld(
+                worldName,
+                registry.getUhcWorld(),
+                registry.getNetherWorld(),
+                gameService.getGame().getSetting().isNether());
+    }
+
+    static boolean isGameWorld(String worldName, String uhcWorld, String netherWorld, boolean netherEnabled) {
+        if (worldName == null) {
+            return false;
+        }
+        if (worldName.equals(uhcWorld)) {
+            return true;
+        }
+        return netherEnabled && worldName.equals(netherWorld);
+    }
+
+    @EventHandler(priority = EventPriority.MONITOR)
+    public void onPlayerJoin(PlayerJoinEvent event) {
+        syncWorldBorder(event.getPlayer());
+    }
+
+    @EventHandler(priority = EventPriority.MONITOR)
+    public void onPlayerChangedWorld(PlayerChangedWorldEvent event) {
+        syncWorldBorder(event.getPlayer());
+    }
+
+    @EventHandler(priority = EventPriority.MONITOR)
+    public void onPlayerRespawn(PlayerRespawnEvent event) {
+        Player player = event.getPlayer();
+        Schedulers.getGlobalScheduler().runLater(() -> syncWorldBorder(player), 1L);
     }
 
     static double calculateWorldBorderSize(int radius) {
