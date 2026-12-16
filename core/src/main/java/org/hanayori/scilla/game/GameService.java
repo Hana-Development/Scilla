@@ -270,7 +270,7 @@ public class GameService {
             y = world.getHighestBlockYAt(x, z);
         } while (y <= 55 || y >= 80);
 
-        return new Location(world, x, y, z);
+        return new Location(world, x + 0.5, y + 1, z + 0.5);
     }
 
     public void teleportToRandomLocation(Player player, int size) {
@@ -280,7 +280,7 @@ public class GameService {
             int z = ThreadLocalRandom.current().nextInt(-size, size);
             int y = world.getHighestBlockYAt(x, z);
 
-            Location location = new Location(world, x, y, z);
+            Location location = new Location(world, x + 0.5, y + 1, z + 0.5);
             UHCUtils.getTeam(player).getStorage().put(TeamEx.SCATTER_LOCATION, location);
             player.teleport(location);
         }
