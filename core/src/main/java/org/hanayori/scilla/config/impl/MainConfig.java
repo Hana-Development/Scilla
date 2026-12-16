@@ -182,7 +182,7 @@ public final class MainConfig extends ConfigFile {
             private Material block = Material.BEDROCK;
 
             @Comment("The height of the border wall.")
-            private int height = 4;
+            private int height = 8;
         }
 
         @Getter

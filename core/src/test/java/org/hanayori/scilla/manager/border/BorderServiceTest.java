@@ -1,5 +1,6 @@
 package org.hanayori.scilla.manager.border;
 
+import org.hanayori.scilla.config.impl.MainConfig;
 import org.hanayori.scilla.game.GameState;
 import org.junit.jupiter.api.Test;
 
@@ -103,6 +104,12 @@ class BorderServiceTest {
         assertFalse(BorderService.isWithinBorderBounds(0.5, -499.5, radius));
         assertFalse(BorderService.isWithinBorderBounds(0.5, 500.5, radius));
         assertFalse(BorderService.isWithinBorderBounds(600.0, 0.0, radius));
+    }
+
+    @Test
+    void defaultsBedrockBorderHeightToEight() {
+        MainConfig.Border.BedrockBorder bedrockBorder = new MainConfig.Border.BedrockBorder();
+        assertEquals(8, bedrockBorder.getHeight());
     }
 
     @Test
