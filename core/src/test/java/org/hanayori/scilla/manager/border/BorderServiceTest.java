@@ -1,5 +1,6 @@
 package org.hanayori.scilla.manager.border;
 
+import org.hanayori.scilla.game.GameState;
 import org.junit.jupiter.api.Test;
 
 import java.util.Map;
@@ -54,5 +55,50 @@ class BorderServiceTest {
         assertNull(BorderService.resolveWorldBorderRadius(true, "world", "uhc_game", "uhc_nether", true, radii));
         assertNull(BorderService.resolveWorldBorderRadius(true, "uhc_nether", "uhc_game", "uhc_nether", false, radii));
         assertNull(BorderService.resolveWorldBorderRadius(false, "uhc_game", "uhc_game", "uhc_nether", true, radii));
+    }
+
+    @Test
+    void resolvesSpawnBorderRadiusForActiveGameWorldsOnly() {
+        assertNull(BorderService.resolveSpawnBorderRadius(
+                GameState.LOBBY, "uhc_game", "uhc_game", "uhc_nether", true, 500, 2));
+        assertEquals(
+                500,
+                BorderService.resolveSpawnBorderRadius(
+                        GameState.SCATTERING, "uhc_game", "uhc_game", "uhc_nether", true, 500, 2));
+        assertEquals(
+                500,
+                BorderService.resolveSpawnBorderRadius(
+                        GameState.INGAME, "uhc_game", "uhc_game", "uhc_nether", true, 500, 2));
+        assertEquals(
+                250,
+                BorderService.resolveSpawnBorderRadius(
+                        GameState.INGAME, "uhc_nether", "uhc_game", "uhc_nether", true, 500, 2));
+        assertEquals(
+                500,
+                BorderService.resolveSpawnBorderRadius(
+                        GameState.ENDING, "uhc_game", "uhc_game", "uhc_nether", true, 500, 2));
+
+        assertNull(BorderService.resolveSpawnBorderRadius(
+                GameState.INGAME, "uhc_nether", "uhc_game", "uhc_nether", false, 500, 2));
+        assertNull(BorderService.resolveSpawnBorderRadius(
+                GameState.INGAME, "world", "uhc_game", "uhc_nether", true, 500, 2));
+        assertNull(BorderService.resolveSpawnBorderRadius(
+                GameState.INGAME, "uhc_game", "uhc_game", "uhc_nether", true, 0, 2));
+    }
+
+    @Test
+    void checksSpawnCoordinatesAgainstVirtualBorderBounds() {
+        int radius = 500;
+
+        assertTrue(BorderService.isWithinBorderBounds(0.5, 0.5, radius));
+        assertTrue(BorderService.isWithinBorderBounds(-498.5, 499.5, radius));
+        assertTrue(BorderService.isWithinBorderBounds(499.5, -498.5, radius));
+
+        // On top of or beyond the bedrock wall at +/-radius should be treated as outside.
+        assertFalse(BorderService.isWithinBorderBounds(-499.5, 0.5, radius));
+        assertFalse(BorderService.isWithinBorderBounds(500.5, 0.5, radius));
+        assertFalse(BorderService.isWithinBorderBounds(0.5, -499.5, radius));
+        assertFalse(BorderService.isWithinBorderBounds(0.5, 500.5, radius));
+        assertFalse(BorderService.isWithinBorderBounds(600.0, 0.0, radius));
     }
 }

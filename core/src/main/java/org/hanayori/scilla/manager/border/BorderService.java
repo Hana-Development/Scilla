@@ -1,5 +1,6 @@
 package org.hanayori.scilla.manager.border;
 
+import com.destroystokyo.paper.event.entity.PreCreatureSpawnEvent;
 import io.papermc.paper.threadedregions.scheduler.ScheduledTask;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
@@ -18,6 +19,7 @@ import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
+import org.bukkit.event.entity.CreatureSpawnEvent;
 import org.bukkit.event.player.PlayerChangedWorldEvent;
 import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerRespawnEvent;
@@ -360,6 +362,65 @@ public class BorderService implements Listener {
     public void onPlayerRespawn(PlayerRespawnEvent event) {
         Player player = event.getPlayer();
         Schedulers.getGlobalScheduler().runLater(() -> syncWorldBorder(player), 1L);
+    }
+
+    @EventHandler(priority = EventPriority.LOW, ignoreCancelled = true)
+    public void onPreCreatureSpawn(PreCreatureSpawnEvent event) {
+        if (shouldCancelEntitySpawn(event.getSpawnLocation(), event.getReason())) {
+            event.setCancelled(true);
+        }
+    }
+
+    @EventHandler(priority = EventPriority.LOW, ignoreCancelled = true)
+    public void onCreatureSpawn(CreatureSpawnEvent event) {
+        if (shouldCancelEntitySpawn(event.getLocation(), event.getSpawnReason())) {
+            event.setCancelled(true);
+        }
+    }
+
+    private boolean shouldCancelEntitySpawn(Location location, CreatureSpawnEvent.SpawnReason reason) {
+        if (location == null || location.getWorld() == null || reason == CreatureSpawnEvent.SpawnReason.CUSTOM) {
+            return false;
+        }
+        GameRegistry registry = gameService.getRegistry();
+        if (registry == null || gameService.getGame() == null) {
+            return false;
+        }
+        Integer radius = resolveSpawnBorderRadius(
+                registry.getState(),
+                location.getWorld().getName(),
+                registry.getUhcWorld(),
+                registry.getNetherWorld(),
+                gameService.getGame().getSetting().isNether(),
+                gameService.getGame().getSetting().getBorderSize(),
+                worldService.getNetherScale());
+        return radius != null && !isWithinBorderBounds(location.getX(), location.getZ(), radius);
+    }
+
+    static Integer resolveSpawnBorderRadius(
+            GameState state,
+            String worldName,
+            String uhcWorld,
+            String netherWorld,
+            boolean netherEnabled,
+            int borderSize,
+            int netherScale) {
+        if (state != GameState.SCATTERING && state != GameState.INGAME && state != GameState.ENDING) {
+            return null;
+        }
+        if (borderSize <= 0 || !isGameWorld(worldName, uhcWorld, netherWorld, netherEnabled)) {
+            return null;
+        }
+        if (worldName.equals(uhcWorld)) {
+            return borderSize;
+        }
+        return Math.max(1, borderSize / Math.max(1, netherScale));
+    }
+
+    static boolean isWithinBorderBounds(double x, double z, int radius) {
+        double halfSize = calculateWorldBorderSize(radius) / 2.0;
+        return Math.abs(x - WORLD_BORDER_CENTER) <= halfSize
+                && Math.abs(z - WORLD_BORDER_CENTER) <= halfSize;
     }
 
     static double calculateWorldBorderSize(int radius) {
