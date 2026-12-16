@@ -45,6 +45,9 @@ import java.util.concurrent.atomic.AtomicReference;
 @RequiredArgsConstructor
 public class BorderService {
 
+    static final double WORLD_BORDER_CENTER = 0.5;
+    static final double WORLD_BORDER_PIXEL_OFFSET = 1.0 / 16.0;
+
     private final int BATCH_SIZE = 500;
     private final int PROCESSING_DELAY_TICKS = 5;
     private final MetaKey<Integer> BORDER_KEY = MetaKey.createIntegerKey("scilla:border-block");
@@ -240,10 +243,14 @@ public class BorderService {
             border.reset();
             return;
         }
-        border.setCenter(0, 0);
-        border.setSize(radius * 2.0);
+        border.setCenter(WORLD_BORDER_CENTER, WORLD_BORDER_CENTER);
+        border.setSize(calculateWorldBorderSize(radius));
         border.setDamageAmount(worldBorderDamage);
         border.setDamageBuffer(worldBorderDamageBuffer);
+    }
+
+    static double calculateWorldBorderSize(int radius) {
+        return Math.max(1.0, (radius - 0.5 + WORLD_BORDER_PIXEL_OFFSET) * 2.0);
     }
 
     private void createFlatGround(World world, int size) {
