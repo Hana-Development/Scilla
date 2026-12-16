@@ -1,5 +1,9 @@
 package org.hanayori.scilla.profile;
 
+import com.destroystokyo.paper.profile.PlayerProfile;
+import io.papermc.paper.connection.PlayerConfigurationConnection;
+import io.papermc.paper.connection.PlayerLoginConnection;
+import io.papermc.paper.event.connection.PlayerConnectionValidateLoginEvent;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.bukkit.Bukkit;
@@ -10,7 +14,6 @@ import org.bukkit.event.Listener;
 import org.bukkit.event.player.AsyncPlayerPreLoginEvent;
 import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerKickEvent;
-import org.bukkit.event.player.PlayerLoginEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 import org.hanayori.aster.component.PreDestroy;
 import org.hanayori.aster.component.Service;
@@ -101,9 +104,23 @@ public class ProfileService implements Listener {
     }
 
     @EventHandler(priority = EventPriority.MONITOR)
-    public void onPlayerLoginMonitor(PlayerLoginEvent event) {
-        if (event.getResult() != PlayerLoginEvent.Result.ALLOWED) {
-            this.profiles.remove(event.getPlayer().getUniqueId());
+    public void onPlayerConnectionValidateLoginMonitor(PlayerConnectionValidateLoginEvent event) {
+        if (event.isAllowed()) {
+            return;
+        }
+        UUID uuid = switch (event.getConnection()) {
+            case PlayerLoginConnection login -> {
+                PlayerProfile profile = login.getAuthenticatedProfile() != null
+                        ? login.getAuthenticatedProfile()
+                        : login.getUnsafeProfile();
+                yield profile != null ? profile.getId() : null;
+            }
+            case PlayerConfigurationConnection config -> config.getProfile().getId();
+            default -> null;
+        };
+
+        if (uuid != null) {
+            this.profiles.remove(uuid);
         }
     }
 
