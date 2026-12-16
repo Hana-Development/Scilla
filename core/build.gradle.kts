@@ -50,6 +50,7 @@ dependencies {
     testRuntimeOnly("org.junit.platform:junit-platform-launcher")
     testImplementation("org.hanayori:aster-database")
     testImplementation("org.hanayori:aster-nametag")
+    testImplementation("org.hanayori:aster-tab")
     testImplementation("io.papermc.paper:paper-api:26.3.build.+")
 }
 

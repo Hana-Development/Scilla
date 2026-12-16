@@ -24,7 +24,11 @@ import org.hanayori.scilla.scenario.ScenarioService;
 import org.hanayori.scilla.team.Team;
 import org.hanayori.scilla.utils.UHCUtils;
 
+import java.util.Collection;
+import java.util.Collections;
+import java.util.IdentityHashMap;
 import java.util.List;
+import java.util.Set;
 
 @Service
 @RequiredArgsConstructor
@@ -38,35 +42,68 @@ public class TabProvider extends TabAdapter {
     @PostInit
     @PreDestroy
     public void clearTabHealth() {
-        ScoreboardManager manager = Bukkit.getScoreboardManager();
-        if (manager == null) {
-            return;
-        }
-        Objective objective = manager.getMainScoreboard().getObjective(TAB_HEALTH_OBJECTIVE);
-        if (objective != null) {
-            objective.unregister();
+        for (Scoreboard scoreboard : collectActiveScoreboards()) {
+            unregisterTabHealth(scoreboard);
         }
     }
 
     public void updateTabHealth() {
-        ScoreboardManager manager = Bukkit.getScoreboardManager();
-        if (manager == null) {
+        Set<Scoreboard> scoreboards = collectActiveScoreboards();
+        if (scoreboards.isEmpty()) {
             return;
         }
 
-        Scoreboard scoreboard = manager.getMainScoreboard();
         boolean showHealth = gameService.getRegistry() != null
                 && gameService.getRegistry().getState() == GameState.INGAME
                 && !scenarioService.isEnabled("Secret Health");
 
         if (!showHealth) {
-            Objective objective = scoreboard.getObjective(TAB_HEALTH_OBJECTIVE);
-            if (objective != null) {
-                objective.unregister();
+            for (Scoreboard scoreboard : scoreboards) {
+                unregisterTabHealth(scoreboard);
             }
             return;
         }
 
+        Collection<? extends Player> onlinePlayers = Bukkit.getOnlinePlayers();
+        for (Scoreboard scoreboard : scoreboards) {
+            Objective objective = getOrCreateTabHealthObjective(scoreboard);
+            for (Player player : onlinePlayers) {
+                Score score = objective.getScore(player.getName());
+                if (!UHCUtils.isAlive(player.getUniqueId())) {
+                    if (score.isScoreSet()) {
+                        score.resetScore();
+                    }
+                    continue;
+                }
+
+                int health = (int) Math.ceil(player.getHealth() + player.getAbsorptionAmount());
+                if (!score.isScoreSet() || score.getScore() != health) {
+                    score.setScore(health);
+                }
+            }
+        }
+    }
+
+    private Set<Scoreboard> collectActiveScoreboards() {
+        Set<Scoreboard> scoreboards = Collections.newSetFromMap(new IdentityHashMap<>());
+        ScoreboardManager manager = Bukkit.getScoreboardManager();
+        if (manager != null) {
+            scoreboards.add(manager.getMainScoreboard());
+        }
+        for (Player player : Bukkit.getOnlinePlayers()) {
+            scoreboards.add(player.getScoreboard());
+        }
+        return scoreboards;
+    }
+
+    private void unregisterTabHealth(Scoreboard scoreboard) {
+        Objective objective = scoreboard.getObjective(TAB_HEALTH_OBJECTIVE);
+        if (objective != null) {
+            objective.unregister();
+        }
+    }
+
+    private Objective getOrCreateTabHealthObjective(Scoreboard scoreboard) {
         Objective objective = scoreboard.getObjective(TAB_HEALTH_OBJECTIVE);
         if (objective == null) {
             objective = scoreboard.registerNewObjective(
@@ -79,21 +116,7 @@ public class TabProvider extends TabAdapter {
         if (objective.getDisplaySlot() != DisplaySlot.PLAYER_LIST) {
             objective.setDisplaySlot(DisplaySlot.PLAYER_LIST);
         }
-
-        for (Player player : Bukkit.getOnlinePlayers()) {
-            Score score = objective.getScore(player.getName());
-            if (!UHCUtils.isAlive(player.getUniqueId())) {
-                if (score.isScoreSet()) {
-                    score.resetScore();
-                }
-                continue;
-            }
-
-            int health = (int) Math.ceil(player.getHealth() + player.getAbsorptionAmount());
-            if (!score.isScoreSet() || score.getScore() != health) {
-                score.setScore(health);
-            }
-        }
+        return objective;
     }
 
     @Override
@@ -120,11 +143,15 @@ public class TabProvider extends TabAdapter {
         }
 
         if (gameService.getRegistry() != null
-                && gameService.getRegistry().getState() == GameState.INGAME) {
+                && shouldHideKillSuffixInTab(gameService.getRegistry().getState())) {
             return "<player>";
         }
 
         return null;
+    }
+
+    static boolean shouldHideKillSuffixInTab(GameState state) {
+        return state == GameState.INGAME || state == GameState.ENDING;
     }
 
     @Override
