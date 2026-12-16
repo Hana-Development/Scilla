@@ -15,6 +15,8 @@ import org.hanayori.scilla.config.impl.ScenarioConfig;
 import org.hanayori.scilla.config.impl.ScoreboardConfig;
 import org.hanayori.scilla.config.impl.DatabaseConfig;
 import org.hanayori.scilla.config.impl.UHCConfig;
+import org.hanayori.scilla.utils.LocationEx;
+import org.hanayori.scilla.utils.Message;
 
 import java.util.List;
 
@@ -35,6 +37,8 @@ public class ConfigService {
 
     @PostInit
     public void onPostInit() {
+        LocationEx.init(mainConfig, practiceConfig);
+        Message.init(messageConfig, mainConfig);
         log.info("Loaded {} configurations.", all().size());
     }
 
@@ -57,6 +61,7 @@ public class ConfigService {
 
     public void loadAll() {
         all().forEach(ConfigFile::load);
+        Message.init(messageConfig, mainConfig);
     }
 
     public void saveAll() {

@@ -1,7 +1,6 @@
 package org.hanayori.scilla.utils;
 
 import lombok.experimental.UtilityClass;
-import org.hanayori.scilla.Scilla;
 import org.hanayori.scilla.config.impl.MainConfig;
 import org.hanayori.scilla.config.impl.MessageConfig;
 
@@ -163,9 +162,7 @@ public class Message {
 
     public String AUTOSTART_ANNOUNCE_MESSAGE;
 
-    static {
-        MessageConfig messageConfig = Scilla.getService(MessageConfig.class);
-        MainConfig mainConfig = Scilla.getService(MainConfig.class);
+    public void init(MessageConfig messageConfig, MainConfig mainConfig) {
         String prefix = messageConfig.getPrefix();
 
         SET_SPAWN = format(messageConfig.getSetSpawn(), prefix);

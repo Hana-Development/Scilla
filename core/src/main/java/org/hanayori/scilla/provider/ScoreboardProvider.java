@@ -26,6 +26,7 @@ public class ScoreboardProvider extends ScoreboardAdapter {
     private final ScenarioService scenarioService;
     private final PluginHookService pluginHookService;
     private final ScoreboardConfig scoreboardConfig;
+    private final PlaceholderProvider placeholderProvider;
 
     @Override
     public String title(Player player) {
@@ -77,7 +78,7 @@ public class ScoreboardProvider extends ScoreboardAdapter {
 
     @Override
     public Map<String, String> placeholders(Player player) {
-        return PlaceholderProvider.buildPlaceholders(player);
+        return placeholderProvider.buildPlaceholders(player);
     }
 
     private List<String> getScoreboardLines() {

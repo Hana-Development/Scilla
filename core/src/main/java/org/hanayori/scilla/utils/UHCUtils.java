@@ -1,6 +1,5 @@
 package org.hanayori.scilla.utils;
 
-import lombok.experimental.UtilityClass;
 import lombok.extern.slf4j.Slf4j;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
@@ -9,7 +8,9 @@ import org.bukkit.entity.EntityType;
 import org.bukkit.entity.ExperienceOrb;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
-import org.hanayori.scilla.Scilla;
+import org.hanayori.aster.component.Inject;
+import org.hanayori.aster.component.PreInit;
+import org.hanayori.aster.component.Service;
 import org.hanayori.scilla.game.GameService;
 import org.hanayori.scilla.game.registry.GameRegistry;
 import org.hanayori.scilla.profile.Stats;
@@ -25,17 +26,36 @@ import org.jetbrains.annotations.NotNull;
 
 import java.util.UUID;
 
-@UtilityClass
+@Service
 @Slf4j
 public class UHCUtils {
 
-    public boolean isAlive(UUID uuid) {
-        return Boolean.TRUE.equals(Scilla.getService(GameService.class).getRegistry().getPlayers().get(uuid));
+    private static UHCUtils instance;
+
+    @Inject
+    private GameService gameService;
+
+    @Inject
+    private ScenarioService scenarioService;
+
+    @Inject
+    private KitService kitService;
+
+    @Inject
+    private PluginHookService pluginHookService;
+
+    @PreInit
+    public void onPreInit() {
+        instance = this;
     }
 
-    public String getGameType() {
-        ScenarioService scenarioService = Scilla.getService(ScenarioService.class);
-        GameService gameService = Scilla.getService(GameService.class);
+    public static boolean isAlive(UUID uuid) {
+        return Boolean.TRUE.equals(instance.gameService.getRegistry().getPlayers().get(uuid));
+    }
+
+    public static String getGameType() {
+        ScenarioService scenarioService = instance.scenarioService;
+        GameService gameService = instance.gameService;
         String redVsBlue = "Red vs Blue";
         if (scenarioService.isEnabled("Love At First Sight")) {
             return "LAFS";
@@ -52,10 +72,10 @@ public class UHCUtils {
         return "FFA";
     }
 
-    public void sendAlert(String message) {
+    public static void sendAlert(String message) {
         String formatted = message;
         Bukkit.getConsoleSender().sendRichMessage(formatted);
-        for (UUID uuid : Scilla.getService(GameService.class).getRegistry().getSpectators()) {
+        for (UUID uuid : instance.gameService.getRegistry().getSpectators()) {
             Player player = Bukkit.getPlayer(uuid);
             if (player != null && player.hasPermission("scilla.alerts")) {
                 player.sendRichMessage(formatted);
@@ -63,8 +83,8 @@ public class UHCUtils {
         }
     }
 
-    public void giveStarterItem(Player player) {
-        KitService kitService = Scilla.getService(KitService.class);
+    public static void giveStarterItem(Player player) {
+        KitService kitService = instance.kitService;
         boolean isRandomKit = kitService.isRandom();
         Kit kit = !isRandomKit ? kitService.getDefaultKit() : kitService.getRandomKit();
         if (kit == null) {
@@ -77,14 +97,14 @@ public class UHCUtils {
     }
 
     @SuppressWarnings("DataFlowIssue")
-    public Location getCenter() {
-        GameRegistry registry = Scilla.getService(GameService.class).getRegistry();
+    public static Location getCenter() {
+        GameRegistry registry = instance.gameService.getRegistry();
         World world = Bukkit.getWorld(registry.getUhcWorld());
         int highestY = world.getHighestBlockYAt(0, 0);
         return new Location(world, 0, highestY + 10, 0);
     }
 
-    public void dropItem(Location location, ItemStack item) {
+    public static void dropItem(Location location, ItemStack item) {
         Location dropLocation = location.add(0.5, 0.5, 0.5);
         World world = dropLocation.getWorld();
 
@@ -94,36 +114,36 @@ public class UHCUtils {
     }
 
     @SuppressWarnings("DataFlowIssue")
-    public void spawnXpOrb(Location location, int quantity) {
+    public static void spawnXpOrb(Location location, int quantity) {
         ExperienceOrb orb = (ExperienceOrb) location.getWorld().spawnEntity(location, EntityType.EXPERIENCE_ORB);
         orb.setExperience(quantity);
     }
 
-    public boolean hasNoClean(Player player) {
+    public static boolean hasNoClean(Player player) {
         return Metadata.provideForPlayer(player).getOrNull(NoCleanScenario.NO_CLEAN_KEY) != null;
     }
 
-    public boolean isInCombat(Team team) {
+    public static boolean isInCombat(Team team) {
         return team.getStorage().getOrNull(KeyEx.COMBAT_COOLDOWN_KEY) != null;
     }
 
-    public boolean isCombatWith(@NotNull Team team, Team target) {
+    public static boolean isCombatWith(@NotNull Team team, Team target) {
         CombatCooldown cooldown = team.getStorage().getOrNull(KeyEx.COMBAT_COOLDOWN_KEY);
         return cooldown != null && cooldown.getTeam().isSame(target);
     }
 
-    public Team getTeam(Player player) {
+    public static Team getTeam(Player player) {
         return Metadata.provideForPlayer(player).getOrNull(KeyEx.TEAM_KEY);
     }
 
-    public void setTeam(Player player, Team team) {
+    public static void setTeam(Player player, Team team) {
         if (team == null) {
             Metadata.provideForPlayer(player).remove(KeyEx.TEAM_KEY);
         } else {
             Metadata.provideForPlayer(player).put(KeyEx.TEAM_KEY, team);
         }
 
-        SVCHook svcHook = Scilla.getService(PluginHookService.class).getSvcHook();
+        SVCHook svcHook = instance.pluginHookService.getSvcHook();
         if (svcHook != null) {
             if (team == null) {
                 svcHook.leaveTeamGroup(player.getUniqueId());
@@ -133,16 +153,16 @@ public class UHCUtils {
         }
     }
 
-    public boolean isSameTeam(Player player, Player target) {
+    public static boolean isSameTeam(Player player, Player target) {
         return getTeam(player).isSame(getTeam(target));
     }
 
-    public int getGameKills(Player player) {
+    public static int getGameKills(Player player) {
         Stats stats = Metadata.provideForPlayer(player).getOrNull(KeyEx.GAME_KILLS_KEY);
         return stats != null ? stats.getAmount() : 0;
     }
 
-    public void increaseGameKills(Player player) {
+    public static void increaseGameKills(Player player) {
         var metadata = Metadata.provideForPlayer(player);
         Stats stats = metadata.getOrNull(KeyEx.GAME_KILLS_KEY);
         if (stats == null) {

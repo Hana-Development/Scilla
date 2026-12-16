@@ -3,7 +3,6 @@ package org.hanayori.scilla.utils;
 import lombok.RequiredArgsConstructor;
 import org.bukkit.Location;
 import org.bukkit.entity.Player;
-import org.hanayori.scilla.Scilla;
 import org.hanayori.scilla.config.impl.MainConfig;
 import org.hanayori.scilla.config.impl.PracticeConfig;
 
@@ -12,9 +11,15 @@ public enum LocationEx {
     PRACTICE,
     LOBBY;
 
+    private static MainConfig mainConfig;
+    private static PracticeConfig practiceConfig;
+
+    public static void init(MainConfig mainConfig, PracticeConfig practiceConfig) {
+        LocationEx.mainConfig = mainConfig;
+        LocationEx.practiceConfig = practiceConfig;
+    }
+
     public Location getLocation() {
-        MainConfig mainConfig = Scilla.getService(MainConfig.class);
-        PracticeConfig practiceConfig = Scilla.getService(PracticeConfig.class);
         if (practiceConfig == null || mainConfig == null) {
             throw new IllegalStateException("Configs not initialized yet!");
         }

@@ -40,8 +40,4 @@ public final class Scilla extends Plugin {
     public void onPluginDisable() {
         ScillaAPI.setApi(null);
     }
-
-    public static <T> T getService(Class<T> type) {
-        return instance.get(type);
-    }
 }

@@ -1,8 +1,8 @@
 package org.hanayori.scilla.provider;
 
-import lombok.experimental.UtilityClass;
+import lombok.RequiredArgsConstructor;
 import org.bukkit.entity.Player;
-import org.hanayori.scilla.Scilla;
+import org.hanayori.aster.component.Service;
 import org.hanayori.scilla.game.GameService;
 import org.hanayori.scilla.game.GameSetting;
 import org.hanayori.scilla.game.registry.GameRegistry;
@@ -25,8 +25,15 @@ import org.hanayori.scilla.utils.cooldown.PlayerCooldown;
 import java.util.HashMap;
 import java.util.Map;
 
-@UtilityClass
+@Service
+@RequiredArgsConstructor
 public class PlaceholderProvider {
+
+    private final GameService gameService;
+    private final ScenarioService scenarioService;
+    private final BorderService borderService;
+    private final PluginHookService pluginHookService;
+    private final ScoreboardConfig scoreboardConfig;
 
     public Map<String, String> buildPlaceholders(Player player) {
         Map<String, String> map = new HashMap<>();
@@ -34,10 +41,6 @@ public class PlaceholderProvider {
             return map;
         }
 
-        GameService gameService = Scilla.getService(GameService.class);
-        ScenarioService scenarioService = Scilla.getService(ScenarioService.class);
-        BorderService borderService = Scilla.getService(BorderService.class);
-        PluginHookService pluginHookService = Scilla.getService(PluginHookService.class);
         GameRegistry registry = gameService.getRegistry();
 
         int aliveCount = 0;
@@ -52,7 +55,7 @@ public class PlaceholderProvider {
         map.put("host", String.valueOf(registry.getHostName()));
         map.put("border", String.valueOf(gameService.getGame().getSetting().getBorderSize()));
         map.put("game_type", UHCUtils.getGameType());
-        map.put("shrink_in", getShrinkIn(gameService, borderService));
+        map.put("shrink_in", getShrinkIn());
         map.put("game_timer", getTaskTimer(registry.getGameTask()));
         map.put("game_time", getTaskTimer(registry.getGameTask()));
         map.put("reboot_timer", getTaskTimer(registry.getRebootTask()));
@@ -65,7 +68,7 @@ public class PlaceholderProvider {
         }
 
         ScoreboardConfig.Placeholder placeholder =
-                Scilla.getService(ScoreboardConfig.class).getScoreboard().getPlaceholder();
+                scoreboardConfig.getScoreboard().getPlaceholder();
         map.put("start_timer", placeholder.getStartTime().replace("<time>", getTaskTimer(registry.getStartTask())));
 
         if (scenarioService.isEnabled("No Clean")) {
@@ -113,7 +116,7 @@ public class PlaceholderProvider {
         return TimeFormatUtils.formatSeconds(task.getSeconds());
     }
 
-    private String getShrinkIn(GameService gameService, BorderService borderService) {
+    private String getShrinkIn() {
         GameSetting setting = gameService.getGame().getSetting();
         if (setting.getBorderSize() == borderService.getAllowedBorderSizes()[0]) {
             return "Last";
