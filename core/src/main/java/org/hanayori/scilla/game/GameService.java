@@ -119,9 +119,7 @@ public class GameService {
                             }
 
                             visibilityService.updateAll();
-                            if (mainConfig.getNameTag().isEnabled()) {
-                                nameTagService.updateAll();
-                            }
+                            nameTagService.updateAll();
 
                             ApolloHook apolloHook = pluginHookService.getApolloHook();
                             if (apolloHook != null) {

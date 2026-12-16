@@ -4,7 +4,6 @@ import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
-import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.Material;
@@ -53,9 +52,6 @@ public final class MainConfig extends ConfigFile {
     })
     private int netherScale = 2;
 
-    @Comment("Set to true if you want to enable hearts below player names.")
-    private boolean healthBelowName = true;
-
     @Comment("When enabled a lightning strike will happen on the place of the player death.")
     private boolean strikeLightningOnDeath = true;
 
@@ -84,9 +80,6 @@ public final class MainConfig extends ConfigFile {
 
     @Comment("Customize your healing items (Golden Apple, Player Head, and Golden Head).")
     private Healing healing = new Healing();
-
-    @Comment("Settings related to nametag features.")
-    private NameTag nameTag = new NameTag();
 
     @Comment("Settings related to chat format features.")
     private ChatFormat chatFormat = new ChatFormat();
@@ -294,31 +287,6 @@ public final class MainConfig extends ConfigFile {
             @Comment("Potion effects applied when this item is consumed.")
             private List<PotionEffect> potionEffects;
         }
-    }
-
-    @Getter
-    public static class NameTag {
-
-        @Comment("If true, nametags will be colored based on player status.")
-        private boolean enabled = true;
-
-        @Comment("The prefix to display on nametags in team games.")
-        private String teamPrefix = "[<team>]";
-
-        @Comment("The color for friendly players.")
-        private NamedTextColor friendly = NamedTextColor.GREEN;
-
-        @Comment("The color for enemies.")
-        private NamedTextColor enemy = NamedTextColor.RED;
-
-        @Comment("The color for 'no clean' players.")
-        private NamedTextColor noClean = NamedTextColor.GOLD;
-
-        @Comment("The color for 'do not disturb' players.")
-        private NamedTextColor doNotDisturb = NamedTextColor.LIGHT_PURPLE;
-
-        @Comment("The color for spectators.")
-        private NamedTextColor spectator = NamedTextColor.GRAY;
     }
 
     @Getter

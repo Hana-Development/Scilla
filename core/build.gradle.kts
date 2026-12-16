@@ -28,6 +28,7 @@ dependencies {
     compileOnly("org.hanayori:aster-menu")
     compileOnly("org.hanayori:aster-nametag")
     compileOnly("org.hanayori:aster-scoreboard")
+    compileOnly("org.hanayori:aster-tab")
     compileOnly("org.hanayori:aster-timer")
 
     // Paper dependency
@@ -48,6 +49,7 @@ dependencies {
     testImplementation("org.junit.jupiter:junit-jupiter:5.12.2")
     testRuntimeOnly("org.junit.platform:junit-platform-launcher")
     testImplementation("org.hanayori:aster-database")
+    testImplementation("org.hanayori:aster-nametag")
     testImplementation("io.papermc.paper:paper-api:26.3.build.+")
 }
 
