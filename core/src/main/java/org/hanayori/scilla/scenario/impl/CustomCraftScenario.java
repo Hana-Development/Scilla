@@ -5,7 +5,9 @@ import net.kyori.adventure.text.event.ClickEvent;
 import net.kyori.adventure.text.event.HoverEvent;
 import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.Bukkit;
+import org.bukkit.Keyed;
 import org.bukkit.Material;
+import org.bukkit.NamespacedKey;
 import org.bukkit.Sound;
 import org.bukkit.entity.Item;
 import org.bukkit.entity.Player;
@@ -36,6 +38,7 @@ import org.hanayori.aster.util.text.TextUtil;
 import org.hanayori.scilla.utils.Utilities;
 import org.hanayori.scilla.utils.chat.message.MessageUtils;
 
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashSet;
 import java.util.List;
@@ -54,7 +57,7 @@ public class CustomCraftScenario extends Scenario {
     @Inject
     private GameService gameService;
 
-    private boolean isRecipeRegistered = false;
+    private final List<NamespacedKey> recipeKeys = new ArrayList<>();
 
     @Override
     public String getName() {
@@ -263,16 +266,17 @@ public class CustomCraftScenario extends Scenario {
 
     @Override
     public void onEnable() {
-        if (!isRecipeRegistered) {
-            isRecipeRegistered = true;
-            // Removed first so the lookup below finds a custom recipe with the same ingredients, if there is one.
-            Bukkit.removeRecipe(GameService.GOLDEN_HEAD_KEY);
-            for (CustomItem customItem : customItemRegistry.getCustomItems().values()) {
-                customItem.getRecipes().forEach(Bukkit::addRecipe);
+        // Removed first so the lookup below finds a custom recipe with the same ingredients, if there is one.
+        Bukkit.removeRecipe(GameService.GOLDEN_HEAD_KEY);
+        for (CustomItem customItem : customItemRegistry.getCustomItems().values()) {
+            for (Recipe recipe : customItem.getRecipes()) {
+                if (Bukkit.addRecipe(recipe) && recipe instanceof Keyed keyed) {
+                    recipeKeys.add(keyed.getKey());
+                }
             }
-            if (!isGoldenHeadReplaced()) {
-                gameService.addGoldenHeadRecipe();
-            }
+        }
+        if (!isGoldenHeadReplaced()) {
+            gameService.addGoldenHeadRecipe();
         }
     }
 
@@ -287,9 +291,10 @@ public class CustomCraftScenario extends Scenario {
 
     @Override
     public void onDisable() {
-        Bukkit.getServer().resetRecipes();
-        // The reset also drops the golden head recipe.
-        gameService.addGoldenHeadRecipe();
-        isRecipeRegistered = false;
+        recipeKeys.forEach(Bukkit::removeRecipe);
+        recipeKeys.clear();
+        if (Bukkit.getRecipe(GameService.GOLDEN_HEAD_KEY) == null) {
+            gameService.addGoldenHeadRecipe();
+        }
     }
 }
