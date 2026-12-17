@@ -123,6 +123,19 @@ public class ScenarioService {
         return StringUtils.rb(name).toLowerCase(Locale.ROOT);
     }
 
+    public void toggle(Scenario scenario, GameService gameService, CommandSender sender) {
+        if (gameService.getRegistry().getState() == GameState.SCATTERING) {
+            sender.sendRichMessage("<red>You cannot edit scenarios while players are being scattered.");
+            return;
+        }
+
+        if (scenario.isEnabled()) {
+            disable(scenario, gameService, sender, true);
+        } else {
+            enable(scenario, gameService, sender, true);
+        }
+    }
+
     public void enable(Scenario scenario, GameService gameService, CommandSender sender, boolean messageLog) {
         if (scenario.getClass().isAnnotationPresent(IncompatibleWith.class)) {
             IncompatibleWith annotation = scenario.getClass().getAnnotation(IncompatibleWith.class);

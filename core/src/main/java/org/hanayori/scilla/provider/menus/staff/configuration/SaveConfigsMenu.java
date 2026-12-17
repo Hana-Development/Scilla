@@ -8,6 +8,7 @@ import org.hanayori.aster.component.Inject;
 import org.hanayori.aster.item.ItemBuilder;
 import org.hanayori.aster.menu.MenuView;
 import org.hanayori.scilla.game.GameService;
+import org.hanayori.scilla.game.GameState;
 import org.hanayori.scilla.game.GameSetting;
 import org.hanayori.scilla.scenario.Scenario;
 import org.hanayori.scilla.scenario.ScenarioService;
@@ -61,6 +62,11 @@ public class SaveConfigsMenu extends ScillaPaginatedMenu {
                 (player, clickType) -> {
                     if (!player.hasPermission(Permission.HOST_PERMISSION)) return;
                     if (clickType.isLeftClick()) {
+                        if (gameService.getRegistry().getState() == GameState.SCATTERING) {
+                            player.sendRichMessage(
+                                    "<red>You cannot load a config while players are being scattered.");
+                            return;
+                        }
                         gameService.loadGame(setting.getConfigId());
                         player.sendRichMessage(
                                 "<#607B89>You've loaded game <#74D2ED>" + setting.getConfigName() + "<#607B89>.");

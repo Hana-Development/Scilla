@@ -43,7 +43,7 @@ public class ScenariosAdminMenu extends ScillaPaginatedMenu {
             buttons.add(MenuItem.of(buildScenarioItem(scenario), (clickedPlayer, clickType) -> {
                 if (!clickedPlayer.hasPermission(Permission.HOST_PERMISSION)) return;
 
-                toggleScenario(scenario, clickedPlayer);
+                scenarioService.toggle(scenario, gameService, clickedPlayer);
                 playClick(clickedPlayer);
                 open(clickedPlayer, view.page());
             }));
@@ -55,14 +55,6 @@ public class ScenariosAdminMenu extends ScillaPaginatedMenu {
     @Override
     public Map<Integer, MenuItem> getBorderButtons(Player player, MenuView view) {
         return Map.of();
-    }
-
-    private void toggleScenario(Scenario scenario, Player player) {
-        if (scenario.isEnabled()) {
-            scenarioService.disable(scenario, gameService, player, true);
-        } else {
-            scenarioService.enable(scenario, gameService, player, true);
-        }
     }
 
     private ItemStack buildScenarioItem(Scenario scenario) {

@@ -37,10 +37,6 @@ public class ScenarioCommand {
     @Subcommand("toggle")
     @CommandPermission("scilla.command.scenario")
     public void onToggle(CommandActor actor, Scenario scenario) {
-        if (scenario.isEnabled()) {
-            scenarioService.disable(scenario, gameService, actor.sender(), true);
-        } else {
-            scenarioService.enable(scenario, gameService, actor.sender(), true);
-        }
+        scenarioService.toggle(scenario, gameService, actor.sender());
     }
 }
