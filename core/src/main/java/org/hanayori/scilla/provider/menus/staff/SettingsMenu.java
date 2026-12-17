@@ -14,9 +14,10 @@ import org.hanayori.scilla.game.GameService;
 import org.hanayori.scilla.scenario.ScenarioService;
 import org.hanayori.scilla.manager.PracticeService;
 import org.hanayori.scilla.manager.WorldService;
+import org.hanayori.scilla.manager.border.BorderService;
+import org.hanayori.scilla.provider.dialogs.BorderDialog;
 import org.hanayori.scilla.provider.menus.MenuItem;
 import org.hanayori.scilla.provider.menus.ScillaMenu;
-import org.hanayori.scilla.provider.menus.staff.border.BorderVisualMenu;
 import org.hanayori.scilla.provider.menus.staff.configuration.ConfigMenu;
 import org.hanayori.scilla.provider.menus.staff.configuration.SaveConfigsMenu;
 import org.hanayori.scilla.utils.Message;
@@ -47,6 +48,9 @@ public class SettingsMenu extends ScillaMenu {
 
     @Inject
     private WorldService worldService;
+
+    @Inject
+    private BorderService borderService;
 
     @Inject
     private ScenarioService scenarioService;
@@ -200,7 +204,8 @@ public class SettingsMenu extends ScillaMenu {
                 (clickedPlayer, clickType) -> {
                     if (!clickedPlayer.hasPermission(Permission.HOST_PERMISSION)) return;
                     playClick(clickedPlayer);
-                    new BorderVisualMenu().open(clickedPlayer);
+                    clickedPlayer.closeInventory();
+                    BorderDialog.open(clickedPlayer, borderService, p -> new SettingsMenu().open(p));
                 });
     }
 
