@@ -62,9 +62,8 @@ public class SaveConfigsMenu extends ScillaPaginatedMenu {
                 (player, clickType) -> {
                     if (!player.hasPermission(Permission.HOST_PERMISSION)) return;
                     if (clickType.isLeftClick()) {
-                        if (gameService.getRegistry().getState() == GameState.SCATTERING) {
-                            player.sendRichMessage(
-                                    "<red>You cannot load a config while players are being scattered.");
+                        if (gameService.getRegistry().getState() != GameState.LOBBY) {
+                            player.sendRichMessage("<red>You can only load a config in the lobby.");
                             return;
                         }
                         gameService.loadGame(setting.getConfigId());
