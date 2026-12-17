@@ -155,6 +155,15 @@ public class TabProvider extends TabAdapter {
     }
 
     @Override
+    public boolean showInList(Player viewer, Player target) {
+        return shouldShowInList(UHCUtils.isAlive(viewer.getUniqueId()), UHCUtils.isAlive(target.getUniqueId()));
+    }
+
+    static boolean shouldShowInList(boolean viewerAlive, boolean targetAlive) {
+        return targetAlive || !viewerAlive;
+    }
+
+    @Override
     public int listOrder(Player player) {
         if (!UHCUtils.isAlive(player.getUniqueId())) {
             return 0;

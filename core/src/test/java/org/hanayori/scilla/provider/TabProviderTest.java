@@ -16,4 +16,12 @@ class TabProviderTest {
         assertTrue(TabProvider.shouldHideKillSuffixInTab(GameState.INGAME));
         assertTrue(TabProvider.shouldHideKillSuffixInTab(GameState.ENDING));
     }
+
+    @Test
+    void hidesSpectatorsFromAlivePlayersInTabList() {
+        assertTrue(TabProvider.shouldShowInList(true, true));
+        assertFalse(TabProvider.shouldShowInList(true, false));
+        assertTrue(TabProvider.shouldShowInList(false, true));
+        assertTrue(TabProvider.shouldShowInList(false, false));
+    }
 }
