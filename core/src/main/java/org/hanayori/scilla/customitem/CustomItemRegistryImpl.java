@@ -13,7 +13,6 @@ import org.hanayori.aster.item.ItemBuilder;
 import org.hanayori.aster.item.ItemKey;
 import org.hanayori.scilla.Scilla;
 import org.hanayori.scilla.api.customitem.CustomItem;
-import org.hanayori.scilla.api.customitem.ICustomItemRecipeCreator;
 import org.hanayori.scilla.api.customitem.ICustomItemRegistry;
 import org.hanayori.scilla.utils.ItemStackUtils;
 
@@ -48,20 +47,10 @@ public class CustomItemRegistryImpl implements ICustomItemRegistry {
     }
 
     @Override
-    public ICustomItemRecipeCreator getCustomItemRecipeCreator(CustomItem customItem) {
-        return new CustomItemRecipeCreatorImpl(this, customItem);
-    }
-
-    @Override
     public ItemStack createResult(CustomItem customItem) {
         return ItemBuilder.of(customItem.getItem())
                 .tag(CUSTOM_ITEM_KEY, customItem.getId())
                 .build();
-    }
-
-    @Override
-    public ItemStack addCustomItemTag(ItemStack item, CustomItem customItem) {
-        return ItemBuilder.of(item).tag(CUSTOM_ITEM_KEY, customItem.getId()).build();
     }
 
     @Override

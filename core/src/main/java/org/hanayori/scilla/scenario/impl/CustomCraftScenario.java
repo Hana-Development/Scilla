@@ -20,8 +20,6 @@ import org.bukkit.inventory.CraftingInventory;
 import org.bukkit.inventory.InventoryView;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.Recipe;
-import org.bukkit.inventory.ShapedRecipe;
-import org.bukkit.inventory.ShapelessRecipe;
 import org.hanayori.aster.component.Inject;
 import org.hanayori.aster.item.ItemBuilder;
 import org.hanayori.scilla.api.customitem.CraftLimit;
@@ -37,11 +35,8 @@ import org.hanayori.aster.util.text.TextUtil;
 import org.hanayori.scilla.utils.Utilities;
 import org.hanayori.scilla.utils.chat.message.MessageUtils;
 
-import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
-import java.util.Map;
-import java.util.Objects;
 import java.util.Set;
 
 @SuppressWarnings("deprecation")
@@ -266,53 +261,7 @@ public class CustomCraftScenario extends Scenario {
         if (!isRecipeRegistered) {
             isRecipeRegistered = true;
             for (CustomItem customItem : customItemRegistry.getCustomItems().values()) {
-                customItem.getRecipes().forEach(recipe -> {
-                    if (recipe instanceof ShapedRecipe shapedRecipe) {
-                        boolean hasPotion = shapedRecipe.getIngredientMap().values().stream()
-                                .filter(Objects::nonNull)
-                                .anyMatch(item -> item.getType() == Material.POTION);
-
-                        if (hasPotion) {
-                            Map<Character, Object> ingredientMap = new HashMap<>();
-
-                            for (Map.Entry<Character, ItemStack> entry :
-                                    shapedRecipe.getIngredientMap().entrySet()) {
-                                ItemStack item = entry.getValue();
-                                if (item == null) continue;
-
-                                ingredientMap.put(entry.getKey(), item);
-                            }
-
-                            Recipe fixedRecipe = customItemRegistry
-                                    .getCustomItemRecipeCreator(customItem)
-                                    .createShaped(String.join("", shapedRecipe.getShape()), ingredientMap);
-
-                            Bukkit.addRecipe(fixedRecipe);
-                        } else {
-                            Bukkit.addRecipe(shapedRecipe);
-                        }
-
-                    } else if (recipe instanceof ShapelessRecipe shapelessRecipe) {
-                        boolean hasPotion = shapelessRecipe.getIngredientList().stream()
-                                .anyMatch(item -> item.getType() == Material.POTION);
-
-                        if (hasPotion) {
-                            Map<Object, Integer> ingredientMap = new HashMap<>();
-
-                            for (ItemStack ingredient : shapelessRecipe.getIngredientList()) {
-                                ingredientMap.put(ingredient, ingredient.getAmount());
-                            }
-
-                            Recipe fixedRecipe = customItemRegistry
-                                    .getCustomItemRecipeCreator(customItem)
-                                    .createShapeless(ingredientMap);
-
-                            Bukkit.addRecipe(fixedRecipe);
-                        } else {
-                            Bukkit.addRecipe(shapelessRecipe);
-                        }
-                    }
-                });
+                customItem.getRecipes().forEach(Bukkit::addRecipe);
             }
         }
     }

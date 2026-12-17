@@ -41,10 +41,13 @@ public abstract class CustomItem implements Listener {
     }
 
     /**
-     * @return a helper used to build shaped or shapeless recipes for this custom item
+     * Creates the tagged result that every recipe in {@link #getRecipes()} must use.
+     * Scilla does not recognize crafts whose result lacks this tag.
+     *
+     * @return {@link #getItem()} with this custom item's identifying tag applied
      */
-    public @NotNull ICustomItemRecipeCreator getRecipeCreator() {
-        return getCustomItemRegistry().getCustomItemRecipeCreator(this);
+    public @NotNull ItemStack createResult() {
+        return getCustomItemRegistry().createResult(this);
     }
 
     /**
@@ -78,6 +81,11 @@ public abstract class CustomItem implements Listener {
     public abstract @NotNull CraftLimit getCraftLimit();
 
     /**
+     * Returns the Bukkit recipes for this custom item.
+     * <p>
+     * Use {@link #createResult()} as the result, and give each recipe its own fixed key, as this method is called
+     * repeatedly.
+     *
      * @return the list of Bukkit recipes this custom item introduces
      */
     public abstract @NotNull List<Recipe> getRecipes();

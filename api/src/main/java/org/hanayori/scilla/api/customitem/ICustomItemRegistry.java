@@ -31,29 +31,12 @@ public interface ICustomItemRegistry {
     void register(@NotNull CustomItem customItem);
 
     /**
-     * Creates a recipe creator for a given {@link CustomItem}.
-     *
-     * @param customItem the custom item
-     * @return an {@link ICustomItemRecipeCreator} bound to the given item
-     */
-    @NotNull ICustomItemRecipeCreator getCustomItemRecipeCreator(@NotNull CustomItem customItem);
-
-    /**
      * Creates an {@link ItemStack} result for the specified {@link CustomItem} with its identifying tag applied.
      *
      * @param customItem the custom item
      * @return an {@link ItemStack} with the custom item tag applied
      */
     @NotNull ItemStack createResult(@NotNull CustomItem customItem);
-
-    /**
-     * Adds a custom item tag to an existing {@link ItemStack}.
-     *
-     * @param item       the base item
-     * @param customItem the custom item to tag the item with
-     * @return a new {@link ItemStack} with the tag applied
-     */
-    @NotNull ItemStack addCustomItemTag(@NotNull ItemStack item, @NotNull CustomItem customItem);
 
     /**
      * Retrieves the {@link CustomItem} definition of a tagged item.

@@ -5,9 +5,12 @@ import lombok.extern.slf4j.Slf4j;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.Material;
+import org.bukkit.NamespacedKey;
 import org.bukkit.Sound;
 import org.bukkit.World;
 import org.bukkit.entity.Player;
+import org.bukkit.inventory.ItemStack;
+import org.bukkit.inventory.ShapedRecipe;
 import org.hanayori.aster.component.DependsOn;
 import org.hanayori.aster.component.Inject;
 import org.hanayori.aster.component.PostInit;
@@ -27,7 +30,6 @@ import org.hanayori.scilla.team.TeamService;
 import org.hanayori.scilla.config.ConfigService;
 import org.hanayori.scilla.config.impl.MainConfig;
 import org.hanayori.scilla.config.impl.UHCConfig;
-import org.hanayori.scilla.customitem.CustomItemRecipeCreatorImpl;
 import org.hanayori.scilla.hook.PluginHookService;
 import org.hanayori.scilla.hook.impl.apollo.ApolloHook;
 import org.hanayori.scilla.provider.TabProvider;
@@ -54,6 +56,8 @@ import java.util.concurrent.ThreadLocalRandom;
 @Service
 @Slf4j
 public class GameService {
+
+    public static final NamespacedKey GOLDEN_HEAD_KEY = new NamespacedKey("scilla", "golden-head");
 
     @Inject
     private TeamService teamService;
@@ -236,12 +240,11 @@ public class GameService {
     }
 
     public void addGoldenHeadRecipe() {
-        Bukkit.getServer()
-                .addRecipe(CustomItemRecipeCreatorImpl.shaped(
-                        "golden-head",
-                        GoldenHead.getItem(),
-                        "AAAABAAAA",
-                        Map.of('A', Material.GOLD_INGOT, 'B', Material.PLAYER_HEAD)));
+        ShapedRecipe recipe = new ShapedRecipe(GOLDEN_HEAD_KEY, GoldenHead.getItem());
+        recipe.shape("AAA", "ABA", "AAA");
+        recipe.setIngredient('A', new ItemStack(Material.GOLD_INGOT));
+        recipe.setIngredient('B', new ItemStack(Material.PLAYER_HEAD));
+        Bukkit.addRecipe(recipe);
     }
 
     public void registerPlayerDeath(Player player) {

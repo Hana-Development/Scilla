@@ -61,26 +61,22 @@ public class ExampleItem extends CustomItem {
 
     @Override
     public List<Recipe> getRecipes() {
-        // Use this getRecipeCreator() or it won't work.
-        return List.of(
-                // Shaped Recipe
-                getRecipeCreator().createShaped(
-                        "XAXXAXXBX",
-                        Map.of(
-                                // Supports Material and ItemStack
-                                'A', Material.SUGAR,
-                                'B', new ItemStack(Material.STICK)
-                        )
-                ),
-                // Shapeless Recipe
-                getRecipeCreator().createShapeless(
-                        Map.of(
-                                // Supports Material and ItemStack
-                                Material.SUGAR, 2,
-                                Material.STICK, 1
-                        )
-                )
-        );
+        // Always use createResult() as the result, or Scilla won't recognize the craft.
+        // Each recipe needs its own fixed key. "plugin" is your plugin instance.
+        ShapedRecipe shaped = new ShapedRecipe(new NamespacedKey(plugin, "speed-sword"), createResult());
+        shaped.shape(" A ", " A ", " B ");
+        shaped.setIngredient('A', Material.SUGAR);
+        shaped.setIngredient('B', Material.STICK);
+
+        ShapelessRecipe shapeless =
+                new ShapelessRecipe(new NamespacedKey(plugin, "speed-sword-shapeless"), createResult());
+        shapeless.addIngredient(2, Material.SUGAR);
+        // A Material matches any item of that type. For potions, use an exact choice.
+        ItemStack potion = ItemStack.of(Material.POTION);
+        potion.editMeta(PotionMeta.class, meta -> meta.setBasePotionType(PotionType.SWIFTNESS));
+        shapeless.addIngredient(RecipeChoice.exactChoice(potion));
+
+        return List.of(shaped, shapeless);
     }
 
     @EventHandler
