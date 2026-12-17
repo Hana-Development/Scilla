@@ -17,15 +17,15 @@ import org.bukkit.event.block.BlockPlaceEvent;
 import org.bukkit.event.block.LeavesDecayEvent;
 import org.bukkit.event.entity.EntityDamageByEntityEvent;
 import org.bukkit.event.entity.EntityDamageEvent;
-import org.bukkit.event.entity.EntityTargetEvent;
 import org.bukkit.event.entity.FoodLevelChangeEvent;
 import org.bukkit.event.inventory.PrepareItemCraftEvent;
 import org.bukkit.event.player.PlayerBedEnterEvent;
 import org.bukkit.event.player.PlayerBucketEmptyEvent;
+import org.bukkit.event.player.PlayerInteractEntityEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.event.player.PlayerPortalEvent;
 import org.bukkit.event.player.PlayerTeleportEvent;
-import org.bukkit.event.vehicle.VehicleEnterEvent;
+import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.Recipe;
 import org.bukkit.inventory.meta.PotionMeta;
@@ -40,6 +40,7 @@ import org.hanayori.scilla.profile.Profile;
 import org.hanayori.scilla.profile.StatType;
 import org.hanayori.scilla.manager.WorldService;
 import org.hanayori.scilla.profile.ProfileService;
+import org.hanayori.scilla.provider.menus.staff.InspectMenu;
 import org.hanayori.scilla.task.GameTask;
 import org.hanayori.scilla.utils.ItemStackUtils;
 import org.hanayori.scilla.utils.Message;
@@ -76,11 +77,6 @@ public class GameListener implements Listener {
     @EventHandler
     public void handlePlayerInteractEvent(PlayerInteractEvent event) {
         Player player = event.getPlayer();
-        if (!UHCUtils.isAlive(player.getUniqueId())) {
-            event.setCancelled(true);
-            return;
-        }
-
         ItemStack item = PlayerUtils.getItemInHand(player);
         if (item == null || item.getType() != Material.POTION || !(item.getItemMeta() instanceof PotionMeta meta)) {
             return;
@@ -98,6 +94,23 @@ public class GameListener implements Listener {
             event.setCancelled(true);
             PlayerUtils.setItemInHand(player, null);
             player.sendRichMessage("<red>This potion is not allowed!");
+        }
+    }
+
+    @EventHandler
+    public void handlePlayerInteractEntityEvent(PlayerInteractEntityEvent event) {
+        if (event.getHand() != EquipmentSlot.HAND) {
+            return;
+        }
+        Player player = event.getPlayer();
+        if (player.getGameMode() != GameMode.SPECTATOR
+                || UHCUtils.isAlive(player.getUniqueId())
+                || !player.hasPermission(Permission.HOST_PERMISSION)) {
+            return;
+        }
+        if (event.getRightClicked() instanceof Player target && UHCUtils.isAlive(target.getUniqueId())) {
+            event.setCancelled(true);
+            new InspectMenu(target).open(player);
         }
     }
 
@@ -154,11 +167,6 @@ public class GameListener implements Listener {
             return;
         }
 
-        if (!UHCUtils.isAlive(player.getUniqueId())) {
-            event.setCancelled(true);
-            return;
-        }
-
         Block placedBlock = event.getBlockPlaced();
 
         if (placedBlock.getType() != Material.FIRE) {
@@ -205,12 +213,10 @@ public class GameListener implements Listener {
 
     @EventHandler(ignoreCancelled = true)
     public void handlePlayerDamage(EntityDamageEvent event) {
-        if (!(event.getEntity() instanceof Player player)) {
+        if (!(event.getEntity() instanceof Player)) {
             return;
         }
-        GameRegistry registry = gameService.getRegistry();
-
-        if (!UHCUtils.isAlive(player.getUniqueId()) || !registry.isDamage()) {
+        if (!gameService.getRegistry().isDamage()) {
             event.setCancelled(true);
         }
     }
@@ -222,17 +228,7 @@ public class GameListener implements Listener {
             return;
         }
 
-        if (!UHCUtils.isAlive(damager.getUniqueId())) {
-            event.setCancelled(true);
-            return;
-        }
-
         if (!(event.getEntity() instanceof Player player)) {
-            return;
-        }
-
-        if (!UHCUtils.isAlive(player.getUniqueId())) {
-            event.setCancelled(true);
             return;
         }
 
@@ -267,22 +263,8 @@ public class GameListener implements Listener {
     }
 
     @EventHandler(ignoreCancelled = true)
-    public void handleEntityTarget(EntityTargetEvent event) {
-        if (event.getTarget() instanceof Player player) {
-            if (!UHCUtils.isAlive(player.getUniqueId())) {
-                event.setCancelled(true);
-            }
-        }
-    }
-
-    @EventHandler(ignoreCancelled = true)
     public void handleBlockBreakEvent(BlockBreakEvent event) {
         Player player = event.getPlayer();
-        if (!UHCUtils.isAlive(player.getUniqueId())) {
-            event.setCancelled(true);
-            return;
-        }
-
         Block block = event.getBlock();
         if (Tag.DIAMOND_ORES.isTagged(block.getType())) {
             Profile profile = profileService.getProfile(player.getUniqueId());
@@ -307,12 +289,6 @@ public class GameListener implements Listener {
         if (!setting.isNether()) {
             event.setCancelled(true);
             player.sendRichMessage("<red>Nether is currently disabled!");
-            return;
-        }
-
-        if (!UHCUtils.isAlive(player.getUniqueId())) {
-            event.setCancelled(true);
-            player.sendRichMessage("<red>You can't access the nether as a spectator.");
             return;
         }
 
@@ -373,7 +349,10 @@ public class GameListener implements Listener {
             }
 
         } else if (!UHCUtils.isAlive(player.getUniqueId()) && !player.hasPermission(Permission.SPECTATE_BYPASS)) {
-            if (x > 100 || z > 100) {
+            if (to.getWorld() != null && to.getWorld().getEnvironment() == World.Environment.NETHER) {
+                event.setCancelled(true);
+                player.sendRichMessage("<red>You can't access the nether as a spectator.");
+            } else if (x > 100 || z > 100) {
                 event.setCancelled(true);
                 player.teleport(UHCUtils.getCenter());
                 player.sendRichMessage("<red>You may only spectate 100x100 blocks!");
@@ -383,15 +362,10 @@ public class GameListener implements Listener {
 
     @EventHandler(ignoreCancelled = true)
     public void handleFoodLevelChangeEvent(FoodLevelChangeEvent event) {
-        if (event.getEntity() instanceof Player player) {
-            if (!UHCUtils.isAlive(player.getUniqueId())) {
-                event.setCancelled(true);
-                return;
-            }
-
-            if (event.getFoodLevel() < player.getFoodLevel() && ThreadLocalRandom.current().nextInt(10) < 8) {
-                event.setCancelled(true);
-            }
+        if (event.getEntity() instanceof Player player
+                && event.getFoodLevel() < player.getFoodLevel()
+                && ThreadLocalRandom.current().nextInt(10) < 8) {
+            event.setCancelled(true);
         }
     }
 
@@ -405,15 +379,6 @@ public class GameListener implements Listener {
         if (world != null && world.getEnvironment() == World.Environment.NETHER) {
             event.setCancelled(true);
             player.sendRichMessage(Message.BED_BOMB_DISABLED);
-        }
-    }
-
-    @EventHandler(ignoreCancelled = true)
-    public void handleEnterVehicle(VehicleEnterEvent event) {
-        if (event.getEntered() instanceof Player player) {
-            if (!UHCUtils.isAlive(player.getUniqueId())) {
-                event.setCancelled(true);
-            }
         }
     }
 }

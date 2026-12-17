@@ -2,6 +2,7 @@ package org.hanayori.scilla.command.impl;
 
 import lombok.RequiredArgsConstructor;
 import org.bukkit.Bukkit;
+import org.bukkit.GameMode;
 import org.bukkit.entity.Player;
 import org.hanayori.aster.command.CommandActor;
 import org.hanayori.aster.command.annotation.Command;
@@ -54,7 +55,8 @@ public class LateScatterCommand {
             return;
         }
 
-        PlayerUtil.reset(player);
+        PlayerUtil.reset(target);
+        target.setGameMode(GameMode.SURVIVAL);
         registry.getPlayers().put(uuid, true);
 
         UHCUtils.giveStarterItem(target);

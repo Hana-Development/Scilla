@@ -31,7 +31,6 @@ import org.hanayori.scilla.customitem.CustomItemRecipeCreatorImpl;
 import org.hanayori.scilla.hook.PluginHookService;
 import org.hanayori.scilla.hook.impl.apollo.ApolloHook;
 import org.hanayori.scilla.provider.TabProvider;
-import org.hanayori.scilla.provider.VisibilityService;
 import org.hanayori.scilla.profile.ProfileService;
 import org.hanayori.scilla.task.AnnounceTask;
 import org.hanayori.scilla.utils.GoldenHead;
@@ -70,9 +69,6 @@ public class GameService {
 
     @Inject
     private NameTagService nameTagService;
-
-    @Inject
-    private VisibilityService visibilityService;
 
     @Inject
     private TabProvider tabProvider;
@@ -122,7 +118,6 @@ public class GameService {
                                 return;
                             }
 
-                            visibilityService.updateAll();
                             nameTagService.updateAll();
                             tabProvider.updateTabHealth();
 

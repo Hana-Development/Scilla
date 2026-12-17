@@ -14,7 +14,6 @@ import org.hanayori.scilla.game.registry.CombatLogger;
 import org.hanayori.scilla.metadata.MetaStorage;
 import org.hanayori.scilla.team.Team;
 import org.hanayori.scilla.team.TeamService;
-import org.hanayori.scilla.provider.hotbar.HotBar;
 import org.hanayori.scilla.utils.KeyEx;
 import org.hanayori.scilla.utils.Metadata;
 import org.hanayori.scilla.utils.PlayerUtils;
@@ -32,9 +31,6 @@ public class ConnectListener implements Listener {
     @Inject
     private TeamService teamService;
 
-    @Inject
-    private HotBar hotBar;
-
     @EventHandler
     public void onPlayerJoin(PlayerJoinEvent event) {
         Player player = event.getPlayer();
@@ -50,16 +46,15 @@ public class ConnectListener implements Listener {
         Optional<CombatLogger> loggerOpt = gameService.findCombatLogger(player);
 
         if (loggerOpt.isEmpty()) {
-            clearPlayer(player);
+            PlayerUtils.clear(player);
+            player.setGameMode(GameMode.SPECTATOR);
 
             Schedulers.getGlobalScheduler()
                     .runLater(
                             () -> {
-                                player.setAllowFlight(true);
-                                player.setFlying(true);
-                                player.setGameMode(GameMode.ADVENTURE);
-                                player.teleport(UHCUtils.getCenter());
-                                hotBar.apply(player);
+                                if (player.isOnline()) {
+                                    player.teleport(UHCUtils.getCenter());
+                                }
                             },
                             5L);
 
@@ -113,24 +108,5 @@ public class ConnectListener implements Listener {
         } else {
             Metadata.clearPlayer(uuid);
         }
-    }
-
-    private void clearPlayer(Player player) {
-        player.setHealth(PlayerUtils.getMaxHealth(player));
-        player.setFoodLevel(20);
-        player.setSaturation(12.8f);
-        player.setMaximumNoDamageTicks(20);
-        player.setFireTicks(0);
-        player.setFallDistance(0.0f);
-        player.setLevel(0);
-        player.setExp(0.0f);
-        player.setWalkSpeed(0.2f);
-        player.setFlySpeed(0.1f);
-        player.getInventory().setHeldItemSlot(0);
-        player.setAllowFlight(false);
-        player.getInventory().clear();
-        player.getInventory().setArmorContents(null);
-        player.closeInventory();
-        player.getActivePotionEffects().forEach(effect -> player.removePotionEffect(effect.getType()));
     }
 }

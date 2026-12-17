@@ -34,6 +34,7 @@ public class PlayerMoveListener implements MovementListener {
         }
 
         if (!UHCUtils.isAlive(player.getUniqueId()) && !player.hasPermission(Permission.SPECTATE_BYPASS)) {
+            player.setSpectatorTarget(null);
             player.teleport(from);
             player.sendRichMessage("<red>You may only spectate within a 100x100 blocks area!");
         }

@@ -25,7 +25,6 @@ import org.hanayori.scilla.scenario.ScenarioService;
 import org.hanayori.scilla.team.Team;
 import org.hanayori.scilla.team.TeamService;
 import org.hanayori.scilla.config.impl.MainConfig;
-import org.hanayori.scilla.provider.hotbar.HotBar;
 import org.hanayori.scilla.profile.ProfileService;
 import org.hanayori.scilla.utils.KeyEx;
 import org.hanayori.scilla.utils.Metadata;
@@ -52,9 +51,6 @@ public class PlayerDeathListener implements Listener {
 
     @Inject
     private ProfileService profileService;
-
-    @Inject
-    private HotBar hotBar;
 
     @EventHandler(priority = EventPriority.HIGHEST)
     public void handlePlayerDeathEvent(PlayerDeathEvent event) {
@@ -100,12 +96,8 @@ public class PlayerDeathListener implements Listener {
 
             event.setRespawnLocation(respawnLocation);
 
-            clearPlayer(player);
-            player.setGameMode(GameMode.ADVENTURE);
-
-            player.setAllowFlight(true);
-            player.setFlying(true);
-            hotBar.apply(player);
+            PlayerUtils.clear(player);
+            player.setGameMode(GameMode.SPECTATOR);
         }
     }
 
@@ -199,24 +191,5 @@ public class PlayerDeathListener implements Listener {
     private void dropPlayerHead(Player player) {
         ItemStack itemToDrop = ItemBuilder.ofSkull(player.getName()).build();
         UHCUtils.dropItem(player.getLocation(), itemToDrop);
-    }
-
-    private void clearPlayer(Player player) {
-        player.setHealth(PlayerUtils.getMaxHealth(player));
-        player.setFoodLevel(20);
-        player.setSaturation(12.8f);
-        player.setMaximumNoDamageTicks(20);
-        player.setFireTicks(0);
-        player.setFallDistance(0.0f);
-        player.setLevel(0);
-        player.setExp(0.0f);
-        player.setWalkSpeed(0.2f);
-        player.setFlySpeed(0.1f);
-        player.getInventory().setHeldItemSlot(0);
-        player.setAllowFlight(false);
-        player.getInventory().clear();
-        player.getInventory().setArmorContents(null);
-        player.closeInventory();
-        player.getActivePotionEffects().forEach(effect -> player.removePotionEffect(effect.getType()));
     }
 }

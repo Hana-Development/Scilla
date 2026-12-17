@@ -58,43 +58,6 @@ public final class HotBarConfig extends ConfigFile {
                             " "),
                     "cmd:practice"));
 
-    private Map<Integer, HotBarItem> spectator = Map.of(
-            0,
-            new HotBarItem(
-                    null,
-                    Material.COMPASS,
-                    "<light_purple>Spectator Compass",
-                    List.of(" ", "<gray>Right-click to see", "<gray>all players in game.", " "),
-                    "act:alive-players"),
-            1,
-            new HotBarItem(
-                    Permission.HOST_PERMISSION,
-                    Material.QUARTZ,
-                    "<yellow>Teleport To Random Player",
-                    List.of(" ", "<gray>Right-click to teleport", "<gray>to random player in-game.", " "),
-                    "act:teleport-random-player"),
-            4,
-            new HotBarItem(
-                    null,
-                    Material.WHITE_CARPET,
-                    "<white>Better View",
-                    List.of(" ", "<gray>Holding this to get better-view.", " "),
-                    null),
-            5,
-            new HotBarItem(
-                    null,
-                    Material.EMERALD,
-                    "<green>Teleport To Center",
-                    List.of(" ", "<gray>Right-click to teleport", "<gray>to the center of uhc world.", " "),
-                    "act:teleport-center"),
-            8,
-            new HotBarItem(
-                    Permission.HOST_PERMISSION,
-                    Material.BOOK,
-                    "<aqua>Inspect Player Inventory",
-                    List.of(" ", "<gray>Right-click player to", "<gray>inspect inventory.", " "),
-                    "act:inspect-inventory"));
-
     public HotBarConfig() {
         super("hotbar");
     }
@@ -116,7 +79,7 @@ public final class HotBarConfig extends ConfigFile {
         @Comment("Lore for this item.")
         private List<String> lore;
 
-        @Comment("The function when right-click on this item. (cmd:<command>, act:<action>)")
+        @Comment("The function when right-click on this item. (cmd:<command>)")
         private String onClick;
     }
 }
