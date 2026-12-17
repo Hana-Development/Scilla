@@ -26,6 +26,7 @@ import org.hanayori.scilla.api.customitem.CraftLimit;
 import org.hanayori.scilla.api.customitem.CustomItem;
 import org.hanayori.scilla.api.customitem.ICustomItemRegistry;
 import org.hanayori.scilla.api.event.ScillaCustomItemCraftEvent;
+import org.hanayori.scilla.game.GameService;
 import org.hanayori.scilla.scenario.Scenario;
 import org.hanayori.scilla.scenario.ScenarioService;
 import org.hanayori.scilla.scenario.annotations.IncompatibleWith;
@@ -35,6 +36,7 @@ import org.hanayori.aster.util.text.TextUtil;
 import org.hanayori.scilla.utils.Utilities;
 import org.hanayori.scilla.utils.chat.message.MessageUtils;
 
+import java.util.Arrays;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
@@ -48,6 +50,9 @@ public class CustomCraftScenario extends Scenario {
 
     @Inject
     private ScenarioService scenarioService;
+
+    @Inject
+    private GameService gameService;
 
     private boolean isRecipeRegistered = false;
 
@@ -260,15 +265,31 @@ public class CustomCraftScenario extends Scenario {
     public void onEnable() {
         if (!isRecipeRegistered) {
             isRecipeRegistered = true;
+            // Removed first so the lookup below finds a custom recipe with the same ingredients, if there is one.
+            Bukkit.removeRecipe(GameService.GOLDEN_HEAD_KEY);
             for (CustomItem customItem : customItemRegistry.getCustomItems().values()) {
                 customItem.getRecipes().forEach(Bukkit::addRecipe);
             }
+            if (!isGoldenHeadReplaced()) {
+                gameService.addGoldenHeadRecipe();
+            }
         }
+    }
+
+    private boolean isGoldenHeadReplaced() {
+        ItemStack[] matrix = new ItemStack[9];
+        Arrays.fill(matrix, new ItemStack(Material.GOLD_INGOT));
+        matrix[4] = new ItemStack(Material.PLAYER_HEAD);
+
+        Recipe recipe = Bukkit.getCraftingRecipe(matrix, Bukkit.getWorlds().getFirst());
+        return recipe != null && customItemRegistry.isCustomItem(recipe.getResult());
     }
 
     @Override
     public void onDisable() {
         Bukkit.getServer().resetRecipes();
+        // The reset also drops the golden head recipe.
+        gameService.addGoldenHeadRecipe();
         isRecipeRegistered = false;
     }
 }

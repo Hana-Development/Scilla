@@ -17,7 +17,6 @@ import org.hanayori.scilla.api.event.ScillaGameWinEvent;
 import org.hanayori.scilla.game.registry.GameRegistry;
 import org.hanayori.scilla.profile.Profile;
 import org.hanayori.scilla.profile.StatType;
-import org.hanayori.scilla.scenario.ScenarioService;
 import org.hanayori.scilla.team.Team;
 import org.hanayori.scilla.team.TeamService;
 import org.hanayori.scilla.config.impl.MainConfig;
@@ -53,9 +52,6 @@ public class Game {
 
     @Inject
     private WorldService worldService;
-
-    @Inject
-    private ScenarioService scenarioService;
 
     @Inject
     private BorderService borderService;
@@ -117,10 +113,6 @@ public class Game {
                 gameWorld.setTime(0);
             }
         });
-
-        if (!scenarioService.isEnabled("Custom Craft")) {
-            gameService.addGoldenHeadRecipe();
-        }
 
         GameTask gameTask = new GameTask();
         registry.setGameTask(gameTask);

@@ -103,6 +103,7 @@ public class GameService {
         this.combatLoggerCooldown =
                 new CombatLoggerCooldown((mainConfig.getLogoutTimer() * 60L) * 1000L, CombatLogger::remove);
         setupScoreboardTask();
+        addGoldenHeadRecipe();
 
         scenarioService.registerScenarios();
         loadSettings();
