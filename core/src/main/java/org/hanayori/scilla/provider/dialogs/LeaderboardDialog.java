@@ -9,8 +9,6 @@ import io.papermc.paper.registry.data.dialog.type.DialogType;
 import lombok.experimental.UtilityClass;
 import lombok.extern.slf4j.Slf4j;
 import net.kyori.adventure.audience.Audience;
-import net.kyori.adventure.key.Key;
-import net.kyori.adventure.sound.Sound;
 import net.kyori.adventure.text.event.ClickCallback;
 import net.kyori.adventure.text.event.ClickEvent;
 import org.bukkit.command.CommandSender;
@@ -30,10 +28,7 @@ import java.util.function.Consumer;
 
 @Slf4j
 @UtilityClass
-@SuppressWarnings("UnstableApiUsage")
 public class LeaderboardDialog {
-
-    private final Sound CLICK_SOUND = Sound.sound(Key.key("block.note_block.bit"), Sound.Source.BLOCK, 1F, 1F);
 
     public void openCategories(
             @NotNull Audience audience,
@@ -98,10 +93,7 @@ public class LeaderboardDialog {
                 TextUtil.colorize(label),
                 TextUtil.colorize(tooltip),
                 150,
-                DialogAction.staticAction(ClickEvent.callback(audience -> {
-                    audience.playSound(CLICK_SOUND);
-                    onClick.accept(audience);
-                })));
+                DialogAction.staticAction(ClickEvent.callback(onClick)));
     }
 
     private @NotNull List<DialogLine> createDialogLines(List<Profile> topList, StatType statType) {
