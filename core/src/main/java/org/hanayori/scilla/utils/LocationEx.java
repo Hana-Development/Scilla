@@ -1,23 +1,19 @@
 package org.hanayori.scilla.utils;
 
-import lombok.RequiredArgsConstructor;
 import org.bukkit.Location;
 import org.bukkit.entity.Player;
+import org.hanayori.aster.component.Inject;
 import org.hanayori.scilla.config.impl.MainConfig;
 import org.hanayori.scilla.config.impl.PracticeConfig;
 
-@RequiredArgsConstructor
 public enum LocationEx {
     PRACTICE,
     LOBBY;
 
+    @Inject
     private static MainConfig mainConfig;
+    @Inject
     private static PracticeConfig practiceConfig;
-
-    public static void init(MainConfig mainConfig, PracticeConfig practiceConfig) {
-        LocationEx.mainConfig = mainConfig;
-        LocationEx.practiceConfig = practiceConfig;
-    }
 
     public Location getLocation() {
         if (practiceConfig == null || mainConfig == null) {
