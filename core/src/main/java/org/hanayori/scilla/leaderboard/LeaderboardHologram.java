@@ -36,7 +36,7 @@ public class LeaderboardHologram {
             return;
         }
 
-        LeaderboardConfig.HologramSettings settings = leaderboardConfig.getHologram();
+        LeaderboardConfig.HologramSettings settings = settings();
         Hologram created = Hologram.text(location, buildLines())
                 .setViewDistance(settings.getViewDistance())
                 .setTextShadow(settings.isTextShadow())
@@ -48,13 +48,21 @@ public class LeaderboardHologram {
     }
 
     List<String> buildLines() {
-        LeaderboardConfig.HologramSettings settings = leaderboardConfig.getHologram();
+        LeaderboardConfig.HologramSettings settings = settings();
         List<String> template = settings.getLines();
+        if (template == null) {
+            return List.of();
+        }
         String entryFormat = settings.getEntryFormat();
         List<String> lines = new ArrayList<>();
 
         for (String line : template) {
-            if (line.equals("<entries>")) {
+            if (line == null) {
+                lines.add("");
+            } else if (line.equals("<entries>")) {
+                if (entryFormat == null) {
+                    continue;
+                }
                 leaderboard.getPlayers().entrySet().stream()
                         .sorted(Map.Entry.comparingByKey())
                         .forEach(entry -> {
@@ -70,6 +78,11 @@ public class LeaderboardHologram {
             }
         }
         return lines;
+    }
+
+    private LeaderboardConfig.HologramSettings settings() {
+        LeaderboardConfig.HologramSettings settings = leaderboardConfig.getHologram();
+        return settings != null ? settings : new LeaderboardConfig.HologramSettings();
     }
 
     public void remove() {

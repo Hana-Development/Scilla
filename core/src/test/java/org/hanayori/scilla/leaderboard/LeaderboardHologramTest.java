@@ -8,6 +8,7 @@ import org.hanayori.scilla.config.impl.LeaderboardConfig;
 import org.hanayori.scilla.profile.StatType;
 import org.junit.jupiter.api.Test;
 
+import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 
@@ -38,6 +39,25 @@ class LeaderboardHologramTest {
                         "#2 <white><head:Bob> Bob: 12",
                         "<gray>Updated every 10m"),
                 hologram.buildLines());
+    }
+
+    @Test
+    void handlesNullConfigFieldsAndBlankYamlLines() {
+        Leaderboard leaderboard = new Leaderboard(StatType.KILLS, "Kills", StatType.KILLS.getData());
+        leaderboard.getPlayers().put(1, new LeaderboardPlayer(1, "Alice", "25"));
+
+        LeaderboardConfig config = new LeaderboardConfig();
+        config.getHologram().setLines(Arrays.asList("<aqua><leaderboard>", null, "<entries>"));
+        config.getHologram().setEntryFormat(null);
+
+        LeaderboardHologram hologram = new LeaderboardHologram(leaderboard, Position.of("world", 0, 64, 0), config);
+        assertEquals(List.of("<aqua>Kills", ""), hologram.buildLines());
+
+        config.getHologram().setLines(null);
+        assertEquals(List.of(), hologram.buildLines());
+
+        config.setHologram(null);
+        assertEquals(3, hologram.buildLines().size());
     }
 
     @Test
