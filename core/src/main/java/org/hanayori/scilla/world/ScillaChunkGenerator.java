@@ -18,6 +18,7 @@ public class ScillaChunkGenerator extends ChunkGenerator {
 
     private final ScillaBiomeProvider biomeProvider;
     private final OceanTerrainReplacer terrainReplacer;
+    private final CenterArea structureFreeArea;
     private final List<BlockPopulator> populators;
 
     public static ScillaChunkGenerator fromConfig(
@@ -52,11 +53,14 @@ public class ScillaChunkGenerator extends ChunkGenerator {
         CustomOrePopulator orePopulator = CustomOrePopulator.fromConfig(config.getOres());
         List<BlockPopulator> populators = orePopulator != null ? List.of(orePopulator) : List.of();
 
-        if (terrainReplacer == null && populators.isEmpty()) {
+        CenterArea structureFreeArea =
+                centerEnabled && !centerCfg.isStructure() ? new CenterArea(centerCfg.getRange()) : null;
+
+        if (terrainReplacer == null && structureFreeArea == null && populators.isEmpty()) {
             return null;
         }
 
-        return new ScillaChunkGenerator(biomeProvider, terrainReplacer, populators);
+        return new ScillaChunkGenerator(biomeProvider, terrainReplacer, structureFreeArea, populators);
     }
 
     @Override
@@ -79,10 +83,15 @@ public class ScillaChunkGenerator extends ChunkGenerator {
         }
     }
 
-    void addStructure(BoundingBox box) {
-        if (terrainReplacer != null) {
+    /** Returns false if the structure must not generate. */
+    boolean acceptStructure(BoundingBox box, boolean buried) {
+        if (structureFreeArea != null && structureFreeArea.mayOverlap(box)) {
+            return false;
+        }
+        if (terrainReplacer != null && !buried) {
             terrainReplacer.addStructure(box);
         }
+        return true;
     }
 
     public boolean hasTerrainReplacer() {

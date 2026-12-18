@@ -43,7 +43,7 @@ public final class WorldConfig extends ConfigFile {
         private Ores ores = new Ores();
 
         public static WorldGeneratorConfig defaultOverworld() {
-            CenterBiome center = new CenterBiome(true, 100, "plains", true);
+            CenterBiome center = new CenterBiome(true, 100, "plains", true, false);
 
             Map<String, String> replacements = new LinkedHashMap<>();
             replacements.put("ocean", "plains, forest, birch_forest, sunflower_plains");
@@ -115,6 +115,9 @@ public final class WorldConfig extends ConfigFile {
             "will be filled in as dry land matching the center biome."
         })
         private boolean dryLand = true;
+
+        @Comment("If true, structures (villages, mineshafts, etc.) can generate in the center biome.")
+        private boolean structure = false;
     }
 
     @Getter

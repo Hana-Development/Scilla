@@ -65,7 +65,7 @@ class WorldGeneratorTest {
 
         WorldConfig.WorldGeneratorConfig empty = new WorldConfig.WorldGeneratorConfig();
         empty.setEnabled(true);
-        empty.setCenterBiome(new WorldConfig.CenterBiome(false, 100, "plains", false));
+        empty.setCenterBiome(new WorldConfig.CenterBiome(false, 100, "plains", false, false));
         empty.setBiomeReplacement(new WorldConfig.BiomeReplacement(false, Map.of()));
         assertNull(ScillaBiomeProvider.fromConfig(empty, key -> null));
     }
@@ -186,6 +186,21 @@ class WorldGeneratorTest {
                 WorldGeneratorTest.class.getClassLoader(), new Class<?>[] {WorldInfo.class}, (self, method, args) -> 42L);
         replacer.applyNoise(worldInfo, 0, 0, chunk);
         return top[0];
+    }
+
+    @Test
+    void centerStructureSettingControlsStructuresInCenterOnly() {
+        BoundingBox center = new BoundingBox(120, 60, 0, 160, 80, 40);
+        BoundingBox outside = new BoundingBox(140, 60, 0, 180, 80, 40);
+        WorldConfig.WorldGeneratorConfig config = WorldConfig.WorldGeneratorConfig.defaultOverworld();
+        assertFalse(config.getCenterBiome().isStructure());
+
+        ScillaChunkGenerator blocked = ScillaChunkGenerator.fromConfig(World.Environment.NORMAL, config, null);
+        assertFalse(blocked.acceptStructure(center, false));
+        assertTrue(blocked.acceptStructure(outside, false));
+
+        config.getCenterBiome().setStructure(true);
+        assertTrue(ScillaChunkGenerator.fromConfig(World.Environment.NORMAL, config, null).acceptStructure(center, false));
     }
 
     @Test

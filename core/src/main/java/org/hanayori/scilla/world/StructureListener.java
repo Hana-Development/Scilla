@@ -22,9 +22,10 @@ public class StructureListener implements Listener {
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onStructureSpawn(AsyncStructureSpawnEvent event) {
         // Trail ruins are buried on purpose, so the land above them doesn't need to be level
+        boolean buried = Structure.TRAIL_RUINS.equals(event.getStructure());
         if (event.getWorld().getGenerator() instanceof ScillaChunkGenerator generator
-                && !Structure.TRAIL_RUINS.equals(event.getStructure())) {
-            generator.addStructure(event.getBoundingBox());
+                && !generator.acceptStructure(event.getBoundingBox(), buried)) {
+            event.setCancelled(true);
         }
     }
 }
