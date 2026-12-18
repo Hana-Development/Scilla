@@ -239,17 +239,9 @@ public class TeamCommand {
 
         player.sendRichMessage(Message.TEAM_REQUEST_SEND.replace("<target>", target.getName()));
 
-        Component component = Component.text()
-                .append(TextUtil.colorize(Message.CHAT_BAR))
-                .appendNewline()
-                .append(TextUtil.colorize(Message.TEAM_REQUEST_RECEIVED.replace("<player>", player.getName())))
-                .appendNewline()
-                .append(TextUtil.colorize(Message.TEAM_REQUEST_CLICK))
-                .appendNewline()
-                .append(TextUtil.colorize(Message.CHAT_BAR))
+        Component component = TextUtil.colorize(Message.TEAM_REQUEST_RECEIVED.replace("<player>", player.getName()))
                 .clickEvent(ClickEvent.runCommand("/team invite " + player.getName()))
-                .hoverEvent(HoverEvent.showText(TextUtil.colorize(Message.TEAM_REQUEST_HOVER)))
-                .asComponent();
+                .hoverEvent(HoverEvent.showText(TextUtil.colorize(Message.TEAM_REQUEST_HOVER)));
 
         target.sendMessage(component);
     }

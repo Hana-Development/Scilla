@@ -116,14 +116,10 @@ public class Message {
     public String TEAM_LIST_MEMBER_DEAD;
     public String TEAM_REQUEST_SEND;
     public String TEAM_REQUEST_RECEIVED;
-    public String TEAM_REQUEST_CLICK;
     public String TEAM_REQUEST_HOVER;
-    public String TEAM_LFT_TITLE;
     public String TEAM_LFT_NO_TEAM;
-    public String TEAM_LFT_NO_TEAM_CLICK;
     public String TEAM_LFT_NO_TEAM_HOVER;
     public String TEAM_LFT_NEED_TEAMMATE;
-    public String TEAM_LFT_NEED_TEAMMATE_CLICK;
     public String TEAM_LFT_NEED_TEAMMATE_HOVER;
 
     public String KILL_TOP_HEADER;
@@ -225,18 +221,13 @@ public class Message {
 
     public String HOMEWORK_PASSED;
     public String HOMEWORK_FAILED;
-    public String HOMEWORK_ASSIGNED_HEADER;
-    public String HOMEWORK_ASSIGNED_ITEM;
+    public String HOMEWORK_ASSIGNED;
 
     public String ENCHANTLESS_BLOCKED;
 
     public String CUSTOM_CRAFT_LIMIT_REACHED;
     public String CUSTOM_CRAFT_UNIQUE_BROADCAST;
     public String CUSTOM_CRAFT_CRAFTED;
-    public String CUSTOM_CRAFT_READY_LINE1;
-    public String CUSTOM_CRAFT_READY_LINE2;
-    public String CUSTOM_CRAFT_READY_CLICK;
-    public String CUSTOM_CRAFT_READY_HOVER;
     public String CUSTOM_CRAFT_NOT_ENOUGH_ITEMS;
 
     public String AUTOSTART_ANNOUNCE_MESSAGE;
@@ -369,16 +360,12 @@ public class Message {
         TEAM_LIST_MEMBER_DEAD = format(team.getListMemberDead(), prefix);
         TEAM_REQUEST_SEND = format(team.getRequestSend(), prefix);
         TEAM_REQUEST_RECEIVED = format(team.getRequestReceived(), prefix);
-        TEAM_REQUEST_CLICK = format(team.getRequestClick(), prefix);
         TEAM_REQUEST_HOVER = format(team.getRequestHover(), prefix);
 
         MessageConfig.Team.Lft lft = section(team.getLft(), MessageConfig.Team.Lft::new);
-        TEAM_LFT_TITLE = format(lft.getTitle(), prefix);
         TEAM_LFT_NO_TEAM = format(lft.getNoTeam(), prefix);
-        TEAM_LFT_NO_TEAM_CLICK = format(lft.getNoTeamClick(), prefix);
         TEAM_LFT_NO_TEAM_HOVER = format(lft.getNoTeamHover(), prefix);
         TEAM_LFT_NEED_TEAMMATE = format(lft.getNeedTeammate(), prefix);
-        TEAM_LFT_NEED_TEAMMATE_CLICK = format(lft.getNeedTeammateClick(), prefix);
         TEAM_LFT_NEED_TEAMMATE_HOVER = format(lft.getNeedTeammateHover(), prefix);
 
         MessageConfig.KillTop killTop = section(messageConfig.getKillTop(), MessageConfig.KillTop::new);
@@ -530,8 +517,7 @@ public class Message {
                 section(scenario.getHomework(), MessageConfig.Scenario.Homework::new);
         HOMEWORK_PASSED = format(homework.getPassed(), prefix);
         HOMEWORK_FAILED = format(homework.getFailed(), prefix);
-        HOMEWORK_ASSIGNED_HEADER = format(homework.getAssignedHeader(), prefix);
-        HOMEWORK_ASSIGNED_ITEM = format(homework.getAssignedItem(), prefix);
+        HOMEWORK_ASSIGNED = format(homework.getAssigned(), prefix);
 
         MessageConfig.Scenario.Enchantless enchantless =
                 section(scenario.getEnchantless(), MessageConfig.Scenario.Enchantless::new);
@@ -542,10 +528,6 @@ public class Message {
         CUSTOM_CRAFT_LIMIT_REACHED = format(customCraft.getLimitReached(), prefix);
         CUSTOM_CRAFT_UNIQUE_BROADCAST = format(customCraft.getUniqueBroadcast(), prefix);
         CUSTOM_CRAFT_CRAFTED = format(customCraft.getCrafted(), prefix);
-        CUSTOM_CRAFT_READY_LINE1 = format(customCraft.getReadyLine1(), prefix);
-        CUSTOM_CRAFT_READY_LINE2 = format(customCraft.getReadyLine2(), prefix);
-        CUSTOM_CRAFT_READY_CLICK = format(customCraft.getReadyClick(), prefix);
-        CUSTOM_CRAFT_READY_HOVER = format(customCraft.getReadyHover(), prefix);
         CUSTOM_CRAFT_NOT_ENOUGH_ITEMS = format(customCraft.getNotEnoughItems(), prefix);
 
         AUTOSTART_ANNOUNCE_MESSAGE = format(autoStartAnnounceMessage, prefix);

@@ -4,7 +4,6 @@ import lombok.RequiredArgsConstructor;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.event.ClickEvent;
 import net.kyori.adventure.text.event.HoverEvent;
-import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.hanayori.aster.command.CommandActor;
@@ -64,39 +63,19 @@ public class LookingForTeamCommand {
     }
 
     private void sendLookingForTeamMessage(Player player) {
-        Component component = Component.text()
-                .append(TextUtil.colorize(Message.CHAT_BAR))
-                .appendNewline()
-                .append(TextUtil.colorize(Message.TEAM_LFT_TITLE))
-                .appendNewline()
-                .append(TextUtil.colorize(Message.TEAM_LFT_NO_TEAM.replace("<player>", player.getName())))
-                .appendNewline()
-                .append(TextUtil.colorize(Message.TEAM_LFT_NO_TEAM_CLICK))
-                .appendNewline()
-                .append(TextUtil.colorize(Message.CHAT_BAR))
+        Component component = TextUtil.colorize(Message.TEAM_LFT_NO_TEAM.replace("<player>", player.getName()))
                 .clickEvent(ClickEvent.runCommand("/team invite " + player.getName()))
-                .hoverEvent(HoverEvent.showText(TextUtil.colorize(Message.TEAM_LFT_NO_TEAM_HOVER)))
-                .asComponent();
+                .hoverEvent(HoverEvent.showText(TextUtil.colorize(Message.TEAM_LFT_NO_TEAM_HOVER)));
 
         Bukkit.getOnlinePlayers().forEach(online -> online.sendMessage(component));
     }
 
     private void sendLookingForTeammateMessage(Player player, int remainingSpots) {
-        Component component = Component.text()
-                .append(TextUtil.colorize(Message.CHAT_BAR))
-                .appendNewline()
-                .append(TextUtil.colorize(Message.TEAM_LFT_TITLE))
-                .appendNewline()
-                .append(TextUtil.colorize(Message.TEAM_LFT_NEED_TEAMMATE
+        Component component = TextUtil.colorize(Message.TEAM_LFT_NEED_TEAMMATE
                         .replace("<player>", player.getName())
-                        .replace("<spots>", String.valueOf(remainingSpots))))
-                .appendNewline()
-                .append(TextUtil.colorize(Message.TEAM_LFT_NEED_TEAMMATE_CLICK))
-                .appendNewline()
-                .append(TextUtil.colorize(Message.CHAT_BAR))
+                        .replace("<spots>", String.valueOf(remainingSpots)))
                 .clickEvent(ClickEvent.runCommand("/team request " + player.getName()))
-                .hoverEvent(HoverEvent.showText(TextUtil.colorize(Message.TEAM_LFT_NEED_TEAMMATE_HOVER)))
-                .asComponent();
+                .hoverEvent(HoverEvent.showText(TextUtil.colorize(Message.TEAM_LFT_NEED_TEAMMATE_HOVER)));
 
         Bukkit.getOnlinePlayers().forEach(online -> online.sendMessage(component));
     }

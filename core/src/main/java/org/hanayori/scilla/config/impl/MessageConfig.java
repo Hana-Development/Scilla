@@ -12,7 +12,7 @@ public final class MessageConfig extends ConfigFile {
         super("message");
     }
 
-    private String prefix = "<gray>[<#74D2ED><bold>UHC</bold><gray>]";
+    private String prefix = "<#74D2ED><b>UHC</b> <white>»";
 
     private General general = new General();
     private Login login = new Login();
@@ -55,23 +55,18 @@ public final class MessageConfig extends ConfigFile {
     @Getter
     public static class Config {
 
-        private String changed =
-                "<prefix> <#74D2ED><config><white> has been set to <#74D2ED><value><white> by <#74D2ED><player>";
-        private String changedEnabled =
-                "<prefix> <#74D2ED><config><white> has been <green>enabled <white>by <#74D2ED><player>";
-        private String changedDisabled =
-                "<prefix> <#74D2ED><config><white> has been <red>disabled <white>by <#74D2ED><player>";
+        private String changed = "<prefix> <#74D2ED><config><white> has been set to <#74D2ED><value><white> by <#74D2ED><player>";
+        private String changedEnabled = "<prefix> <#74D2ED><config><white> has been <green>enabled <white>by <#74D2ED><player>";
+        private String changedDisabled = "<prefix> <#74D2ED><config><white> has been <red>disabled <white>by <#74D2ED><player>";
         private String editName = "<prefix> <green>Changed this config name to <reset><name>";
     }
 
     @Getter
     public static class Schedule {
 
-        private String noSchedule =
-                "<prefix> <red>The countdown hasn’t been set yet. Use '/uhc schedule <time>' to set it.";
+        private String noSchedule = "<prefix> <red>The countdown hasn’t been set yet. Use '/uhc schedule <time>' to set it.";
         private String cancel = "<prefix> <red>You’ve canceled the countdown.";
-        private String alreadySet =
-                "<prefix> <red>The countdown is already running. Type '/uhc schedule cancel' to stop it.";
+        private String alreadySet = "<prefix> <red>The countdown is already running. Type '/uhc schedule cancel' to stop it.";
         private String set = "<prefix> <white>You’ve set the countdown to <#74D2ED><time><white>.";
         private String minimum = "<prefix> <red>The start time must be greater than 10 seconds.";
         private String cancelled = "<red>The countdown time has been cancelled.";
@@ -80,8 +75,7 @@ public final class MessageConfig extends ConfigFile {
     @Getter
     public static class Host {
 
-        private String alreadyHaveHost =
-                "<prefix> <white>The host for this game is already set to <#74D2ED><host><white>.";
+        private String alreadyHaveHost = "<prefix> <white>The host for this game is already set to <#74D2ED><host><white>.";
         private String setHost = "<prefix> <white>You’ve set <#74D2ED><target> <white>as the host.";
         private String removeHost = "<prefix> <red>You’ve removed <bold><target></bold> from being the host.";
     }
@@ -102,18 +96,14 @@ public final class MessageConfig extends ConfigFile {
         private String chatUnmuted = "<green>The chat is now un-muted!";
         private String disqualifyDeath = "<player> has died";
         private String endKick = "<red>The game has been ended!";
-        private String combatLoggerDeath =
-                "<gray>(Combat-Logger) <red><player> <gray>[<red><player_kills><gray>]<#607B89> was slain by <green><killer> <gray>[<green><killer_kills><gray>]";
+        private String combatLoggerDeath = "<gray>(Combat-Logger) <red><player> <gray>[<red><player_kills><gray>]<#607B89> was slain by <green><killer> <gray>[<green><killer_kills><gray>]";
         private String potionNotAllowed = "<red>This potion is not allowed!";
-        private String ipvpFireBlocked =
-                "<red>You are not allowed to place or fire in grace period to prevent iPvP.";
-        private String ipvpLavaBlocked =
-                "<red>You are not allowed to place lava or fire in grace period to prevent iPvP.";
-        private String endDisabled = "<red>The end is disabled.";
-        private String netherDisabled = "<red>Nether is currently disabled!";
+        private String ipvpFireBlocked = "<red>You are not allowed to place or fire in grace period to prevent iPvP.";
+        private String ipvpLavaBlocked = "<red>You are not allowed to place lava or fire in grace period to prevent iPvP.";
+        private String endDisabled = "<prefix> <red>The End is currently disabled.";
+        private String netherDisabled = "<prefix> <red>Nether is currently disabled!";
         private String netherTimeLocked = "<red>You can't access the nether before <time> minute(s).";
-        private String netherBorderLocked =
-                "<red>You can't access the nether after the border shrinks to 500x500.";
+        private String netherBorderLocked = "<red>You can't access the nether after the border shrinks to 500x500.";
         private String pearlOutsideBorder = "<red>You can't pearl outside the border.";
         private String spectatorNetherBlocked = "<red>You can't access the nether as a spectator.";
         private String spectatorBoundLimit = "<red>You may only spectate within a 100x100 blocks area!";
@@ -130,11 +120,9 @@ public final class MessageConfig extends ConfigFile {
     @Getter
     public static class ReScatter {
 
-        private String done =
-                "<prefix> <green>You’ve been re-scattered! You can use re-scatter <#74D2ED><amount> <green>more times.";
+        private String done = "<prefix> <green>You’ve been re-scattered! You can use re-scatter <#74D2ED><amount> <green>more times.";
         private String cant = "<prefix> <red>You can no longer re-scatter.";
-        private String limited =
-                "<prefix> <red>You have reached your re-scatter limit of <#74D2ED><amount><red>.";
+        private String limited = "<prefix> <red>You have reached your re-scatter limit of <#74D2ED><amount><red>.";
     }
 
     @Getter
@@ -147,10 +135,8 @@ public final class MessageConfig extends ConfigFile {
     @Getter
     public static class Whitelist {
 
-        private String on =
-                "<prefix> <white>Whitelist has been turned <green>on <white>by <#74D2ED><player><white>.";
-        private String off =
-                "<prefix> <white>Whitelist has been turned <red>off <white>by <#74D2ED><player><white>.";
+        private String on = "<prefix> <white>Whitelist has been turned <green>on <white>by <#74D2ED><player><white>.";
+        private String off = "<prefix> <white>Whitelist has been turned <red>off <white>by <#74D2ED><player><white>.";
         private String empty = "<prefix> <red>Nobody is whitelisted.";
         private String playerNotWhitelisted = "<prefix> <red><player> is not whitelisted.";
         private String playerAlreadyWhitelisted = "<prefix> <red><player> is already whitelisted.";
@@ -164,12 +150,9 @@ public final class MessageConfig extends ConfigFile {
     public static class Border {
 
         private String forceShrinkInvalid = "<prefix> <red>You can't set the force-shrink border to this size.";
-        private String forceShrinkShrunk =
-                "<prefix> <green>You have force-shrunk the border to <#74D2ED><size><green>.";
-        private String shrinkingTime =
-                "<gray>[<#74D2ED><bold>Border</bold><gray>] <white>The border will shrink to <#74D2ED><size> <white>in <#74D2ED><time><white>.";
-        private String shrunk =
-                "<gray>[<#74D2ED><bold>Border</bold><gray>] <white>The border has shrunk to <#74D2ED><size><white>.";
+        private String forceShrinkShrunk = "<prefix> <green>You have force-shrunk the border to <#74D2ED><size><green>.";
+        private String shrinkingTime = "<aqua><b>Border</b> <white>» <white>The border will shrink to <#74D2ED><size> <white>in <#74D2ED><time><white>.";
+        private String shrunk = "<aqua><b>Border</b> <white>» <white>The border has shrunk to <#74D2ED><size><white>.";
         private String permanentDay = "<#74D2ED>Permanently Day <#607B89>has been enabled!";
     }
 
@@ -183,8 +166,7 @@ public final class MessageConfig extends ConfigFile {
         private String inviteReceived = "<white>You have been invited to join <#74D2ED><inviter><white>'s team.";
         private String inviteHover = "<green>Click to join";
         private String inviteAlreadySend = "<red>You have already sent an invitation to this player.";
-        private String joinFailed =
-                "<red>Joining the team failed, either the invite expired or the player doesn't have a team.";
+        private String joinFailed = "<red>Joining the team failed, either the invite expired or the player doesn't have a team.";
         private String disabled = "<red>Teams are not enabled or this feature has been turned off.";
         private String full = "<red>The team is already full!";
         private String alreadyInTeam = "<white>You are already in a team.";
@@ -193,18 +175,15 @@ public final class MessageConfig extends ConfigFile {
         private String randomDisabled = "<red>You have disabled random teammates.";
         private String memberJoined = "<#74D2ED><player> <green>has joined the team!";
         private String memberLeft = "<#74D2ED><player> <white>has left the team.";
-        private String sendCoords =
-                "<gray>[<#74D2ED>Coords<gray>] <#74D2ED><player><white>'s coordinates: <gray>(<#74D2ED><x>, <y>, <z><gray>)";
+        private String sendCoords = "<gray>[<#74D2ED>Coords<gray>] <#74D2ED><player><white>'s coordinates: <gray>(<#74D2ED><x>, <y>, <z><gray>)";
         private String toggleTeamChatEnabled = "<white>You have<green> enabled<white> team chat.";
         private String toggleTeamChatDisabled = "<white>You have<red> disabled<white> team chat.";
-        private String disbandedMaxSize =
-                "<red>The max team size has been change to lower than your currently team size so your team has been disbanded.";
+        private String disbandedMaxSize = "<red>The max team size has been change to lower than your currently team size so your team has been disbanded.";
         private String listHeader = "<green>Team #<id> Members:";
         private String listMemberAlive = "- <green><player>";
         private String listMemberDead = "- <red><player>";
         private String requestSend = "<green>You've send request to join <target>'s team!";
-        private String requestReceived = "<#74D2ED><player><#607B89> is requesting to join your team.";
-        private String requestClick = "<gray>Click to invite this player <green>[Invite]";
+        private String requestReceived = "<#74D2ED><player> <white>is requesting to join your team. <green>[Invite]";
         private String requestHover = "<green>Click to invite this player";
 
         private Lft lft = new Lft();
@@ -212,13 +191,9 @@ public final class MessageConfig extends ConfigFile {
         @Getter
         public static class Lft {
 
-            private String title = "<#74D2ED><bold>Looking For Team!";
-            private String noTeam = "<#74D2ED><player><#607B89> is looking for a team!";
-            private String noTeamClick = "<gray>Click to invite this player <green>[Invite]";
+            private String noTeam = "<green><b>LFT</b> <white>» <#74D2ED><player> <white>is looking for a team! <green>[Invite]";
             private String noTeamHover = "<green>Click to invite this player to your team";
-            private String needTeammate =
-                    "<#74D2ED><player><#607B89> is looking for <#74D2ED><spots><#607B89> more teammate!";
-            private String needTeammateClick = "<gray>Click to request to join this team <green>[Request]";
+            private String needTeammate = "<green><b>LFT</b> <white>» <#74D2ED><player> <white>is looking for <#74D2ED><spots> <white>more teammate! <green>[Request]";
             private String needTeammateHover = "<green>Click to request to join";
         }
     }
@@ -234,13 +209,10 @@ public final class MessageConfig extends ConfigFile {
     @Getter
     public static class Practice {
 
-        private String disabled =
-                "<prefix> <white>Practice has been <red>disabled <white>by <#74D2ED><player><white>.";
-        private String enabled =
-                "<prefix> <white>Practice has been <green>enabled <white>by <#74D2ED><player><white>.";
+        private String disabled = "<prefix> <white>Practice has been <red>disabled <white>by <#74D2ED><player><white>.";
+        private String enabled = "<prefix> <white>Practice has been <green>enabled <white>by <#74D2ED><player><white>.";
         private String full = "<prefix> <red>Failed to join practice — the arena is full!";
-        private String setMaxPlayers =
-                "<prefix> <white>You have updated the practice max players to <#74D2ED><amount><white>.";
+        private String setMaxPlayers = "<prefix> <white>You have updated the practice max players to <#74D2ED><amount><white>.";
         private String setKit = "<prefix> <white>You have updated the practice kit to your inventory contents.";
         private String setLocation = "<prefix> <white>You have set the practice location to your current position.";
         private String isDisabled = "<prefix> <red>Practice is currently disabled.";
@@ -267,30 +239,24 @@ public final class MessageConfig extends ConfigFile {
     @Getter
     public static class Data {
 
-        private String decreased =
-                "<#74D2ED><player><white>'s <#74D2ED><data> <white>data has decreased by <#74D2ED><amount><white>.";
-        private String increased =
-                "<#74D2ED><player><white>'s <#74D2ED><data> <white>data has increased by <#74D2ED><amount><white>.";
-        private String set =
-                "<#74D2ED><player><white>'s <#74D2ED><data> <white>data has been set to <#74D2ED><amount><white>.";
-        private String reset = "<#74D2ED><player><white>'s data has been reset.";
+        private String decreased = "<prefix> <#74D2ED><player><white>'s <#74D2ED><data> <white>data has decreased by <#74D2ED><amount><white>.";
+        private String increased = "<prefix> <#74D2ED><player><white>'s <#74D2ED><data> <white>data has increased by <#74D2ED><amount><white>.";
+        private String set = "<prefix> <#74D2ED><player><white>'s <#74D2ED><data> <white>data has been set to <#74D2ED><amount><white>.";
+        private String reset = "<prefix> <#74D2ED><player><white>'s data has been reset.";
     }
 
     @Getter
     public static class Scenario {
 
-        private String enabled =
-                "<gray>[<gold><bold>Scenario</bold><gray>] <#74D2ED><scenario> <white>has been <green>enabled <white>by <#74D2ED><player><white>.";
-        private String disabled =
-                "<gray>[<gold><bold>Scenario</bold><gray>] <#74D2ED><scenario> <white>has been <red>disabled <white>by <#74D2ED><player><white>.";
-        private String notEnabled = "<prefix> <#74D2ED><scenario><red> is not enabled.";
-        private String blockAction = "<prefix> <red>You cannot do this while '<scenario>' is enabled.";
-        private String editScattering = "<red>You cannot edit scenarios while players are being scattered.";
-        private String incompatible = "<red>You cannot enable <scenario> while <conflict> is active.";
-        private String requires = "<red><scenario> requires <dependency> to be enabled first.";
-        private String skyHighBorder =
-                "<red><scenario> scenario can't enabled while starting border size is lower than 500x500.";
-        private String teamOnly = "<red><scenario> scenario can only enable in Team game.";
+        private String enabled = "<gold><b>Scenario</b> <white>» <#74D2ED><scenario> <white>has been <green>enabled <white>by <#74D2ED><player><white>.";
+        private String disabled = "<gold><b>Scenario</b> <white>» <#74D2ED><scenario> <white>has been <red>disabled <white>by <#74D2ED><player><white>.";
+        private String notEnabled = "<gold><b>Scenario</b> <white>» <#74D2ED><scenario><red> is not enabled.";
+        private String blockAction = "<gold><b>Scenario</b> <white>» <red>You cannot do this while '<scenario>' is enabled.";
+        private String editScattering = "<gold><b>Scenario</b> <white>» <red>You cannot edit scenarios while players are being scattered.";
+        private String incompatible = "<gold><b>Scenario</b> <white>» <red>You cannot enable <scenario> while <conflict> is active.";
+        private String requires = "<gold><b>Scenario</b> <white>» <red><scenario> requires <dependency> to be enabled first.";
+        private String skyHighBorder = "<gold><b>Scenario</b> <white>» <red><scenario> scenario can't enabled while starting border size is lower than 500x500.";
+        private String teamOnly = "<gold><b>Scenario</b> <white>» <red><scenario> scenario can only enable in Team game.";
 
         private LoveAtFirstSight loveAtFirstSight = new LoveAtFirstSight();
         private UltraParanoid ultraParanoid = new UltraParanoid();
@@ -321,35 +287,32 @@ public final class MessageConfig extends ConfigFile {
         @Getter
         public static class LoveAtFirstSight {
 
-            private String teamWith =
-                    "<gray>[<light_purple>LAFS<gray>] <green>You are now teamed with <#74D2ED><player><green>!";
-            private String alreadyHaveTeam = "<gray>[<light_purple>LAFS<gray>] <red>That player already has a teammate.";
+            private String teamWith = "<light_purple><b>LAFS</b> <white>» <green>You are now teamed with <#74D2ED><player><green>!";
+            private String alreadyHaveTeam = "<light_purple><b>LAFS</b> <white>» <red>That player already has a teammate.";
         }
 
         @Getter
         public static class UltraParanoid {
 
-            private String broadcast =
-                    "<gray>[<gold>Ultra-Paranoid<gray>] <#74D2ED><player> <white>has mined <#74D2ED><block> <white>at <#74D2ED>(<x>, <y>, <z>)";
+            private String broadcast = "<gold><b>Ultra Paranoid</b> <white>» <#74D2ED><player> <white>has mined <#74D2ED><block> <white>at <#74D2ED>(<x>, <y>, <z>)";
         }
 
         @Getter
         public static class Timebomb {
 
-            private String explode = "<gray>[<red>Timebomb<gray>] <white><player>'s corpse has exploded.";
+            private String explode = "<gold><b>Timebomb</b> <white>» <red><player>'s corpse has exploded.";
         }
 
         @Getter
         public static class Safeloot {
 
-            private String locked = "<gray>[<aqua>Safeloot<gray>] <red>This chest is locked!";
+            private String locked = "<aqua><b>Safeloot</b> <white>» <red>This chest is locked!";
         }
 
         @Getter
         public static class BlockRush {
 
-            private String first =
-                    "<gray>[<yellow>Block-Rush<gray>] <green>You are the first person to mine <#74D2ED><block><green>!";
+            private String first = "<yellow><b>Block Rush</b> <white>» <green>You are the first person to mine <#74D2ED><block><green>!";
         }
 
         @Getter
@@ -362,22 +325,17 @@ public final class MessageConfig extends ConfigFile {
         public static class DoNotDisturb {
 
             private String notLinkedTo = "<red><b>Do Not Disturb</b> <white>» You are not linked to this team.";
-            private String linkedWith =
-                    "<red><b>Do Not Disturb</b> <white>» You are now linked with <red><linked><white>.";
-            private String unlinkedWith =
-                    "<red><b>Do Not Disturb</b> <white>» You are now unlinked from <red><linked><white>.";
-            private String bossBar =
-                    "<red><b>Do Not Disturb</b> <white>» Linked to <red><linked> <white>for <red><time>s";
+            private String linkedWith = "<red><b>Do Not Disturb</b> <white>» You are now linked with <red><linked><white>.";
+            private String unlinkedWith = "<red><b>Do Not Disturb</b> <white>» You are now unlinked from <red><linked><white>.";
+            private String bossBar = "<red><b>Do Not Disturb</b> <white>» Linked to <red><linked> <white>for <red><time>s";
         }
 
         @Getter
         public static class Rvb {
 
             private String resetCaptains = "<prefix> <red>Team captains have been reset.";
-            private String assignCaptainRed =
-                    "<prefix> <green>Assigned <#74D2ED><player><green> as the <red>RED<green> captain.";
-            private String assignCaptainBlue =
-                    "<prefix> <green>Assigned <#74D2ED><player><green> as the <blue>BLUE<green> captain.";
+            private String assignCaptainRed = "<prefix> <green>Assigned <#74D2ED><player><green> as the <red>RED<green> captain.";
+            private String assignCaptainBlue = "<prefix> <green>Assigned <#74D2ED><player><green> as the <blue>BLUE<green> captain.";
             private String alreadyHaveCaptainRed = "<prefix> <red>RED <green>team already has a captain.";
             private String alreadyHaveCaptainBlue = "<prefix> <blue>BLUE <green>team already has a captain.";
         }
@@ -385,28 +343,26 @@ public final class MessageConfig extends ConfigFile {
         @Getter
         public static class Bats {
 
-            private String lucky = "<green>The bat has dropped the Golden Apple!";
-            private String unlucky = "<red>Unlucky for you, you have died by killing the bat.";
+            private String lucky = "<gold><b>Bats</b> <white>» <green>The bat has dropped the Golden Apple!";
+            private String unlucky = "<gold><b>Bats</b> <white>» <red>Unlucky for you, you have died by killing the bat.";
         }
 
         @Getter
         public static class ArcaneArchives {
 
-            private String drop =
-                    "<green>You have received <#74D2ED>1x<item><green> from mining Lapis Lazuli Ore.";
+            private String drop = "<blue><b>Arcane Archives</b> <white>» <yellow>You have received <green>1x<item><yellow> from mining Lapis Lazuli Ore.";
         }
 
         @Getter
         public static class ForbiddenAlchemy {
 
-            private String drop = "<green>You have received <#74D2ED>1x<item><green> from mining Redstone Ore.";
+            private String drop = "<red><b>Forbidden Alchemy</b> <white>» <yellow>You have received <green>1x<item><yellow> from mining Redstone Ore.";
         }
 
         @Getter
         public static class NoClean {
 
-            private String applied =
-                    "<green><b>No Clean</b> <white>» You are now protected by No Clean for 20 seconds.";
+            private String applied = "<green><b>No Clean</b> <white>» You are now protected by No Clean for 20 seconds.";
             private String expired = "<green><b>No Clean</b> <white>» You are no longer protected by No Clean!";
             private String protectedPlayer = "<green><b>No Clean</b> <white>» This player is protected by No Clean.";
             private String bossBar = "<green><b>No Clean</b> <white>» Invincible for <green><time>s";
@@ -415,32 +371,28 @@ public final class MessageConfig extends ConfigFile {
         @Getter
         public static class WebLimit {
 
-            private String reached =
-                    "<red>You have too many webs in your inventory! They have been removed to the limit of 8.";
+            private String reached = "<red>You have too many webs in your inventory! They have been removed to the limit of 8.";
         }
 
         @Getter
         public static class Entropy {
 
-            private String level = "<gray>[<#74D2ED>Entropy<gray>] <red>You’ve lost 1 level.";
-            private String dead = "<gray>[<#74D2ED>Entropy<gray>] <red>You died because you had no levels left.";
+            private String level = "<light_purple><b>Entropy</b> <white>» <red>You’ve lost 1 level.";
+            private String dead = "<light_purple><b>Entropy</b> <white>» <red>You died because you had no levels left.";
         }
 
         @Getter
         public static class ChumpCharity {
 
-            private String broadcast =
-                    "<gray>[<#74D2ED>Chump-Charity<gray>] <#74D2ED><player> <green>has been healed by the Chump Charity scenario!";
-            private String player = "<gray>[<#74D2ED>Chump-Charity<gray>] <white>You’ve been healed!";
+            private String broadcast = "<dark_green><b>Chump Charity</b> <white>» <#74D2ED><player> <green>has been healed by the Chump Charity scenario!";
+            private String player = "<dark_green><b>Chump Charity</b> <white>» You’ve been healed!";
         }
 
         @Getter
         public static class PlayerSwap {
 
-            private String player =
-                    "<gray>[<green>Player-Swap<gray>] <white>You were chosen to swap locations with <#74D2ED><player><white>.";
-            private String broadcast =
-                    "<gray>[<green>Player-Swap<gray>] <#74D2ED><player1> <white>and <#74D2ED><player2> <white>have swapped locations!";
+            private String player = "<green><b>Player Swap</b> <white>» You were chosen to swap locations with <#74D2ED><player><white>.";
+            private String broadcast = "<green><b>Player Swap</b> <white>» <#74D2ED><player1> <white>and <#74D2ED><player2> <white>have swapped locations!";
         }
 
         @Getter
@@ -467,8 +419,7 @@ public final class MessageConfig extends ConfigFile {
         @Getter
         public static class GapZap {
 
-            private String lostRegen =
-                    "<red>You have lose your regeneration effect because you taking a damage.";
+            private String lostRegen = "<red>You have lose your regeneration effect because you taking a damage.";
         }
 
         @Getter
@@ -480,16 +431,15 @@ public final class MessageConfig extends ConfigFile {
         @Getter
         public static class Switcheroo {
 
-            private String switchMessage = "<#74D2ED>Switch!";
+            private String switchMessage = "<aqua><b>Switcheroo</b> <white>» <gold><b>Switch!";
         }
 
         @Getter
         public static class Homework {
 
-            private String passed = "<#607B89><bold>YOU DID THE HOMEWORK! <green><bold>YOU GAIN 1 MORE HEART.";
-            private String failed = "<#607B89><bold>YOU DIDN'T DO THE HOMEWORK. <red><bold>YOU LOSE 1 HEART.";
-            private String assignedHeader = "<#74D2ED><bold>The homework has been assigned!";
-            private String assignedItem = "<gray>- <green><amount>x <item>";
+            private String passed = "<yellow><b>Homework</b> <white>» <gold><b>YOU DID THE HOMEWORK! <green>YOU GAIN 1 MORE HEART.";
+            private String failed = "<yellow><b>Homework</b> <white>» <gold><b>YOU DIDN'T DO THE HOMEWORK. <red>YOU LOSE 1 HEART.";
+            private String assigned = "<yellow><b>Homework</b> <white>» <green>The homework has been assigned! <gray>(<amount>x<item>)";
         }
 
         @Getter
@@ -502,13 +452,8 @@ public final class MessageConfig extends ConfigFile {
         public static class CustomCraft {
 
             private String limitReached = "<red>You already reached the limit of this craft!";
-            private String uniqueBroadcast =
-                    "<#74D2ED><player><#607B89> has crafted the <#74D2ED><item><#607B89>! This item cannot be crafted again!";
+            private String uniqueBroadcast = "<#74D2ED><player><#607B89> has crafted the <#74D2ED><item><#607B89>! This item cannot be crafted again!";
             private String crafted = "<green>You crafted <white><item><#607B89> (<amount>/<max>)";
-            private String readyLine1 = "<white>You have all the items";
-            private String readyLine2 = "<white>to craft a <item>";
-            private String readyClick = "<#74D2ED><bold>CLICK HERE</bold> <white>to craft it!";
-            private String readyHover = "<yellow>Click to craft <item>";
             private String notEnoughItems = "<red>You don't have enough item to craft this item.";
         }
     }

@@ -96,13 +96,9 @@ public class HomeworkScenario extends Scenario {
         int amount = ThreadLocalRandom.current().nextInt(homework.getMinAmount(), homework.getMaxAmount());
         assignments.put(player.getUniqueId(), new Assignment(material, amount));
 
-        player.sendRichMessage(Message.CHAT_BAR);
-        player.sendRichMessage(Message.HOMEWORK_ASSIGNED_HEADER);
-        player.sendRichMessage(" ");
-        player.sendRichMessage(Message.HOMEWORK_ASSIGNED_ITEM
+        player.sendRichMessage(Message.HOMEWORK_ASSIGNED
                 .replace("<amount>", String.valueOf(amount))
                 .replace("<item>", Utilities.getFormattedName(material.name())));
-        player.sendRichMessage(Message.CHAT_BAR);
         PlayerUtils.playSound(player, Sound.ENTITY_PLAYER_LEVELUP);
     }
 }

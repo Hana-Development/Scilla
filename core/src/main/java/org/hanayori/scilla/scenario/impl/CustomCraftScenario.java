@@ -242,15 +242,16 @@ public class CustomCraftScenario extends Scenario {
                         .appendSpace()
                         .appendNewline()
                         .append(TextUtil.colorize(
-                                MessageUtils.centeredMessage(Message.CUSTOM_CRAFT_READY_LINE1)))
+                                MessageUtils.centeredMessage("<white>You have all the items")))
+                        .appendNewline()
+                        .append(TextUtil.colorize(
+                                MessageUtils.centeredMessage("<white>to craft a " + craft.getName())))
                         .appendNewline()
                         .append(TextUtil.colorize(MessageUtils.centeredMessage(
-                                Message.CUSTOM_CRAFT_READY_LINE2.replace("<item>", craft.getName()))))
-                        .appendNewline()
-                        .append(TextUtil.colorize(MessageUtils.centeredMessage(Message.CUSTOM_CRAFT_READY_CLICK)))
+                                "<#74D2ED><bold>CLICK HERE</bold> <white>to craft it!")))
                         .clickEvent(ClickEvent.runCommand("/itemcraft " + craft.getId()))
-                        .hoverEvent(HoverEvent.showText(TextUtil.colorize(
-                                Message.CUSTOM_CRAFT_READY_HOVER.replace("<item>", craft.getName()))))
+                        .hoverEvent(HoverEvent.showText(
+                                Component.text("Click to craft " + craft.getName(), NamedTextColor.YELLOW)))
                         .asComponent();
 
                 player.sendMessage(component);
