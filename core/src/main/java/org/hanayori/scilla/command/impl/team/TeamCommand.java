@@ -19,7 +19,6 @@ import org.hanayori.scilla.team.Team;
 import org.hanayori.scilla.team.TeamService;
 import org.hanayori.scilla.team.invitation.TeamInvitation;
 import org.hanayori.scilla.utils.Message;
-import org.hanayori.scilla.utils.TeamEx;
 import org.hanayori.aster.util.text.TextUtil;
 import org.hanayori.scilla.utils.UHCUtils;
 
@@ -208,8 +207,8 @@ public class TeamCommand {
             return;
         }
 
-        boolean isFill = team.getStorage().getOrThrow(TeamEx.TEAM_FILL);
-        team.getStorage().put(TeamEx.TEAM_FILL, !isFill);
+        boolean isFill = team.isFill();
+        team.setFill(!isFill);
         player.sendRichMessage(isFill ? Message.TEAM_RANDOM_DISABLED : Message.TEAM_RANDOM_ENABLED);
     }
 

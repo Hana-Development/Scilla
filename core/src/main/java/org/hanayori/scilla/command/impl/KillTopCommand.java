@@ -1,5 +1,6 @@
 package org.hanayori.scilla.command.impl;
 
+import org.hanayori.scilla.game.UHCPlayer;
 import lombok.RequiredArgsConstructor;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
@@ -8,10 +9,7 @@ import org.hanayori.aster.command.annotation.Command;
 import org.hanayori.aster.component.Service;
 import org.hanayori.scilla.game.GameService;
 import org.hanayori.scilla.game.GameState;
-import org.hanayori.scilla.profile.Stats;
-import org.hanayori.scilla.utils.KeyEx;
 import org.hanayori.scilla.utils.Message;
-import org.hanayori.scilla.utils.Metadata;
 import org.hanayori.scilla.utils.UHCUtils;
 
 import java.util.AbstractMap;
@@ -42,7 +40,7 @@ public class KillTopCommand {
 
         Collection<UUID> uuids = gameService.getRegistry().getPlayers().keySet();
         List<UUID> topTen = uuids.stream()
-                .map(uuid -> new AbstractMap.SimpleEntry<>(uuid, this.getGameKills(uuid)))
+                .map(uuid -> new AbstractMap.SimpleEntry<>(uuid, UHCPlayer.of(uuid).getGameKills()))
                 .filter(entry -> entry.getValue() > 0)
                 .sorted(Map.Entry.<UUID, Integer>comparingByValue().reversed())
                 .limit(10)
@@ -50,7 +48,7 @@ public class KillTopCommand {
                 .toList();
 
         for (UUID uuid : topTen) {
-            int kills = this.getGameKills(uuid);
+            int kills = UHCPlayer.of(uuid).getGameKills();
             String name = Bukkit.getOfflinePlayer(uuid).getName();
             String message = "<gray>- " + (UHCUtils.isAlive(uuid) ? "<green>" : "<red>") + name
                     + "<gray>: <#74D2ED>" + kills + " Kills";
@@ -58,11 +56,5 @@ public class KillTopCommand {
         }
 
         player.sendRichMessage(Message.CHAT_BAR);
-    }
-
-    private int getGameKills(UUID uuid) {
-        return Metadata.provideForPlayer(uuid)
-                .getOrDefault(KeyEx.GAME_KILLS_KEY, new Stats())
-                .getAmount();
     }
 }

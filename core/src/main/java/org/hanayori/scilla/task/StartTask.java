@@ -21,7 +21,6 @@ import org.hanayori.scilla.manager.WorldService;
 import org.hanayori.scilla.manager.border.BorderService;
 import org.hanayori.scilla.utils.Message;
 import org.hanayori.scilla.utils.PlayerUtils;
-import org.hanayori.scilla.utils.TeamEx;
 import org.hanayori.scilla.utils.TimeFormatUtils;
 import org.hanayori.scilla.utils.UHCUtils;
 import org.hanayori.scilla.utils.Utilities;
@@ -234,7 +233,7 @@ public class StartTask extends AbstractScheduleTask {
         }
 
         for (Team allTeam : teamService.getTeams().values()) {
-            boolean isFill = allTeam.getStorage().getOrThrow(TeamEx.TEAM_FILL);
+            boolean isFill = allTeam.isFill();
             if (isFill
                     && allTeam.getMembers(true).size()
                             < gameService.getGame().getSetting().getTeamSize()) {
@@ -250,9 +249,9 @@ public class StartTask extends AbstractScheduleTask {
     private void setScatterLocationIfNeeded(Team team, World world, int borderSize) {
         if (team == null) return;
 
-        if (!team.getStorage().has(TeamEx.SCATTER_LOCATION)) {
+        if (team.getScatterLocation() == null) {
             Location safeLoc = gameService.findSafeScatterLocation(world, borderSize);
-            team.getStorage().put(TeamEx.SCATTER_LOCATION, safeLoc);
+            team.setScatterLocation(safeLoc);
         }
     }
 }

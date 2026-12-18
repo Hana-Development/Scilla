@@ -1,11 +1,11 @@
 package org.hanayori.scilla.game.listeners;
 
+import org.hanayori.scilla.game.UHCPlayer;
 import org.bukkit.Bukkit;
 import org.bukkit.Tag;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.Player;
 import org.bukkit.entity.Projectile;
-import org.bukkit.entity.Villager;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
@@ -19,15 +19,11 @@ import org.hanayori.scilla.game.GameService;
 import org.hanayori.scilla.game.GameState;
 import org.hanayori.scilla.game.registry.CombatLogger;
 import org.hanayori.scilla.game.registry.GameRegistry;
-import org.hanayori.scilla.metadata.MetaStorage;
 import org.hanayori.scilla.profile.Profile;
 import org.hanayori.scilla.profile.StatType;
-import org.hanayori.scilla.profile.Stats;
 import org.hanayori.scilla.scenario.ScenarioService;
 import org.hanayori.scilla.team.Team;
 import org.hanayori.scilla.profile.ProfileService;
-import org.hanayori.scilla.utils.KeyEx;
-import org.hanayori.scilla.utils.Metadata;
 import org.hanayori.scilla.utils.Snapshot;
 import org.hanayori.scilla.utils.UHCUtils;
 import org.hanayori.scilla.utils.Utilities;
@@ -49,69 +45,47 @@ public class CombatLoggerListener implements Listener {
 
     @EventHandler(priority = EventPriority.HIGHEST)
     public void onEntityDeath(EntityDeathEvent event) {
-        if (gameService.getRegistry().getCombatLoggers().isEmpty() || !(event.getEntity() instanceof Villager)) {
-            return;
-        }
-        if (Metadata.provideForEntity(event.getEntity()).has(CombatLogger.COMBAT_LOGGER_KEY)) {
+        if (isLogger(event.getEntity())) {
             handleCombatLoggerDeath(event);
         }
     }
 
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onEntityInteract(PlayerInteractEntityEvent event) {
-        if (gameService.getRegistry().getCombatLoggers().isEmpty() || !(event.getRightClicked() instanceof Villager)) {
-            return;
-        }
-        if (Metadata.provideForEntity(event.getRightClicked()).has(CombatLogger.COMBAT_LOGGER_KEY)) {
+        if (isLogger(event.getRightClicked())) {
             event.setCancelled(true);
         }
     }
 
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onEntityPortal(EntityPortalEvent event) {
-        if (gameService.getRegistry().getCombatLoggers().isEmpty() || !(event.getEntity() instanceof Villager)) {
-            return;
-        }
-        if (Metadata.provideForEntity(event.getEntity()).has(CombatLogger.COMBAT_LOGGER_KEY)) {
+        if (isLogger(event.getEntity())) {
             event.setCancelled(true);
         }
     }
 
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onEntityDamageByEntity(EntityDamageByEntityEvent event) {
-        if (gameService.getRegistry().getCombatLoggers().isEmpty() || !(event.getEntity() instanceof Villager)) {
-            return;
-        }
+        GameRegistry registry = gameService.getRegistry();
+        CombatLogger logger = registry.getCombatLoggers().get(event.getEntity().getUniqueId());
         Player damager = resolvePlayerDamager(event.getDamager());
-        if (damager == null) {
+        if (logger == null || damager == null) {
             return;
         }
-        if (Metadata.provideForEntity(event.getEntity()).has(CombatLogger.COMBAT_LOGGER_KEY)) {
-            GameRegistry registry = gameService.getRegistry();
-            CombatLogger logger =
-                    registry.getCombatLoggers().get(event.getEntity().getUniqueId());
 
-            if (logger != null) {
-                Snapshot loggerData =
-                        Metadata.provideForPlayer(logger.getPlayerUniqueId()).getOrThrow(KeyEx.SNAPSHOT_KEY);
-
-                if (registry.getState() != GameState.INGAME) {
-                    event.setCancelled(true);
-                    return;
-                }
-
-                if (!registry.isPvpEnabled()) {
-                    event.setCancelled(true);
-                    return;
-                }
-
-                Team damagerTeam = UHCUtils.getTeam(damager);
-                Team loggerTeam = loggerData.getTeam();
-                if (damagerTeam.isSame(loggerTeam)) {
-                    event.setCancelled(true);
-                }
-            }
+        if (registry.getState() != GameState.INGAME || !registry.isPvpEnabled()) {
+            event.setCancelled(true);
+            return;
         }
+
+        Team loggerTeam = UHCPlayer.of(logger.getPlayerUniqueId()).getSnapshot().getTeam();
+        if (UHCUtils.getTeam(damager).isSame(loggerTeam)) {
+            event.setCancelled(true);
+        }
+    }
+
+    private boolean isLogger(Entity entity) {
+        return gameService.getRegistry().getCombatLoggers().containsKey(entity.getUniqueId());
     }
 
     private static Player resolvePlayerDamager(Entity damager) {
@@ -126,10 +100,7 @@ public class CombatLoggerListener implements Listener {
 
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onEntityPressurePlate(EntityInteractEvent event) {
-        if (gameService.getRegistry().getCombatLoggers().isEmpty() || !(event.getEntity() instanceof Villager)) {
-            return;
-        }
-        if (Metadata.provideForEntity(event.getEntity()).has(CombatLogger.COMBAT_LOGGER_KEY)
+        if (isLogger(event.getEntity())
                 && Tag.PRESSURE_PLATES.isTagged(event.getBlock().getType())) {
             event.setCancelled(true);
         }
@@ -140,11 +111,10 @@ public class CombatLoggerListener implements Listener {
         UUID entityId = event.getEntity().getUniqueId();
 
         CombatLogger logger = Objects.requireNonNull(registry.getCombatLoggers().remove(entityId), "CombatLogger not found");
-        Metadata.clearEntity(entityId);
         gameService.getCombatLoggerCooldown().removeCooldown(logger);
 
         UUID playerUuid = logger.getPlayerUniqueId();
-        MetaStorage playerMeta = Metadata.provideForPlayer(playerUuid);
+        UHCPlayer playerMeta = UHCPlayer.of(playerUuid);
 
         clearLoggerInventory(playerUuid);
 
@@ -184,8 +154,8 @@ public class CombatLoggerListener implements Listener {
         }
     }
 
-    private Snapshot updateSnapshotLocation(CombatLogger logger, MetaStorage playerMeta) {
-        Snapshot snapshot = playerMeta.getOrThrow(KeyEx.SNAPSHOT_KEY);
+    private Snapshot updateSnapshotLocation(CombatLogger logger, UHCPlayer playerMeta) {
+        Snapshot snapshot = playerMeta.getSnapshot();
         snapshot.setLocation(logger.getSpawnedEntity().getLocation());
         return snapshot;
     }
@@ -206,9 +176,8 @@ public class CombatLoggerListener implements Listener {
     }
 
     private void broadcastCombatLoggerDeath(
-            Profile killerProfile, Profile dyingProfile, MetaStorage playerMeta, Player killer) {
-        Stats dyingStats = playerMeta.getOrNull(KeyEx.GAME_KILLS_KEY);
-        int dyingKills = dyingStats != null ? dyingStats.getAmount() : 0;
+            Profile killerProfile, Profile dyingProfile, UHCPlayer playerMeta, Player killer) {
+        int dyingKills = playerMeta.getGameKills();
         int killerKills = UHCUtils.getGameKills(killer);
 
         Utilities.broadcast(String.format(

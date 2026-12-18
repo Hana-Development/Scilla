@@ -1,5 +1,6 @@
 package org.hanayori.scilla.game.listeners;
 
+import org.hanayori.scilla.game.UHCPlayer;
 import org.bukkit.GameMode;
 import org.bukkit.entity.Player;
 import org.bukkit.entity.Villager;
@@ -11,11 +12,8 @@ import org.hanayori.aster.component.Inject;
 import org.hanayori.aster.schedule.Schedulers;
 import org.hanayori.scilla.game.GameService;
 import org.hanayori.scilla.game.registry.CombatLogger;
-import org.hanayori.scilla.metadata.MetaStorage;
 import org.hanayori.scilla.team.Team;
 import org.hanayori.scilla.team.TeamService;
-import org.hanayori.scilla.utils.KeyEx;
-import org.hanayori.scilla.utils.Metadata;
 import org.hanayori.scilla.utils.PlayerUtils;
 import org.hanayori.scilla.utils.Snapshot;
 import org.hanayori.scilla.utils.UHCUtils;
@@ -63,8 +61,8 @@ public class ConnectListener implements Listener {
             Villager loggerEntity = logger.getSpawnedEntity();
 
             if (loggerEntity != null && loggerEntity.isValid() && !loggerEntity.isDead()) {
-                MetaStorage metadata = Metadata.provideForPlayer(player);
-                Snapshot snapshot = metadata.getOrThrow(KeyEx.SNAPSHOT_KEY);
+                UHCPlayer metadata = UHCPlayer.of(player);
+                Snapshot snapshot = metadata.getSnapshot();
 
                 player.getActivePotionEffects().forEach(effect -> player.removePotionEffect(effect.getType()));
 
@@ -81,7 +79,7 @@ public class ConnectListener implements Listener {
                 player.getInventory().setArmorContents(snapshot.getArmors());
                 snapshot.getEffects().forEach(player::addPotionEffect);
 
-                metadata.remove(KeyEx.SNAPSHOT_KEY);
+                metadata.setSnapshot(null);
 
                 gameService.getRegistry().getCombatLoggers().remove(loggerEntity.getUniqueId());
                 gameService.getCombatLoggerCooldown().removeCooldown(logger);
@@ -106,7 +104,7 @@ public class ConnectListener implements Listener {
             gameService.registerPlayerDeath(player);
             gameService.checkWinner();
         } else {
-            Metadata.clearPlayer(uuid);
+            UHCPlayer.remove(uuid);
         }
     }
 }

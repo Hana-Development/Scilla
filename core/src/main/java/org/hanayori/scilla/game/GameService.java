@@ -36,11 +36,8 @@ import org.hanayori.scilla.provider.TabProvider;
 import org.hanayori.scilla.profile.ProfileService;
 import org.hanayori.scilla.task.AnnounceTask;
 import org.hanayori.scilla.utils.GoldenHead;
-import org.hanayori.scilla.utils.KeyEx;
-import org.hanayori.scilla.utils.Metadata;
 import org.hanayori.scilla.utils.PlayerUtils;
 import org.hanayori.scilla.utils.Snapshot;
-import org.hanayori.scilla.utils.TeamEx;
 import org.hanayori.scilla.utils.UHCUtils;
 import org.hanayori.scilla.utils.Utilities;
 import org.hanayori.scilla.utils.cooldown.CombatLoggerCooldown;
@@ -260,7 +257,7 @@ public class GameService {
         snapshot.setTeam(UHCUtils.getTeam(player));
         snapshot.getEffects().addAll(player.getActivePotionEffects());
 
-        Metadata.provideForPlayer(player).put(KeyEx.SNAPSHOT_KEY, snapshot);
+        UHCPlayer.of(player).setSnapshot(snapshot);
     }
 
     public Location findSafeScatterLocation(World world, int size) {
@@ -285,7 +282,7 @@ public class GameService {
             int y = world.getHighestBlockYAt(x, z);
 
             Location location = new Location(world, x + 0.5, y + 1, z + 0.5);
-            UHCUtils.getTeam(player).getStorage().put(TeamEx.SCATTER_LOCATION, location);
+            UHCUtils.getTeam(player).setScatterLocation(location);
             player.teleport(location);
         }
     }
@@ -348,7 +345,7 @@ public class GameService {
     public void disqualifyPlayer(UUID uuid) {
         Profile profile = profileService.getProfile(uuid);
         Team team =
-                Metadata.provideForPlayer(uuid).getOrThrow(KeyEx.SNAPSHOT_KEY).getTeam();
+                UHCPlayer.of(uuid).getSnapshot().getTeam();
 
         this.registry.getPlayers().replace(uuid, false);
 

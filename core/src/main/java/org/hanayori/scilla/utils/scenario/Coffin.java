@@ -14,20 +14,22 @@ import org.hanayori.aster.component.Inject;
 import org.hanayori.aster.hologram.Hologram;
 import org.hanayori.aster.schedule.Schedulers;
 import org.hanayori.scilla.scenario.ScenarioService;
-import org.hanayori.scilla.scenario.impl.SafelootScenario;
-import org.hanayori.scilla.scenario.impl.TimebombScenario;
+import org.hanayori.scilla.team.Team;
 import org.hanayori.scilla.utils.GoldenHead;
 import org.hanayori.scilla.utils.Message;
-import org.hanayori.scilla.utils.Metadata;
 import org.hanayori.scilla.utils.PlayerUtils;
 import org.hanayori.scilla.utils.UHCUtils;
 import org.hanayori.scilla.utils.Utilities;
 
 import java.util.List;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicReference;
 
 @RequiredArgsConstructor
 public class Coffin {
+
+    private static final Map<Location, Coffin> CHESTS = new ConcurrentHashMap<>();
 
     @Inject
     private ScenarioService scenarioService;
@@ -39,15 +41,25 @@ public class Coffin {
     private final ItemStack[] armors;
 
     private int time = 30;
+    private Team lockedTeam;
+
+    public static boolean isCoffin(Block block) {
+        return CHESTS.containsKey(block.getLocation());
+    }
+
+    public static Team getLockedTeam(Block block) {
+        Coffin coffin = CHESTS.get(block.getLocation());
+        return coffin == null ? null : coffin.lockedTeam;
+    }
 
     public void spawn(Location location) {
         Block chest = location.getBlock();
         chest.setType(Material.CHEST);
         chest.getRelative(BlockFace.UP).setType(Material.AIR);
-        Metadata.provideForBlock(chest).put(TimebombScenario.CHEST_KEY, chest.getLocation());
         if (scenarioService.isEnabled("Safeloot") && killer != null) {
-            Metadata.provideForBlock(chest).put(SafelootScenario.CHEST_KEY, UHCUtils.getTeam(killer));
+            this.lockedTeam = UHCUtils.getTeam(killer);
         }
+        CHESTS.put(chest.getLocation(), this);
 
         Block anotherChest;
         int totalSlot = armors.length + items.length + scenarioService.getDroppedItems().size() + 1;
@@ -57,10 +69,7 @@ public class Coffin {
             anotherChest.getRelative(BlockFace.UP).setType(Material.AIR);
             new DoubleChestConnector(chest, anotherChest).connect();
 
-            Metadata.provideForBlock(anotherChest).put(TimebombScenario.CHEST_KEY, anotherChest.getLocation());
-            if (scenarioService.isEnabled("Safeloot") && killer != null) {
-                Metadata.provideForBlock(anotherChest).put(SafelootScenario.CHEST_KEY, UHCUtils.getTeam(killer));
-            }
+            CHESTS.put(anotherChest.getLocation(), this);
         } else {
             anotherChest = null;
         }
@@ -140,7 +149,7 @@ public class Coffin {
             blockState.getInventory().clear();
         }
 
-        Metadata.provideForBlock(block).clear();
+        CHESTS.remove(block.getLocation());
         block.setType(Material.AIR);
     }
 }

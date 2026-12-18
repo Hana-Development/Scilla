@@ -19,8 +19,6 @@ import org.hanayori.scilla.game.GameService;
 import org.hanayori.scilla.scenario.ScenarioService;
 import org.hanayori.scilla.scenario.impl.NoCleanScenario;
 import org.hanayori.scilla.team.Team;
-import org.hanayori.scilla.utils.KeyEx;
-import org.hanayori.scilla.utils.Metadata;
 import org.hanayori.scilla.utils.UHCUtils;
 import org.hanayori.scilla.utils.cooldown.CombatCooldown;
 import org.hanayori.scilla.utils.cooldown.PlayerCooldown;
@@ -97,12 +95,7 @@ public class BossBarService implements Listener {
         }
 
         PlayerCooldown cooldown =
-                Metadata.provideForPlayer(player.getUniqueId()).getOrNull(NoCleanScenario.NO_CLEAN_KEY);
-        if (cooldown == null) {
-            hideBar(player, noCleanBars);
-            return;
-        }
-
+                ((NoCleanScenario) scenarioService.getScenario("No Clean")).getNoCleanCooldown();
         long remaining = cooldown.getCooldown(player);
         if (remaining <= 0L) {
             hideBar(player, noCleanBars);
@@ -132,7 +125,7 @@ public class BossBarService implements Listener {
             return;
         }
 
-        CombatCooldown cooldown = team.getStorage().getOrNull(KeyEx.COMBAT_COOLDOWN_KEY);
+        CombatCooldown cooldown = team.getCombatCooldown();
         if (cooldown == null) {
             hideBar(player, dndBars);
             return;

@@ -1,5 +1,6 @@
 package org.hanayori.scilla.scenario.impl;
 
+import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.block.Block;
 import org.bukkit.entity.Player;
@@ -8,16 +9,20 @@ import org.bukkit.event.block.BlockBreakEvent;
 import org.bukkit.event.block.BlockPlaceEvent;
 import org.bukkit.inventory.ItemStack;
 import org.hanayori.aster.item.ItemBuilder;
-import org.hanayori.scilla.metadata.MetaKey;
-import org.hanayori.scilla.metadata.MetaStorage;
 import org.hanayori.scilla.scenario.Scenario;
-import org.hanayori.scilla.utils.Metadata;
 
+import java.util.Map;
 import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 
 public class BlockedScenario extends Scenario {
 
-    private final MetaKey<UUID> PLACED_BLOCK_KEY = MetaKey.create("scilla:blocked", UUID.class);
+    private final Map<Location, UUID> placedBlocks = new ConcurrentHashMap<>();
+
+    @Override
+    public void onDisable() {
+        placedBlocks.clear();
+    }
 
     @Override
     public String getName() {
@@ -37,7 +42,7 @@ public class BlockedScenario extends Scenario {
         Player player = event.getPlayer();
         Block block = event.getBlock();
 
-        Metadata.provideForBlock(block).put(PLACED_BLOCK_KEY, player.getUniqueId());
+        placedBlocks.put(block.getLocation(), player.getUniqueId());
     }
 
     @EventHandler(ignoreCancelled = true)
@@ -45,8 +50,7 @@ public class BlockedScenario extends Scenario {
         Player player = event.getPlayer();
         Block block = event.getBlock();
 
-        MetaStorage meta = Metadata.provideForBlock(block);
-        UUID owner = meta.getOrNull(PLACED_BLOCK_KEY);
+        UUID owner = placedBlocks.get(block.getLocation());
         if (owner == null) {
             return;
         }
@@ -54,7 +58,7 @@ public class BlockedScenario extends Scenario {
             event.setCancelled(true);
             player.sendRichMessage("<red>Blocked is enabled, You cannot break blocks that you place.");
         } else {
-            meta.remove(PLACED_BLOCK_KEY);
+            placedBlocks.remove(block.getLocation());
         }
     }
 }

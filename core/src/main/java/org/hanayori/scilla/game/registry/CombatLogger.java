@@ -1,5 +1,6 @@
 package org.hanayori.scilla.game.registry;
 
+import org.hanayori.scilla.game.UHCPlayer;
 import lombok.Getter;
 import lombok.Setter;
 import org.bukkit.Location;
@@ -12,12 +13,9 @@ import org.bukkit.potion.PotionEffectType;
 import org.hanayori.aster.component.Inject;
 import org.hanayori.aster.schedule.Schedulers;
 import org.hanayori.scilla.game.GameService;
-import org.hanayori.scilla.metadata.MetaKey;
 import org.hanayori.scilla.scenario.ScenarioService;
 import org.hanayori.scilla.utils.GoldenHead;
 import org.hanayori.scilla.utils.ItemStackUtils;
-import org.hanayori.scilla.utils.KeyEx;
-import org.hanayori.scilla.utils.Metadata;
 import org.hanayori.scilla.utils.Snapshot;
 import org.hanayori.aster.util.text.TextUtil;
 import org.hanayori.scilla.utils.UHCUtils;
@@ -26,8 +24,6 @@ import java.util.Objects;
 import java.util.UUID;
 
 public class CombatLogger {
-
-    public static final MetaKey<UUID> COMBAT_LOGGER_KEY = MetaKey.create("scilla:combat-logger", UUID.class);
 
     @Inject
     private GameService gameService;
@@ -60,7 +56,6 @@ public class CombatLogger {
 
         Villager entity = world.spawn(location, Villager.class);
 
-        Metadata.provideForEntity(entity).put(COMBAT_LOGGER_KEY, this.playerUniqueId);
         gameService.getRegistry().getCombatLoggers().put(entity.getUniqueId(), this);
 
         entity.customName(TextUtil.colorize(this.nameFormat));
@@ -77,7 +72,6 @@ public class CombatLogger {
             Location location = spawnedEntity.getLocation().clone();
 
             gameService.getRegistry().getCombatLoggers().remove(spawnedEntity.getUniqueId());
-            Metadata.clearEntity(spawnedEntity.getUniqueId());
 
             Schedulers.getGlobalScheduler().run(() -> {
                 spawnedEntity.remove();
@@ -92,7 +86,7 @@ public class CombatLogger {
     }
 
     public void dropInventory() {
-        Snapshot snapshot = Metadata.provideForPlayer(playerUniqueId).getOrThrow(KeyEx.SNAPSHOT_KEY);
+        Snapshot snapshot = UHCPlayer.of(playerUniqueId).getSnapshot();
         ItemStack[] inventory = snapshot.getItems();
         ItemStack[] armor = snapshot.getArmors();
 

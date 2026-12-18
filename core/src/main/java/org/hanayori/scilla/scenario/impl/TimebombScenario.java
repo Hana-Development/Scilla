@@ -1,6 +1,5 @@
 package org.hanayori.scilla.scenario.impl;
 
-import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.block.Block;
 import org.bukkit.entity.Player;
@@ -9,17 +8,13 @@ import org.bukkit.event.block.BlockBreakEvent;
 import org.bukkit.event.entity.PlayerDeathEvent;
 import org.bukkit.inventory.ItemStack;
 import org.hanayori.aster.item.ItemBuilder;
-import org.hanayori.scilla.metadata.MetaKey;
 import org.hanayori.scilla.scenario.Scenario;
-import org.hanayori.scilla.utils.Metadata;
 import org.hanayori.scilla.utils.scenario.Coffin;
 
 import java.util.Arrays;
 import java.util.Objects;
 
 public class TimebombScenario extends Scenario {
-
-    public static MetaKey<Location> CHEST_KEY = MetaKey.create("scilla:timebomb-chest-key", Location.class);
 
     @Override
     public String getName() {
@@ -56,8 +51,8 @@ public class TimebombScenario extends Scenario {
     @EventHandler
     public void handleBlockBreak(BlockBreakEvent event) {
         Block block = event.getBlock();
-        if (block.getType() == Material.CHEST) {
-            Metadata.provideForBlock(block).get(CHEST_KEY).ifPresent(location -> event.setCancelled(true));
+        if (block.getType() == Material.CHEST && Coffin.isCoffin(block)) {
+            event.setCancelled(true);
         }
     }
 }

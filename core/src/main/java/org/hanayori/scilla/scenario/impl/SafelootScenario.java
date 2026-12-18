@@ -8,18 +8,15 @@ import org.bukkit.event.block.Action;
 import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.inventory.ItemStack;
 import org.hanayori.aster.item.ItemBuilder;
-import org.hanayori.scilla.metadata.MetaKey;
 import org.hanayori.scilla.scenario.Scenario;
 import org.hanayori.scilla.team.Team;
 import org.hanayori.scilla.scenario.annotations.Required;
 import org.hanayori.scilla.utils.Message;
-import org.hanayori.scilla.utils.Metadata;
 import org.hanayori.scilla.utils.UHCUtils;
+import org.hanayori.scilla.utils.scenario.Coffin;
 
 @Required(TimebombScenario.class)
 public class SafelootScenario extends Scenario {
-
-    public static MetaKey<Team> CHEST_KEY = MetaKey.create("scilla:safeloot-chest-key", Team.class);
 
     @Override
     public String getName() {
@@ -41,12 +38,11 @@ public class SafelootScenario extends Scenario {
             if (block == null || block.getType() != Material.CHEST) return;
 
             Player player = event.getPlayer();
-            Metadata.provideForBlock(block).get(CHEST_KEY).ifPresent(team -> {
-                if (UHCUtils.getTeam(player) != team) {
-                    event.setCancelled(true);
-                    player.sendRichMessage(Message.SAFELOOT_LOCKED);
-                }
-            });
+            Team team = Coffin.getLockedTeam(block);
+            if (team != null && UHCUtils.getTeam(player) != team) {
+                event.setCancelled(true);
+                player.sendRichMessage(Message.SAFELOOT_LOCKED);
+            }
         }
     }
 }

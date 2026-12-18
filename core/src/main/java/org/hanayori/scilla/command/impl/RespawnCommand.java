@@ -1,5 +1,6 @@
 package org.hanayori.scilla.command.impl;
 
+import org.hanayori.scilla.game.UHCPlayer;
 import lombok.RequiredArgsConstructor;
 import org.bukkit.GameMode;
 import org.bukkit.entity.Player;
@@ -15,9 +16,7 @@ import org.hanayori.scilla.profile.StatType;
 import org.hanayori.scilla.team.Team;
 import org.hanayori.scilla.team.TeamService;
 import org.hanayori.scilla.profile.ProfileService;
-import org.hanayori.scilla.utils.KeyEx;
 import org.hanayori.scilla.utils.Message;
-import org.hanayori.scilla.utils.Metadata;
 import org.hanayori.scilla.utils.PlayerUtils;
 import org.hanayori.scilla.utils.Snapshot;
 import org.hanayori.scilla.utils.UHCUtils;
@@ -48,7 +47,7 @@ public class RespawnCommand {
 
         UUID targetUuid = target.getUniqueId();
         Profile targetProfile = profileService.getProfile(targetUuid);
-        Snapshot snapshot = Metadata.provideForPlayer(targetUuid).getOrNull(KeyEx.SNAPSHOT_KEY);
+        Snapshot snapshot = UHCPlayer.of(targetUuid).getSnapshot();
         if (snapshot == null || UHCUtils.isAlive(targetUuid)) {
             player.sendRichMessage(Message.RESPAWN_CANT);
             return;

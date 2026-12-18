@@ -16,7 +16,6 @@ import org.hanayori.scilla.profile.StatType;
 import org.hanayori.scilla.scenario.ScenarioService;
 import org.hanayori.scilla.team.Team;
 import org.hanayori.scilla.profile.ProfileService;
-import org.hanayori.scilla.utils.KeyEx;
 import org.hanayori.scilla.utils.Message;
 import org.hanayori.scilla.utils.UHCUtils;
 import org.hanayori.scilla.utils.cooldown.CombatCooldown;
@@ -68,14 +67,14 @@ public class CombatListener implements Listener {
     public void handlePlayerDeath(PlayerDeathEvent event) {
         Player player = event.getEntity();
         Team team = UHCUtils.getTeam(player);
-        CombatCooldown cooldown = team.getStorage().getOrNull(KeyEx.COMBAT_COOLDOWN_KEY);
+        CombatCooldown cooldown = team.getCombatCooldown();
         if (cooldown == null) return;
 
         removeCombatCooldown(team);
     }
 
     private void addCombatCooldown(Team team, Team targetTeam) {
-        CombatCooldown cooldown = team.getStorage().getOrNull(KeyEx.COMBAT_COOLDOWN_KEY);
+        CombatCooldown cooldown = team.getCombatCooldown();
         if (cooldown == null) {
             createCooldown(team, targetTeam);
             return;
@@ -94,12 +93,12 @@ public class CombatListener implements Listener {
         cooldown.addCooldown(team);
         cooldown.removalListener(t -> handleCooldownRemoval(team, targetTeam));
 
-        team.getStorage().put(KeyEx.COMBAT_COOLDOWN_KEY, cooldown);
+        team.setCombatCooldown(cooldown);
         UHCUtils.sendAlert("<red>Team #" + team.getId() + " has entered combat with Team #" + targetTeam.getId() + ".");
     }
 
     private void handleCooldownRemoval(Team team, Team targetTeam) {
-        team.getStorage().remove(KeyEx.COMBAT_COOLDOWN_KEY);
+        team.setCombatCooldown(null);
         UHCUtils.sendAlert("<red>Team #" + team.getId() + " has left combat with Team #" + targetTeam.getId() + ".");
 
         if (scenarioService.isEnabled("Do Not Disturb")) {
@@ -113,14 +112,14 @@ public class CombatListener implements Listener {
     }
 
     private void removeCombatCooldown(Team team) {
-        CombatCooldown cooldown = team.getStorage().getOrThrow(KeyEx.COMBAT_COOLDOWN_KEY);
+        CombatCooldown cooldown = team.getCombatCooldown();
         Team opponentTeam = cooldown.getTeam();
 
         cooldown.removeCooldown(team);
-        opponentTeam.getStorage().getOrThrow(KeyEx.COMBAT_COOLDOWN_KEY).removeCooldown(opponentTeam);
+        opponentTeam.getCombatCooldown().removeCooldown(opponentTeam);
 
-        team.getStorage().remove(KeyEx.COMBAT_COOLDOWN_KEY);
-        opponentTeam.getStorage().remove(KeyEx.COMBAT_COOLDOWN_KEY);
+        team.setCombatCooldown(null);
+        opponentTeam.setCombatCooldown(null);
 
         if (scenarioService.isEnabled("Do Not Disturb")) {
             sendUnlinkedMessage(team, opponentTeam);

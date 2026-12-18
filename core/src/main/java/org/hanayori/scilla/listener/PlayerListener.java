@@ -1,5 +1,6 @@
 package org.hanayori.scilla.listener;
 
+import org.hanayori.scilla.game.UHCPlayer;
 import lombok.RequiredArgsConstructor;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import net.kyori.adventure.text.minimessage.tag.resolver.TagResolver;
@@ -41,7 +42,6 @@ import org.hanayori.scilla.provider.hotbar.HotBar;
 import org.hanayori.scilla.task.StartTask;
 import org.hanayori.scilla.utils.GoldenHead;
 import org.hanayori.scilla.utils.LocationEx;
-import org.hanayori.scilla.utils.Metadata;
 import org.hanayori.scilla.utils.PlayerUtils;
 import org.hanayori.aster.util.text.TextUtil;
 import org.hanayori.scilla.utils.UHCUtils;
@@ -127,7 +127,7 @@ public class PlayerListener implements Listener {
         practiceService.getPlayers().remove(uuid);
         registry.getPlayersToScatter().remove(uuid);
         registry.getPlayers().remove(uuid);
-        Metadata.clearPlayer(uuid);
+        UHCPlayer.remove(uuid);
     }
 
     @EventHandler(ignoreCancelled = true)

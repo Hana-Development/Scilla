@@ -10,7 +10,6 @@ import org.hanayori.scilla.game.GameState;
 import org.hanayori.scilla.scenario.ScenarioService;
 import org.hanayori.scilla.team.Team;
 import org.hanayori.scilla.utils.Message;
-import org.hanayori.scilla.utils.TeamEx;
 import org.hanayori.scilla.utils.UHCUtils;
 
 @Service
@@ -39,6 +38,6 @@ public class BackpackCommand {
             return;
         }
 
-        player.openInventory(team.getStorage().getOrThrow(TeamEx.TEAM_INVENTORY));
+        player.openInventory(team.getInventory());
     }
 }

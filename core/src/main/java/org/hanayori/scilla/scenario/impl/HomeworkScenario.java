@@ -12,16 +12,16 @@ import org.hanayori.aster.item.ItemBuilder;
 import org.hanayori.scilla.api.event.ScillaPlayerScatterEvent;
 import org.hanayori.scilla.api.event.ScillaMinuteEvent;
 import org.hanayori.scilla.game.GameService;
-import org.hanayori.scilla.metadata.MetaKey;
 import org.hanayori.scilla.scenario.Scenario;
 import org.hanayori.scilla.config.impl.ScenarioConfig;
 import org.hanayori.scilla.utils.Message;
-import org.hanayori.scilla.utils.Metadata;
 import org.hanayori.scilla.utils.PlayerUtils;
 import org.hanayori.scilla.utils.Utilities;
 import org.hanayori.scilla.utils.scenario.HomeworkUtils;
 
+import java.util.Map;
 import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ThreadLocalRandom;
 
 public class HomeworkScenario extends Scenario {
@@ -32,9 +32,14 @@ public class HomeworkScenario extends Scenario {
     @Inject
     private HomeworkUtils homeworkUtils;
 
-    private final MetaKey<Material> HOMEWORK_ITEM_KEY =
-            MetaKey.create("scilla:homework-item-key", Material.class);
-    private final MetaKey<Integer> HOMEWORK_AMOUNT_KEY = MetaKey.createIntegerKey("scilla:homework-amount-key");
+    private final Map<UUID, Assignment> assignments = new ConcurrentHashMap<>();
+
+    private record Assignment(Material material, int amount) {}
+
+    @Override
+    public void onDisable() {
+        assignments.clear();
+    }
 
     @Override
     public String getName() {
@@ -74,11 +79,9 @@ public class HomeworkScenario extends Scenario {
     }
 
     private void handleHomework(Player player) {
-        Material previous = Metadata.provideForPlayer(player).getOrNull(HOMEWORK_ITEM_KEY);
+        Assignment previous = assignments.get(player.getUniqueId());
         if (previous != null) {
-            int amount = Metadata.provideForPlayer(player).getOrDefault(HOMEWORK_AMOUNT_KEY, 1);
-
-            if (player.getInventory().containsAtLeast(new ItemStack(previous), amount)) {
+            if (player.getInventory().containsAtLeast(new ItemStack(previous.material()), previous.amount())) {
                 PlayerUtils.setMaxHealth(player, PlayerUtils.getMaxHealth(player) + 2);
                 player.sendRichMessage("<#607B89><bold>YOU DID THE HOMEWORK! <green><bold>YOU GAIN 1 MORE HEART.");
             } else {
@@ -90,10 +93,8 @@ public class HomeworkScenario extends Scenario {
         ScenarioConfig.Homework homework = homeworkUtils.getRandomHomework();
 
         Material material = homework.getMaterial();
-        Metadata.provideForPlayer(player).put(HOMEWORK_ITEM_KEY, material);
-
         int amount = ThreadLocalRandom.current().nextInt(homework.getMinAmount(), homework.getMaxAmount());
-        Metadata.provideForPlayer(player).put(HOMEWORK_AMOUNT_KEY, amount);
+        assignments.put(player.getUniqueId(), new Assignment(material, amount));
 
         player.sendRichMessage(Message.CHAT_BAR);
         player.sendRichMessage("<#74D2ED><bold>The homework has been assigned!");

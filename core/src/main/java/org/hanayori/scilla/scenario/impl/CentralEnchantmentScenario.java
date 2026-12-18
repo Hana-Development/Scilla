@@ -16,17 +16,20 @@ import org.hanayori.aster.component.Inject;
 import org.hanayori.aster.item.ItemBuilder;
 import org.hanayori.scilla.api.event.ScillaMinuteEvent;
 import org.hanayori.scilla.game.GameService;
-import org.hanayori.scilla.metadata.MetaKey;
 import org.hanayori.scilla.scenario.Scenario;
 import org.hanayori.scilla.utils.Message;
-import org.hanayori.scilla.utils.Metadata;
 
 public class CentralEnchantmentScenario extends Scenario {
 
     @Inject
     private GameService gameService;
 
-    private final MetaKey<Boolean> ENCHANT_KEY = MetaKey.create("scilla:enchant-key", Boolean.class);
+    private volatile Location tableLocation;
+
+    @Override
+    public void onDisable() {
+        tableLocation = null;
+    }
 
     @Override
     public String getName() {
@@ -56,11 +59,10 @@ public class CentralEnchantmentScenario extends Scenario {
         Location center = new Location(world, 0, 0, 0);
         int highestY = world.getHighestBlockYAt(center);
 
-        Location tableLocation = new Location(world, 0, highestY + 2, 0);
-        Block block = tableLocation.getBlock();
+        Block block = new Location(world, 0, highestY + 2, 0).getBlock();
         block.setType(Material.ENCHANTING_TABLE);
 
-        Metadata.provideForBlock(block).put(ENCHANT_KEY, true);
+        tableLocation = block.getLocation();
     }
 
     @EventHandler
@@ -79,7 +81,7 @@ public class CentralEnchantmentScenario extends Scenario {
         Block block = event.getBlock();
         if (block.getType() != Material.ENCHANTING_TABLE) return;
 
-        boolean enchant = Metadata.provideForBlock(block).getOrDefault(ENCHANT_KEY, false);
+        boolean enchant = block.getLocation().equals(tableLocation);
         if (enchant) {
             event.setCancelled(true);
             player.sendRichMessage(Message.SCENARIO_BLOCK_ACTION.replace("<scenario>", this.getName()));
@@ -93,7 +95,7 @@ public class CentralEnchantmentScenario extends Scenario {
         if (block == null) return;
         if (block.getType() != Material.ENCHANTING_TABLE) return;
 
-        boolean enchant = Metadata.provideForBlock(block).getOrDefault(ENCHANT_KEY, false);
+        boolean enchant = block.getLocation().equals(tableLocation);
         if (!enchant) {
             event.setCancelled(true);
             player.sendRichMessage(Message.SCENARIO_BLOCK_ACTION.replace("<scenario>", this.getName()));

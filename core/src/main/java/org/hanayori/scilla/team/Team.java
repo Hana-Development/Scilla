@@ -1,20 +1,22 @@
 package org.hanayori.scilla.team;
 
 import lombok.Getter;
+import lombok.Setter;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.TextColor;
 import net.kyori.adventure.util.HSVLike;
 import org.bukkit.Bukkit;
+import org.bukkit.Location;
 import org.bukkit.entity.Player;
+import org.bukkit.inventory.Inventory;
 import org.hanayori.aster.component.Inject;
 import org.hanayori.scilla.game.GameService;
 import org.hanayori.scilla.game.GameState;
-import org.hanayori.scilla.metadata.MetaStorage;
 import org.hanayori.scilla.profile.Profile;
 import org.hanayori.scilla.profile.ProfileService;
 import org.hanayori.scilla.utils.Message;
-import org.hanayori.scilla.utils.TeamEx;
 import org.hanayori.scilla.utils.UHCUtils;
+import org.hanayori.scilla.utils.cooldown.CombatCooldown;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -47,17 +49,22 @@ public class Team {
     private final List<UUID> members;
 
     @Getter
-    private final MetaStorage storage;
+    private final Inventory inventory;
+
+    @Getter @Setter private boolean fill = true;
+
+    @Getter @Setter private int teamKills;
+
+    @Getter @Setter private Location scatterLocation;
+
+    @Getter @Setter private CombatCooldown combatCooldown;
 
     public Team(int id, Profile leader) {
         this.id = id;
         this.color = generateColor(id);
         this.leader = leader;
         this.members = new ArrayList<>(List.of(leader.getUniqueId()));
-        this.storage = MetaStorage.create();
-        this.storage.put(TeamEx.TEAM_FILL, true);
-        this.storage.put(TeamEx.TEAM_KILLS, 0);
-        this.storage.put(TeamEx.TEAM_INVENTORY, Bukkit.createInventory(null, 27, Component.text("Team #" + id)));
+        this.inventory = Bukkit.createInventory(null, 27, Component.text("Team #" + id));
         teamService.getTeams().put(id, this);
     }
 
@@ -71,14 +78,6 @@ public class Team {
         } else {
             return this.members;
         }
-    }
-
-    public int getTeamKills() {
-        return this.storage.getOrThrow(TeamEx.TEAM_KILLS);
-    }
-
-    public void setTeamKills(int amount) {
-        this.storage.put(TeamEx.TEAM_KILLS, amount);
     }
 
     public void addMember(Player player) {

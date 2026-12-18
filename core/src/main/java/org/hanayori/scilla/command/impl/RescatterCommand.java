@@ -1,5 +1,6 @@
 package org.hanayori.scilla.command.impl;
 
+import org.hanayori.scilla.game.UHCPlayer;
 import lombok.RequiredArgsConstructor;
 import org.bukkit.Bukkit;
 import org.bukkit.GameMode;
@@ -17,9 +18,7 @@ import org.hanayori.scilla.game.GameService;
 import org.hanayori.scilla.game.registry.GameRegistry;
 import org.hanayori.scilla.team.Team;
 import org.hanayori.scilla.team.TeamService;
-import org.hanayori.scilla.utils.KeyEx;
 import org.hanayori.scilla.utils.Message;
-import org.hanayori.scilla.utils.Metadata;
 import org.hanayori.scilla.utils.Permission;
 import org.hanayori.scilla.utils.Snapshot;
 import org.hanayori.scilla.utils.UHCUtils;
@@ -43,7 +42,7 @@ public class RescatterCommand {
         Player player = actor.asPlayer();
         GameRegistry registry = gameService.getRegistry();
         UUID uuid = player.getUniqueId();
-        Snapshot snapshot = Metadata.provideForPlayer(uuid).getOrNull(KeyEx.SNAPSHOT_KEY);
+        Snapshot snapshot = UHCPlayer.of(uuid).getSnapshot();
 
         if (UHCUtils.isAlive(uuid) || registry.isPvpEnabled() || snapshot == null) {
             player.sendRichMessage(Message.RE_SCATTER_CANT);
@@ -71,7 +70,7 @@ public class RescatterCommand {
         if (!UHCUtils.isAlive(uuid)) {
             registry.getPlayers().replace(uuid, true);
         }
-        Metadata.provideForPlayer(uuid).remove(KeyEx.SNAPSHOT_KEY);
+        UHCPlayer.of(uuid).setSnapshot(null);
 
         usages.put(uuid, usage + 1);
         gameService.teleportToRandomLocation(

@@ -84,8 +84,6 @@ public class WorldService {
             return;
         }
 
-        org.hanayori.scilla.utils.Metadata.clearBlocksInWorld(world);
-
         world.setDifficulty(Difficulty.EASY);
         Utilities.setGameRule(world, "natural_health_regeneration", false);
         if (environment == World.Environment.NORMAL) {

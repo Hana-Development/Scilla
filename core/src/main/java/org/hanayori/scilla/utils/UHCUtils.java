@@ -11,8 +11,8 @@ import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 import org.hanayori.aster.component.Inject;
 import org.hanayori.scilla.game.GameService;
+import org.hanayori.scilla.game.UHCPlayer;
 import org.hanayori.scilla.game.registry.GameRegistry;
-import org.hanayori.scilla.profile.Stats;
 import org.hanayori.scilla.scenario.ScenarioService;
 import org.hanayori.scilla.team.Team;
 import org.hanayori.scilla.hook.PluginHookService;
@@ -106,24 +106,20 @@ public class UHCUtils {
     }
 
     public boolean isInCombat(Team team) {
-        return team.getStorage().getOrNull(KeyEx.COMBAT_COOLDOWN_KEY) != null;
+        return team.getCombatCooldown() != null;
     }
 
     public boolean isCombatWith(@NotNull Team team, Team target) {
-        CombatCooldown cooldown = team.getStorage().getOrNull(KeyEx.COMBAT_COOLDOWN_KEY);
+        CombatCooldown cooldown = team.getCombatCooldown();
         return cooldown != null && cooldown.getTeam().isSame(target);
     }
 
     public Team getTeam(Player player) {
-        return Metadata.provideForPlayer(player).getOrNull(KeyEx.TEAM_KEY);
+        return UHCPlayer.of(player).getTeam();
     }
 
     public void setTeam(Player player, Team team) {
-        if (team == null) {
-            Metadata.provideForPlayer(player).remove(KeyEx.TEAM_KEY);
-        } else {
-            Metadata.provideForPlayer(player).put(KeyEx.TEAM_KEY, team);
-        }
+        UHCPlayer.of(player).setTeam(team);
 
         SVCSupport svcHook = pluginHookService.getSvcHook();
         if (svcHook != null) {
@@ -140,17 +136,11 @@ public class UHCUtils {
     }
 
     public int getGameKills(Player player) {
-        Stats stats = Metadata.provideForPlayer(player).getOrNull(KeyEx.GAME_KILLS_KEY);
-        return stats != null ? stats.getAmount() : 0;
+        return UHCPlayer.of(player).getGameKills();
     }
 
     public void increaseGameKills(Player player) {
-        var metadata = Metadata.provideForPlayer(player);
-        Stats stats = metadata.getOrNull(KeyEx.GAME_KILLS_KEY);
-        if (stats == null) {
-            stats = new Stats();
-            metadata.put(KeyEx.GAME_KILLS_KEY, stats);
-        }
-        stats.increase();
+        UHCPlayer uhcPlayer = UHCPlayer.of(player);
+        uhcPlayer.setGameKills(uhcPlayer.getGameKills() + 1);
     }
 }

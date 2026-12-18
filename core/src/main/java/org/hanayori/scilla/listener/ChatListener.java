@@ -1,5 +1,6 @@
 package org.hanayori.scilla.listener;
 
+import org.hanayori.scilla.game.UHCPlayer;
 import io.papermc.paper.event.player.AsyncChatEvent;
 import lombok.RequiredArgsConstructor;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
@@ -13,17 +14,13 @@ import org.hanayori.aster.component.Service;
 import org.hanayori.scilla.game.GameService;
 import org.hanayori.scilla.game.GameSetting;
 import org.hanayori.scilla.game.registry.GameRegistry;
-import org.hanayori.scilla.metadata.MetaStorage;
 import org.hanayori.scilla.team.Team;
 import org.hanayori.scilla.config.ConfigService;
 import org.hanayori.scilla.config.impl.MainConfig;
 import org.hanayori.scilla.hook.PluginHookService;
 import org.hanayori.scilla.hook.impl.rank.RankHook;
-import org.hanayori.scilla.utils.KeyEx;
 import org.hanayori.scilla.utils.Message;
-import org.hanayori.scilla.utils.Metadata;
 import org.hanayori.scilla.utils.Permission;
-import org.hanayori.scilla.utils.TeamEx;
 import org.hanayori.aster.util.text.TextUtil;
 import org.hanayori.scilla.utils.UHCUtils;
 import org.jetbrains.annotations.NotNull;
@@ -68,7 +65,7 @@ public class ChatListener implements Listener {
         Player player = event.getPlayer();
         UUID uuid = player.getUniqueId();
         GameRegistry registry = gameService.getRegistry();
-        MetaStorage meta = Metadata.provideForPlayer(player);
+        UHCPlayer meta = UHCPlayer.of(player);
 
         if (handleTeamChat(event, meta)) return;
         if (handleMutedChat(event, player, registry)) return;
@@ -76,13 +73,13 @@ public class ChatListener implements Listener {
         handleGlobalChat(event, player, uuid, registry);
     }
 
-    private boolean handleTeamChat(AsyncChatEvent event, MetaStorage meta) {
-        boolean isTeamChat = meta.getOrDefault(TeamEx.TEAM_CHAT, false);
+    private boolean handleTeamChat(AsyncChatEvent event, UHCPlayer meta) {
+        boolean isTeamChat = meta.isTeamChat();
         if (!isTeamChat) {
             return false;
         }
 
-        Team team = meta.getOrNull(KeyEx.TEAM_KEY);
+        Team team = meta.getTeam();
         if (team != null && gameService.getGame().getSetting().getTeamSize() != 1) {
             if (chatFormat) {
                 setChatFormat(event, teamFormat);
@@ -97,7 +94,7 @@ public class ChatListener implements Listener {
             return true;
         }
 
-        meta.put(TeamEx.TEAM_CHAT, false);
+        meta.setTeamChat(false);
         return false;
     }
 

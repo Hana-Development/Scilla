@@ -9,7 +9,6 @@ import org.hanayori.scilla.team.Team;
 import org.hanayori.scilla.config.impl.MainConfig;
 import org.hanayori.scilla.utils.Message;
 import org.hanayori.scilla.utils.PlayerUtils;
-import org.hanayori.scilla.utils.TeamEx;
 import org.hanayori.scilla.utils.TimeFormatUtils;
 import org.hanayori.scilla.utils.UHCUtils;
 import org.hanayori.scilla.utils.Utilities;
@@ -30,7 +29,7 @@ public class LastCountdownTask extends AbstractScheduleTask {
             Bukkit.getOnlinePlayers().forEach(player -> {
                 Team team = UHCUtils.getTeam(player);
                 Location location = player.getLocation();
-                Location scatterLocation = team.getStorage().getOrThrow(TeamEx.SCATTER_LOCATION);
+                Location scatterLocation = team.getScatterLocation();
 
                 double dx = Math.abs(location.getX() - scatterLocation.getX());
                 double dz = Math.abs(location.getZ() - scatterLocation.getZ());

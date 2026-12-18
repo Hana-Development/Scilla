@@ -1,5 +1,6 @@
 package org.hanayori.scilla.game.listeners;
 
+import org.hanayori.scilla.game.UHCPlayer;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
 import org.bukkit.Bukkit;
@@ -18,7 +19,6 @@ import org.hanayori.aster.component.Inject;
 import org.hanayori.aster.item.ItemBuilder;
 import org.hanayori.scilla.game.GameService;
 import org.hanayori.scilla.game.registry.GameRegistry;
-import org.hanayori.scilla.metadata.MetaStorage;
 import org.hanayori.scilla.profile.Profile;
 import org.hanayori.scilla.profile.StatType;
 import org.hanayori.scilla.scenario.ScenarioService;
@@ -26,11 +26,7 @@ import org.hanayori.scilla.team.Team;
 import org.hanayori.scilla.team.TeamService;
 import org.hanayori.scilla.config.impl.MainConfig;
 import org.hanayori.scilla.profile.ProfileService;
-import org.hanayori.scilla.utils.KeyEx;
-import org.hanayori.scilla.utils.Metadata;
 import org.hanayori.scilla.utils.PlayerUtils;
-import org.hanayori.scilla.utils.Snapshot;
-import org.hanayori.scilla.utils.TeamEx;
 import org.hanayori.aster.util.text.TextUtil;
 import org.hanayori.scilla.utils.UHCUtils;
 import org.hanayori.scilla.utils.elo.EloUtils;
@@ -109,7 +105,7 @@ public class PlayerDeathListener implements Listener {
                 : PlainTextComponentSerializer.plainText().serialize(deathComponent);
         String deathMessage = originalMessage != null ? originalMessage : player.getName() + " died";
 
-        MetaStorage metadata = Metadata.provideForPlayer(player);
+        UHCPlayer metadata = UHCPlayer.of(player);
 
         if (killerProfile != null) {
             UHCUtils.increaseGameKills(killer);
@@ -146,28 +142,24 @@ public class PlayerDeathListener implements Listener {
         }
     }
 
-    private void updateElo(Profile dyingProfile, Profile killerProfile, MetaStorage metadata) {
+    private void updateElo(Profile dyingProfile, Profile killerProfile, UHCPlayer metadata) {
         int oldPlayerElo = dyingProfile.getStats(StatType.ELO).getAmount();
         int oldKillerElo = killerProfile.getStats(StatType.ELO).getAmount();
 
         int newPlayerElo = EloUtils.getNewRating(oldPlayerElo, oldKillerElo, false);
         int newKillerElo = EloUtils.getNewRating(oldKillerElo, oldPlayerElo, true);
 
-        Snapshot snapshot = metadata.getOrThrow(KeyEx.SNAPSHOT_KEY);
-        snapshot.setElo(oldPlayerElo - newPlayerElo);
-        metadata.put(KeyEx.SNAPSHOT_KEY, snapshot);
+        metadata.getSnapshot().setElo(oldPlayerElo - newPlayerElo);
 
         dyingProfile.getStats(StatType.ELO).setAmount(newPlayerElo);
         killerProfile.getStats(StatType.ELO).setAmount(newKillerElo);
     }
 
-    private void updateEloNoKiller(Profile dyingProfile, MetaStorage metadata) {
+    private void updateEloNoKiller(Profile dyingProfile, UHCPlayer metadata) {
         int oldPlayerElo = dyingProfile.getStats(StatType.ELO).getAmount();
         int newPlayerElo = EloUtils.getNewRating(oldPlayerElo, 1000, false);
 
-        Snapshot snapshot = metadata.getOrThrow(KeyEx.SNAPSHOT_KEY);
-        snapshot.setElo(oldPlayerElo - newPlayerElo);
-        metadata.put(KeyEx.SNAPSHOT_KEY, snapshot);
+        metadata.getSnapshot().setElo(oldPlayerElo - newPlayerElo);
 
         dyingProfile.getStats(StatType.ELO).setAmount(newPlayerElo);
     }
@@ -178,7 +170,7 @@ public class PlayerDeathListener implements Listener {
         if (team.getMembers(true).isEmpty()) {
             if (scenarioService.isEnabled("Backpacks")) {
                 for (ItemStack item :
-                        team.getStorage().getOrThrow(TeamEx.TEAM_INVENTORY).getContents()) {
+                        team.getInventory().getContents()) {
                     if (item != null && item.getType() != Material.AIR) {
                         UHCUtils.dropItem(player.getLocation(), item);
                     }

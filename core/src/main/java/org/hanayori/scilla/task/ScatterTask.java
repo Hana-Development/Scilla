@@ -8,7 +8,6 @@ import org.hanayori.aster.component.Inject;
 import org.hanayori.scilla.game.GameService;
 import org.hanayori.scilla.game.registry.GameRegistry;
 import org.hanayori.scilla.utils.Message;
-import org.hanayori.scilla.utils.TeamEx;
 import org.hanayori.scilla.utils.UHCUtils;
 import org.hanayori.scilla.utils.Utilities;
 
@@ -46,7 +45,7 @@ public class ScatterTask extends AbstractScheduleTask {
         Player player = Bukkit.getPlayer(uuid);
         if (player == null) return;
 
-        Location location = UHCUtils.getTeam(player).getStorage().getOrNull(TeamEx.SCATTER_LOCATION);
+        Location location = UHCUtils.getTeam(player).getScatterLocation();
         if (location == null) {
             World world = Bukkit.getWorld(registry.getUhcWorld());
             if (world == null) return;

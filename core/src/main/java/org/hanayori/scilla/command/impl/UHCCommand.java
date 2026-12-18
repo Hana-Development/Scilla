@@ -22,7 +22,6 @@ import org.hanayori.scilla.config.impl.MainConfig;
 import org.hanayori.scilla.provider.menus.staff.SettingsMenu;
 import org.hanayori.scilla.profile.ProfileService;
 import org.hanayori.scilla.utils.Message;
-import org.hanayori.scilla.utils.TeamEx;
 import org.hanayori.scilla.utils.UHCUtils;
 
 import java.util.UUID;
@@ -95,7 +94,7 @@ public class UHCCommand {
             return;
         }
 
-        player.openInventory(team.getStorage().getOrThrow(TeamEx.TEAM_INVENTORY));
+        player.openInventory(team.getInventory());
     }
 
     @Subcommand("host")
