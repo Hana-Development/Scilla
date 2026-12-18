@@ -1,6 +1,8 @@
 package org.hanayori.scilla.utils;
 
 import net.kyori.adventure.text.Component;
+import org.bukkit.Material;
+import org.bukkit.block.Block;
 import org.bukkit.damage.DamageSource;
 import org.bukkit.entity.AreaEffectCloud;
 import org.bukkit.entity.Entity;
@@ -8,6 +10,7 @@ import org.bukkit.entity.EntityType;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
 import org.bukkit.entity.Projectile;
+import org.bukkit.event.entity.EntityDamageByBlockEvent;
 import org.bukkit.event.entity.EntityDamageByEntityEvent;
 import org.bukkit.event.entity.EntityDamageEvent.DamageCause;
 import org.hanayori.scilla.config.impl.MainConfig;
@@ -155,6 +158,27 @@ class DeathMessageFormatterTest {
 
         assertEquals("Skeleton", DeathMessageFormatter.formatEntityName(skeleton));
         assertEquals("\\<click:run_command:/suicide>Boss", DeathMessageFormatter.formatEntityName(namedZombie));
+    }
+
+    @Test
+    void treatsHotBlockContactAsFire() {
+        assertEquals(DamageCause.FIRE, DeathMessageFormatter.resolveCause(contactEvent(Material.MAGMA_BLOCK)));
+        assertEquals(DamageCause.FIRE, DeathMessageFormatter.resolveCause(contactEvent(Material.CAMPFIRE)));
+        assertEquals(DamageCause.FIRE, DeathMessageFormatter.resolveCause(contactEvent(Material.SOUL_CAMPFIRE)));
+        assertEquals(DamageCause.CONTACT, DeathMessageFormatter.resolveCause(contactEvent(Material.CACTUS)));
+        assertNull(DeathMessageFormatter.resolveCause(null));
+    }
+
+    @SuppressWarnings({"deprecation", "removal"})
+    private static EntityDamageByBlockEvent contactEvent(Material type) {
+        Player victim = mockEntity(Player.class, UUID.randomUUID(), EntityType.PLAYER, null, null);
+        Block block = (Block) Proxy.newProxyInstance(
+                Block.class.getClassLoader(),
+                new Class<?>[] {Block.class},
+                (p, m, a) -> m.getName().equals("getType") ? type : null);
+        DamageSource source = (DamageSource) Proxy.newProxyInstance(
+                DamageSource.class.getClassLoader(), new Class<?>[] {DamageSource.class}, (p, m, a) -> null);
+        return new EntityDamageByBlockEvent(block, null, victim, DamageCause.CONTACT, source, 1.0);
     }
 
     @SuppressWarnings({"deprecation", "removal"})

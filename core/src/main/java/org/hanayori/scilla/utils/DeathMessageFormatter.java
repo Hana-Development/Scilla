@@ -9,6 +9,7 @@ import org.bukkit.entity.Entity;
 import org.bukkit.entity.Player;
 import org.bukkit.entity.Projectile;
 import org.bukkit.entity.TNTPrimed;
+import org.bukkit.event.entity.EntityDamageByBlockEvent;
 import org.bukkit.event.entity.EntityDamageByEntityEvent;
 import org.bukkit.event.entity.EntityDamageEvent;
 import org.bukkit.event.entity.EntityDamageEvent.DamageCause;
@@ -18,7 +19,7 @@ public class DeathMessageFormatter {
 
     public String formatPlayerDeath(Player player, int victimKills, Player killer, int killerKills) {
         EntityDamageEvent lastDamage = player.getLastDamageCause();
-        DamageCause cause = lastDamage != null ? lastDamage.getCause() : null;
+        DamageCause cause = resolveCause(lastDamage);
 
         String killerName = killer != null ? killer.getName() : null;
         Entity killerEntity = killer == null ? resolveKillerEntity(player, lastDamage) : null;
@@ -71,10 +72,10 @@ public class DeathMessageFormatter {
             case PROJECTILE -> Message.DEATH_PLAYER_KILL_PROJECTILE;
             case FALL -> Message.DEATH_PLAYER_KILL_FALL;
             case BLOCK_EXPLOSION, ENTITY_EXPLOSION -> Message.DEATH_PLAYER_KILL_EXPLOSION;
-            case MAGIC, POISON, DRAGON_BREATH, SONIC_BOOM -> Message.DEATH_PLAYER_KILL_MAGIC;
+            case MAGIC, POISON, SONIC_BOOM -> Message.DEATH_PLAYER_KILL_MAGIC;
             case VOID -> Message.DEATH_PLAYER_KILL_VOID;
             case LAVA -> Message.DEATH_PLAYER_KILL_LAVA;
-            case FIRE, FIRE_TICK, HOT_FLOOR, CAMPFIRE -> Message.DEATH_PLAYER_KILL_FIRE;
+            case FIRE, FIRE_TICK -> Message.DEATH_PLAYER_KILL_FIRE;
             case DROWNING -> Message.DEATH_PLAYER_KILL_DROWN;
             default -> Message.DEATH_PLAYER_KILL;
         };
@@ -97,7 +98,7 @@ public class DeathMessageFormatter {
         }
         return switch (cause) {
             case FALL -> Message.DEATH_FALL;
-            case FIRE, FIRE_TICK, HOT_FLOOR, CAMPFIRE -> Message.DEATH_FIRE;
+            case FIRE, FIRE_TICK -> Message.DEATH_FIRE;
             case LAVA -> Message.DEATH_LAVA;
             case DROWNING -> Message.DEATH_DROWN;
             case SUFFOCATION, CRAMMING -> Message.DEATH_SUFFOCATION;
@@ -105,7 +106,7 @@ public class DeathMessageFormatter {
             case BLOCK_EXPLOSION, ENTITY_EXPLOSION -> Message.DEATH_EXPLOSION;
             case CONTACT -> Message.DEATH_CACTUS;
             case STARVATION -> Message.DEATH_STARVATION;
-            case MAGIC, POISON, DRAGON_BREATH, SONIC_BOOM -> Message.DEATH_MAGIC;
+            case MAGIC, POISON, SONIC_BOOM -> Message.DEATH_MAGIC;
             case WITHER -> Message.DEATH_WITHER;
             case LIGHTNING -> Message.DEATH_LIGHTNING;
             case FALLING_BLOCK -> Message.DEATH_FALLING_BLOCK;
@@ -116,18 +117,32 @@ public class DeathMessageFormatter {
         };
     }
 
+    DamageCause resolveCause(EntityDamageEvent lastDamage) {
+        if (lastDamage == null) {
+            return null;
+        }
+        if (lastDamage.getCause() == DamageCause.CONTACT
+                && lastDamage instanceof EntityDamageByBlockEvent byBlock
+                && byBlock.getDamager() != null) {
+            return switch (byBlock.getDamager().getType()) {
+                case MAGMA_BLOCK, CAMPFIRE, SOUL_CAMPFIRE -> DamageCause.FIRE;
+                default -> DamageCause.CONTACT;
+            };
+        }
+        return lastDamage.getCause();
+    }
+
     Entity resolveKillerEntity(Player victim, EntityDamageEvent lastDamage) {
         if (!(lastDamage instanceof EntityDamageByEntityEvent byEntity)) {
             return null;
         }
 
         Entity damager = byEntity.getDamager();
-        if (damager instanceof Projectile projectile && projectile.getShooter() instanceof Entity shooter) {
-            damager = shooter;
-        } else if (damager instanceof TNTPrimed tnt && tnt.getSource() instanceof Entity source) {
-            damager = source;
-        } else if (damager instanceof AreaEffectCloud cloud) {
-            damager = cloud.getSource() instanceof Entity source ? source : null;
+        switch (damager) {
+            case Projectile projectile when projectile.getShooter() instanceof Entity shooter -> damager = shooter;
+            case TNTPrimed tnt when tnt.getSource() instanceof Entity source -> damager = source;
+            case AreaEffectCloud cloud -> damager = cloud.getSource() instanceof Entity source ? source : null;
+            default -> {}
         }
 
         if (damager == null || damager.getUniqueId().equals(victim.getUniqueId()) || damager instanceof Player) {
