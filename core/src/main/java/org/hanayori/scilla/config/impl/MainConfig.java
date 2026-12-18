@@ -54,14 +54,6 @@ public final class MainConfig extends ConfigFile {
     @Comment("Settings related to game worlds.")
     private World world = new World();
 
-    @Comment("The message that will be sent when a player joins the server.")
-    private List<String> joinMessage = List.of(
-            "<gray><st>-------------------------",
-            "<white>Host<gray>: <#74D2ED><host>",
-            "<white>Game Type<gray>: <#74D2ED><type>",
-            "<white>Border<gray>: <#74D2ED><border>",
-            "<gray><st>-------------------------");
-
     @Comment("Customize the kit player players.")
     private KitConfig kit = new KitConfig();
 

@@ -2,8 +2,6 @@ package org.hanayori.scilla.listener;
 
 import org.hanayori.scilla.game.UHCPlayer;
 import lombok.RequiredArgsConstructor;
-import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
-import net.kyori.adventure.text.minimessage.tag.resolver.TagResolver;
 import org.bukkit.Bukkit;
 import org.bukkit.GameMode;
 import org.bukkit.Material;
@@ -30,11 +28,9 @@ import org.hanayori.aster.component.DependsOn;
 import org.hanayori.aster.component.PostInit;
 import org.hanayori.aster.component.Service;
 import org.hanayori.aster.schedule.Schedulers;
-import org.hanayori.scilla.Scilla;
 import org.hanayori.scilla.game.GameService;
 import org.hanayori.scilla.game.GameState;
 import org.hanayori.scilla.game.registry.GameRegistry;
-import org.hanayori.scilla.scenario.ScenarioService;
 import org.hanayori.scilla.config.ConfigService;
 import org.hanayori.scilla.config.impl.MainConfig;
 import org.hanayori.scilla.practice.PracticeService;
@@ -43,12 +39,7 @@ import org.hanayori.scilla.task.StartTask;
 import org.hanayori.scilla.utils.GoldenHead;
 import org.hanayori.scilla.utils.LocationEx;
 import org.hanayori.scilla.utils.PlayerUtils;
-import org.hanayori.aster.util.text.TextUtil;
-import org.hanayori.scilla.utils.UHCUtils;
 
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.List;
 import java.util.UUID;
 
 @DependsOn(ConfigService.class)
@@ -57,12 +48,9 @@ import java.util.UUID;
 public class PlayerListener implements Listener {
 
     private final GameService gameService;
-    private final ScenarioService scenarioService;
     private final PracticeService practiceService;
     private final MainConfig mainConfig;
     private final HotBar hotBar;
-
-    private List<String> joinMessage;
 
     private boolean autoStart;
     private int autoStartTime;
@@ -70,8 +58,6 @@ public class PlayerListener implements Listener {
 
     @PostInit
     public void onPostInit() {
-        this.joinMessage = mainConfig.getJoinMessage();
-
         this.autoStart = mainConfig.getAutoStart().isEnabled();
         this.autoStartTime = mainConfig.getAutoStart().getTimer();
         this.minPlayers = mainConfig.getAutoStart().getMinPlayers();
@@ -97,7 +83,6 @@ public class PlayerListener implements Listener {
         GameRegistry registry = gameService.getRegistry();
         registry.getPlayers().putIfAbsent(uuid, true);
 
-        handleJoinMessage(player);
         hotBar.apply(player);
 
         if (autoStart
@@ -248,30 +233,5 @@ public class PlayerListener implements Listener {
             return shooter;
         }
         return null;
-    }
-
-    private void handleJoinMessage(Player player) {
-        List<String> scenarios = new ArrayList<>();
-        scenarioService.getEnabledScenarios().forEach(scenario -> scenarios.add(scenario.getName()));
-        TagResolver tagResolver = TagResolver.builder()
-                .resolvers(
-                        Placeholder.parsed("player", player.getName()),
-                        Placeholder.parsed("host", gameService.getRegistry().getHostName()),
-                        Placeholder.parsed(
-                                "version",
-                                Scilla.getInstance().getPluginMeta().getVersion()),
-                        Placeholder.parsed(
-                                "border",
-                                String.valueOf(
-                                        gameService.getGame().getSetting().getBorderSize())),
-                        Placeholder.parsed("type", UHCUtils.getGameType()),
-                        Placeholder.parsed(
-                                "scenario",
-                                Arrays.toString(scenarios.toArray())
-                                        .replace("[", "")
-                                        .replace("]", "")))
-                .build();
-
-        joinMessage.forEach(message -> player.sendMessage(TextUtil.colorize(message, tagResolver)));
     }
 }
