@@ -4,6 +4,8 @@ import lombok.experimental.UtilityClass;
 import org.hanayori.scilla.config.impl.MainConfig;
 import org.hanayori.scilla.config.impl.MessageConfig;
 
+import java.util.function.Supplier;
+
 @UtilityClass
 public class Message {
 
@@ -14,6 +16,8 @@ public class Message {
     public String CLEAR_LAG;
     public String WRONG_STATE;
     public String HEALTH;
+    public String INVSEE_SPECTATOR_ONLY;
+    public String LEADERBOARD_LOAD_FAILED;
 
     public String LOGIN_DISALLOW_WHITELIST;
     public String LOGIN_DISALLOW_SCATTER;
@@ -29,6 +33,7 @@ public class Message {
     public String SCHEDULE_ALREADY_SET;
     public String SCHEDULE_SET;
     public String SCHEDULE_MINIMUM;
+    public String SCHEDULE_CANCELLED;
 
     public String HOST_ALREADY_HAVE_HOST;
     public String HOST_SET_HOST;
@@ -41,6 +46,24 @@ public class Message {
     public String SCATTER_FINISHED;
     public String START_TIME;
     public String GAME_STATED;
+    public String GAME_WIN;
+    public String GAME_FINAL_HEAL;
+    public String GAME_PVP_ENABLED;
+    public String GAME_CHAT_UNMUTED;
+    public String GAME_DISQUALIFY_DEATH;
+    public String GAME_END_KICK;
+    public String GAME_COMBAT_LOGGER_DEATH;
+    public String GAME_POTION_NOT_ALLOWED;
+    public String GAME_IPVP_FIRE_BLOCKED;
+    public String GAME_IPVP_LAVA_BLOCKED;
+    public String GAME_END_DISABLED;
+    public String GAME_NETHER_DISABLED;
+    public String GAME_NETHER_TIME_LOCKED;
+    public String GAME_NETHER_BORDER_LOCKED;
+    public String GAME_PEARL_OUTSIDE_BORDER;
+    public String GAME_SPECTATOR_NETHER_BLOCKED;
+    public String GAME_SPECTATOR_BOUND_LIMIT;
+    public String BED_BOMB_DISABLED;
 
     public String LATE_SCATTER_DISABLED;
     public String LATE_SCATTER_CANT;
@@ -66,12 +89,14 @@ public class Message {
     public String BORDER_FORCE_SHRINK_SHRUNK;
     public String BORDER_SHRINKING_TIME;
     public String BORDER_SHRUNK;
+    public String BORDER_PERMANENT_DAY;
 
     public String TEAM_NOT_FOUND;
     public String TEAM_NOT_IN_TEAM;
     public String TEAM_INVITE_CANT;
     public String TEAM_INVITE_SEND;
     public String TEAM_INVITE_RECEIVED;
+    public String TEAM_INVITE_HOVER;
     public String TEAM_INVITE_ALREADY_SEND;
     public String TEAM_JOIN_FAILED;
     public String TEAM_DISABLED;
@@ -85,6 +110,25 @@ public class Message {
     public String TEAM_SEND_COORDS;
     public String TEAM_TOGGLE_TEAMCHAT_ENABLED;
     public String TEAM_TOGGLE_TEAMCHAT_DISABLED;
+    public String TEAM_DISBANDED_MAX_SIZE;
+    public String TEAM_LIST_HEADER;
+    public String TEAM_LIST_MEMBER_ALIVE;
+    public String TEAM_LIST_MEMBER_DEAD;
+    public String TEAM_REQUEST_SEND;
+    public String TEAM_REQUEST_RECEIVED;
+    public String TEAM_REQUEST_CLICK;
+    public String TEAM_REQUEST_HOVER;
+    public String TEAM_LFT_TITLE;
+    public String TEAM_LFT_NO_TEAM;
+    public String TEAM_LFT_NO_TEAM_CLICK;
+    public String TEAM_LFT_NO_TEAM_HOVER;
+    public String TEAM_LFT_NEED_TEAMMATE;
+    public String TEAM_LFT_NEED_TEAMMATE_CLICK;
+    public String TEAM_LFT_NEED_TEAMMATE_HOVER;
+
+    public String KILL_TOP_HEADER;
+    public String KILL_TOP_ENTRY_ALIVE;
+    public String KILL_TOP_ENTRY_DEAD;
 
     public String PRACTICE_DISABLED;
     public String PRACTICE_ENABLED;
@@ -93,6 +137,7 @@ public class Message {
     public String PRACTICE_SET_KIT;
     public String PRACTICE_SET_LOCATION;
     public String PRACTICE_IS_DISABLED;
+    public String PRACTICE_LOBBY_ONLY;
 
     public String HOLOGRAM_CREATE;
     public String HOLOGRAM_DELETE;
@@ -108,12 +153,15 @@ public class Message {
     public String DATA_SET;
     public String DATA_RESET;
 
-    public String BED_BOMB_DISABLED;
-
     public String SCENARIO_ENABLED;
     public String SCENARIO_DISABLED;
     public String SCENARIO_NOT_ENABLED;
     public String SCENARIO_BLOCK_ACTION;
+    public String SCENARIO_EDIT_SCATTERING;
+    public String SCENARIO_INCOMPATIBLE;
+    public String SCENARIO_REQUIRES;
+    public String SCENARIO_SKY_HIGH_BORDER;
+    public String SCENARIO_TEAM_ONLY;
 
     public String LOVE_AT_FIRST_SIGHT_TEAM_WITH;
     public String LOVE_AT_FIRST_SIGHT_ALREADY_HAVE_TEAM;
@@ -160,165 +208,351 @@ public class Message {
     public String PLAYER_SWAP_PLAYER;
     public String PLAYER_SWAP_BROADCAST;
 
+    public String BLOCKED_CANNOT_BREAK;
+
+    public String COMPANION_BENCH_BREAK_OTHER;
+    public String COMPANION_BENCH_INVENTORY_FULL;
+    public String COMPANION_BENCH_DROP;
+    public String COMPANION_BENCH_USE_OTHER;
+
+    public String SKY_HIGH_WARNING;
+
+    public String GAP_ZAP_LOST_REGEN;
+
+    public String ABSORPTION_PARTNER_RECEIVED;
+
+    public String SWITCHEROO_SWITCH;
+
+    public String HOMEWORK_PASSED;
+    public String HOMEWORK_FAILED;
+    public String HOMEWORK_ASSIGNED_HEADER;
+    public String HOMEWORK_ASSIGNED_ITEM;
+
+    public String ENCHANTLESS_BLOCKED;
+
+    public String CUSTOM_CRAFT_LIMIT_REACHED;
+    public String CUSTOM_CRAFT_UNIQUE_BROADCAST;
+    public String CUSTOM_CRAFT_CRAFTED;
+    public String CUSTOM_CRAFT_READY_LINE1;
+    public String CUSTOM_CRAFT_READY_LINE2;
+    public String CUSTOM_CRAFT_READY_CLICK;
+    public String CUSTOM_CRAFT_READY_HOVER;
+    public String CUSTOM_CRAFT_NOT_ENOUGH_ITEMS;
+
     public String AUTOSTART_ANNOUNCE_MESSAGE;
 
     public void init(MessageConfig messageConfig, MainConfig mainConfig) {
+        String announceMessage = mainConfig != null
+                        && mainConfig.getAutoStart() != null
+                        && mainConfig.getAutoStart().getAnnounce() != null
+                ? mainConfig.getAutoStart().getAnnounce().getMessage()
+                : new MainConfig.AutoStart.Announce().getMessage();
+        init(messageConfig, announceMessage);
+    }
+
+    public void init(MessageConfig messageConfig, String autoStartAnnounceMessage) {
         String prefix = messageConfig.getPrefix();
 
-        SET_SPAWN = format(messageConfig.getSetSpawn(), prefix);
-        CLEAR_LAG = format(messageConfig.getClearLag(), prefix);
-        WRONG_STATE = format(messageConfig.getWrongState(), prefix);
-        HEALTH = format(messageConfig.getHealth(), prefix);
+        MessageConfig.General general = section(messageConfig.getGeneral(), MessageConfig.General::new);
+        SET_SPAWN = format(general.getSetSpawn(), prefix);
+        CLEAR_LAG = format(general.getClearLag(), prefix);
+        WRONG_STATE = format(general.getWrongState(), prefix);
+        HEALTH = format(general.getHealth(), prefix);
+        INVSEE_SPECTATOR_ONLY = format(general.getInvseeSpectatorOnly(), prefix);
+        LEADERBOARD_LOAD_FAILED = format(general.getLeaderboardLoadFailed(), prefix);
 
-        LOGIN_DISALLOW_WHITELIST = format(messageConfig.getLoginDisallowWhitelist(), prefix);
-        LOGIN_DISALLOW_SCATTER = format(messageConfig.getLoginDisallowScatter(), prefix);
-        LOGIN_DISALLOW_END = format(messageConfig.getLoginDisallowEnd(), prefix);
+        MessageConfig.Login login = section(messageConfig.getLogin(), MessageConfig.Login::new);
+        LOGIN_DISALLOW_WHITELIST = format(login.getDisallowWhitelist(), prefix);
+        LOGIN_DISALLOW_SCATTER = format(login.getDisallowScatter(), prefix);
+        LOGIN_DISALLOW_END = format(login.getDisallowEnd(), prefix);
 
-        CONFIG_CHANGED = format(messageConfig.getConfigChanged(), prefix);
-        CONFIG_CHANGED_ENABLED = format(messageConfig.getConfigChangedEnabled(), prefix);
-        CONFIG_CHANGED_DISABLED = format(messageConfig.getConfigChangedDisabled(), prefix);
-        CONFIG_EDIT_NAME = format(messageConfig.getConfigEditName(), prefix);
+        MessageConfig.Config config = section(messageConfig.getConfig(), MessageConfig.Config::new);
+        CONFIG_CHANGED = format(config.getChanged(), prefix);
+        CONFIG_CHANGED_ENABLED = format(config.getChangedEnabled(), prefix);
+        CONFIG_CHANGED_DISABLED = format(config.getChangedDisabled(), prefix);
+        CONFIG_EDIT_NAME = format(config.getEditName(), prefix);
 
-        SCHEDULE_NO_SCHEDULE = format(messageConfig.getScheduleNoSchedule(), prefix);
-        SCHEDULE_CANCEL = format(messageConfig.getScheduleCancel(), prefix);
-        SCHEDULE_ALREADY_SET = format(messageConfig.getScheduleAlreadySet(), prefix);
-        SCHEDULE_SET = format(messageConfig.getScheduleSet(), prefix);
-        SCHEDULE_MINIMUM = format(messageConfig.getScheduleMinimum(), prefix);
+        MessageConfig.Schedule schedule = section(messageConfig.getSchedule(), MessageConfig.Schedule::new);
+        SCHEDULE_NO_SCHEDULE = format(schedule.getNoSchedule(), prefix);
+        SCHEDULE_CANCEL = format(schedule.getCancel(), prefix);
+        SCHEDULE_ALREADY_SET = format(schedule.getAlreadySet(), prefix);
+        SCHEDULE_SET = format(schedule.getSet(), prefix);
+        SCHEDULE_MINIMUM = format(schedule.getMinimum(), prefix);
+        SCHEDULE_CANCELLED = format(schedule.getCancelled(), prefix);
 
-        HOST_ALREADY_HAVE_HOST = format(messageConfig.getHostAlreadyHaveHost(), prefix);
-        HOST_SET_HOST = format(messageConfig.getHostSetHost(), prefix);
-        HOST_REMOVE_HOST = format(messageConfig.getHostRemoveHost(), prefix);
+        MessageConfig.Host host = section(messageConfig.getHost(), MessageConfig.Host::new);
+        HOST_ALREADY_HAVE_HOST = format(host.getAlreadyHaveHost(), prefix);
+        HOST_SET_HOST = format(host.getSetHost(), prefix);
+        HOST_REMOVE_HOST = format(host.getRemoveHost(), prefix);
 
-        GRACE_PERIOD_TIME = format(messageConfig.getGracePeriodTime(), prefix);
-        FINAL_HEAL_TIME = format(messageConfig.getFinalHealTime(), prefix);
-        REBOOT_TIME = format(messageConfig.getRebootTime(), prefix);
-        SCATTER_TIME = format(messageConfig.getScatterTime(), prefix);
-        SCATTER_FINISHED = format(messageConfig.getScatterFinished(), prefix);
-        START_TIME = format(messageConfig.getStartTime(), prefix);
-        GAME_STATED = format(messageConfig.getGameStarted(), prefix);
+        MessageConfig.Game game = section(messageConfig.getGame(), MessageConfig.Game::new);
+        GRACE_PERIOD_TIME = format(game.getGracePeriodTime(), prefix);
+        FINAL_HEAL_TIME = format(game.getFinalHealTime(), prefix);
+        REBOOT_TIME = format(game.getRebootTime(), prefix);
+        SCATTER_TIME = format(game.getScatterTime(), prefix);
+        SCATTER_FINISHED = format(game.getScatterFinished(), prefix);
+        START_TIME = format(game.getStartTime(), prefix);
+        GAME_STATED = format(game.getStarted(), prefix);
+        GAME_WIN = format(game.getWin(), prefix);
+        GAME_FINAL_HEAL = format(game.getFinalHeal(), prefix);
+        GAME_PVP_ENABLED = format(game.getPvpEnabled(), prefix);
+        GAME_CHAT_UNMUTED = format(game.getChatUnmuted(), prefix);
+        GAME_DISQUALIFY_DEATH = format(game.getDisqualifyDeath(), prefix);
+        GAME_END_KICK = format(game.getEndKick(), prefix);
+        GAME_COMBAT_LOGGER_DEATH = format(game.getCombatLoggerDeath(), prefix);
+        GAME_POTION_NOT_ALLOWED = format(game.getPotionNotAllowed(), prefix);
+        GAME_IPVP_FIRE_BLOCKED = format(game.getIpvpFireBlocked(), prefix);
+        GAME_IPVP_LAVA_BLOCKED = format(game.getIpvpLavaBlocked(), prefix);
+        GAME_END_DISABLED = format(game.getEndDisabled(), prefix);
+        GAME_NETHER_DISABLED = format(game.getNetherDisabled(), prefix);
+        GAME_NETHER_TIME_LOCKED = format(game.getNetherTimeLocked(), prefix);
+        GAME_NETHER_BORDER_LOCKED = format(game.getNetherBorderLocked(), prefix);
+        GAME_PEARL_OUTSIDE_BORDER = format(game.getPearlOutsideBorder(), prefix);
+        GAME_SPECTATOR_NETHER_BLOCKED = format(game.getSpectatorNetherBlocked(), prefix);
+        GAME_SPECTATOR_BOUND_LIMIT = format(game.getSpectatorBoundLimit(), prefix);
+        BED_BOMB_DISABLED = format(game.getBedBombDisabled(), prefix);
 
-        LATE_SCATTER_DISABLED = format(messageConfig.getLateScatterDisabled(), prefix);
-        LATE_SCATTER_CANT = format(messageConfig.getLateScatterCant(), prefix);
+        MessageConfig.LateScatter lateScatter = section(messageConfig.getLateScatter(), MessageConfig.LateScatter::new);
+        LATE_SCATTER_DISABLED = format(lateScatter.getDisabled(), prefix);
+        LATE_SCATTER_CANT = format(lateScatter.getCant(), prefix);
 
-        RE_SCATTER_DONE = format(messageConfig.getReScatterDone(), prefix);
-        RE_SCATTER_CANT = format(messageConfig.getReScatterCant(), prefix);
-        RE_SCATTER_LIMITED = format(messageConfig.getReScatterLimited(), prefix);
+        MessageConfig.ReScatter reScatter = section(messageConfig.getReScatter(), MessageConfig.ReScatter::new);
+        RE_SCATTER_DONE = format(reScatter.getDone(), prefix);
+        RE_SCATTER_CANT = format(reScatter.getCant(), prefix);
+        RE_SCATTER_LIMITED = format(reScatter.getLimited(), prefix);
 
-        RESPAWN_DONE = format(messageConfig.getRespawnDone(), prefix);
-        RESPAWN_CANT = format(messageConfig.getRespawnCant(), prefix);
+        MessageConfig.Respawn respawn = section(messageConfig.getRespawn(), MessageConfig.Respawn::new);
+        RESPAWN_DONE = format(respawn.getDone(), prefix);
+        RESPAWN_CANT = format(respawn.getCant(), prefix);
 
-        WHITELIST_ON = format(messageConfig.getWhitelistOn(), prefix);
-        WHITELIST_OFF = format(messageConfig.getWhitelistOff(), prefix);
-        WHITELIST_EMPTY = format(messageConfig.getWhitelistEmpty(), prefix);
-        WHITELIST_PLAYER_NOT_WHITELISTED = format(messageConfig.getWhitelistPlayerNotWhitelisted(), prefix);
-        WHITELIST_PLAYER_ALREADY_WHITELISTED =
-                format(messageConfig.getWhitelistPlayerAlreadyWhitelisted(), prefix);
-        WHITELIST_ADD = format(messageConfig.getWhitelistAdd(), prefix);
-        WHITELIST_REMOVE = format(messageConfig.getWhitelistRemove(), prefix);
-        WHITELIST_CANCEL = format(messageConfig.getWhitelistCancel(), prefix);
-        WHITELIST_NAME_NOT_VALID = format(messageConfig.getWhitelistNameNotValid(), prefix);
+        MessageConfig.Whitelist whitelist = section(messageConfig.getWhitelist(), MessageConfig.Whitelist::new);
+        WHITELIST_ON = format(whitelist.getOn(), prefix);
+        WHITELIST_OFF = format(whitelist.getOff(), prefix);
+        WHITELIST_EMPTY = format(whitelist.getEmpty(), prefix);
+        WHITELIST_PLAYER_NOT_WHITELISTED = format(whitelist.getPlayerNotWhitelisted(), prefix);
+        WHITELIST_PLAYER_ALREADY_WHITELISTED = format(whitelist.getPlayerAlreadyWhitelisted(), prefix);
+        WHITELIST_ADD = format(whitelist.getAdd(), prefix);
+        WHITELIST_REMOVE = format(whitelist.getRemove(), prefix);
+        WHITELIST_CANCEL = format(whitelist.getCancel(), prefix);
+        WHITELIST_NAME_NOT_VALID = format(whitelist.getNameNotValid(), prefix);
 
-        BORDER_FORCE_SHRINK_INVALID = format(messageConfig.getBorderForceShrinkInvalid(), prefix);
-        BORDER_FORCE_SHRINK_SHRUNK = format(messageConfig.getBorderForceShrinkShrunk(), prefix);
-        BORDER_SHRINKING_TIME = format(messageConfig.getBorderShrinkingTime(), prefix);
-        BORDER_SHRUNK = format(messageConfig.getBorderShrunk(), prefix);
+        MessageConfig.Border border = section(messageConfig.getBorder(), MessageConfig.Border::new);
+        BORDER_FORCE_SHRINK_INVALID = format(border.getForceShrinkInvalid(), prefix);
+        BORDER_FORCE_SHRINK_SHRUNK = format(border.getForceShrinkShrunk(), prefix);
+        BORDER_SHRINKING_TIME = format(border.getShrinkingTime(), prefix);
+        BORDER_SHRUNK = format(border.getShrunk(), prefix);
+        BORDER_PERMANENT_DAY = format(border.getPermanentDay(), prefix);
 
-        TEAM_NOT_FOUND = format(messageConfig.getTeamNotFound(), prefix);
-        TEAM_NOT_IN_TEAM = format(messageConfig.getTeamNotInTeam(), prefix);
-        TEAM_INVITE_CANT = format(messageConfig.getTeamInviteCant(), prefix);
-        TEAM_INVITE_SEND = format(messageConfig.getTeamInviteSend(), prefix);
-        TEAM_INVITE_RECEIVED = format(messageConfig.getTeamInviteReceived(), prefix);
-        TEAM_INVITE_ALREADY_SEND = format(messageConfig.getTeamInviteAlreadySend(), prefix);
-        TEAM_JOIN_FAILED = format(messageConfig.getTeamJoinFailed(), prefix);
-        TEAM_DISABLED = format(messageConfig.getTeamDisabled(), prefix);
-        TEAM_FULL = format(messageConfig.getTeamFull(), prefix);
-        TEAM_ALREADY_IN_TEAM = format(messageConfig.getTeamAlreadyInTeam(), prefix);
-        TEAM_CREATE = format(messageConfig.getTeamCreate(), prefix);
-        TEAM_RANDOM_ENABLED = format(messageConfig.getTeamRandomEnabled(), prefix);
-        TEAM_RANDOM_DISABLED = format(messageConfig.getTeamRandomDisabled(), prefix);
-        TEAM_MEMBER_JOINED = format(messageConfig.getTeamMemberJoined(), prefix);
-        TEAM_MEMBER_LEFT = format(messageConfig.getTeamMemberLeft(), prefix);
-        TEAM_SEND_COORDS = format(messageConfig.getTeamSendCoords(), prefix);
-        TEAM_TOGGLE_TEAMCHAT_ENABLED = format(messageConfig.getTeamToggleTeamChatEnabled(), prefix);
-        TEAM_TOGGLE_TEAMCHAT_DISABLED = format(messageConfig.getTeamToggleTeamChatDisabled(), prefix);
+        MessageConfig.Team team = section(messageConfig.getTeam(), MessageConfig.Team::new);
+        TEAM_NOT_FOUND = format(team.getNotFound(), prefix);
+        TEAM_NOT_IN_TEAM = format(team.getNotInTeam(), prefix);
+        TEAM_INVITE_CANT = format(team.getInviteCant(), prefix);
+        TEAM_INVITE_SEND = format(team.getInviteSend(), prefix);
+        TEAM_INVITE_RECEIVED = format(team.getInviteReceived(), prefix);
+        TEAM_INVITE_HOVER = format(team.getInviteHover(), prefix);
+        TEAM_INVITE_ALREADY_SEND = format(team.getInviteAlreadySend(), prefix);
+        TEAM_JOIN_FAILED = format(team.getJoinFailed(), prefix);
+        TEAM_DISABLED = format(team.getDisabled(), prefix);
+        TEAM_FULL = format(team.getFull(), prefix);
+        TEAM_ALREADY_IN_TEAM = format(team.getAlreadyInTeam(), prefix);
+        TEAM_CREATE = format(team.getCreate(), prefix);
+        TEAM_RANDOM_ENABLED = format(team.getRandomEnabled(), prefix);
+        TEAM_RANDOM_DISABLED = format(team.getRandomDisabled(), prefix);
+        TEAM_MEMBER_JOINED = format(team.getMemberJoined(), prefix);
+        TEAM_MEMBER_LEFT = format(team.getMemberLeft(), prefix);
+        TEAM_SEND_COORDS = format(team.getSendCoords(), prefix);
+        TEAM_TOGGLE_TEAMCHAT_ENABLED = format(team.getToggleTeamChatEnabled(), prefix);
+        TEAM_TOGGLE_TEAMCHAT_DISABLED = format(team.getToggleTeamChatDisabled(), prefix);
+        TEAM_DISBANDED_MAX_SIZE = format(team.getDisbandedMaxSize(), prefix);
+        TEAM_LIST_HEADER = format(team.getListHeader(), prefix);
+        TEAM_LIST_MEMBER_ALIVE = format(team.getListMemberAlive(), prefix);
+        TEAM_LIST_MEMBER_DEAD = format(team.getListMemberDead(), prefix);
+        TEAM_REQUEST_SEND = format(team.getRequestSend(), prefix);
+        TEAM_REQUEST_RECEIVED = format(team.getRequestReceived(), prefix);
+        TEAM_REQUEST_CLICK = format(team.getRequestClick(), prefix);
+        TEAM_REQUEST_HOVER = format(team.getRequestHover(), prefix);
 
-        PRACTICE_DISABLED = format(messageConfig.getPracticeDisabled(), prefix);
-        PRACTICE_ENABLED = format(messageConfig.getPracticeEnabled(), prefix);
-        PRACTICE_FULL = format(messageConfig.getPracticeFull(), prefix);
-        PRACTICE_SET_MAX_PLAYERS = format(messageConfig.getPracticeSetMaxPlayers(), prefix);
-        PRACTICE_SET_KIT = format(messageConfig.getPracticeSetKit(), prefix);
-        PRACTICE_SET_LOCATION = format(messageConfig.getPracticeSetLocation(), prefix);
-        PRACTICE_IS_DISABLED = format(messageConfig.getPracticeIsDisabled(), prefix);
+        MessageConfig.Team.Lft lft = section(team.getLft(), MessageConfig.Team.Lft::new);
+        TEAM_LFT_TITLE = format(lft.getTitle(), prefix);
+        TEAM_LFT_NO_TEAM = format(lft.getNoTeam(), prefix);
+        TEAM_LFT_NO_TEAM_CLICK = format(lft.getNoTeamClick(), prefix);
+        TEAM_LFT_NO_TEAM_HOVER = format(lft.getNoTeamHover(), prefix);
+        TEAM_LFT_NEED_TEAMMATE = format(lft.getNeedTeammate(), prefix);
+        TEAM_LFT_NEED_TEAMMATE_CLICK = format(lft.getNeedTeammateClick(), prefix);
+        TEAM_LFT_NEED_TEAMMATE_HOVER = format(lft.getNeedTeammateHover(), prefix);
 
-        HOLOGRAM_CREATE = format(messageConfig.getHologramCreate(), prefix);
-        HOLOGRAM_DELETE = format(messageConfig.getHologramDelete(), prefix);
+        MessageConfig.KillTop killTop = section(messageConfig.getKillTop(), MessageConfig.KillTop::new);
+        KILL_TOP_HEADER = format(killTop.getHeader(), prefix);
+        KILL_TOP_ENTRY_ALIVE = format(killTop.getEntryAlive(), prefix);
+        KILL_TOP_ENTRY_DEAD = format(killTop.getEntryDead(), prefix);
 
-        CHAT_DISABLED = format(messageConfig.getChatDisabled(), prefix);
-        CHAT_MUTE = format(messageConfig.getChatMute(), prefix);
-        CHAT_ALREADY_MUTE = format(messageConfig.getChatAlreadyMute(), prefix);
-        CHAT_UNMUTE = format(messageConfig.getChatUnmute(), prefix);
-        CHAT_ALREADY_UNMUTE = format(messageConfig.getChatAlreadyUnmute(), prefix);
+        MessageConfig.Practice practice = section(messageConfig.getPractice(), MessageConfig.Practice::new);
+        PRACTICE_DISABLED = format(practice.getDisabled(), prefix);
+        PRACTICE_ENABLED = format(practice.getEnabled(), prefix);
+        PRACTICE_FULL = format(practice.getFull(), prefix);
+        PRACTICE_SET_MAX_PLAYERS = format(practice.getSetMaxPlayers(), prefix);
+        PRACTICE_SET_KIT = format(practice.getSetKit(), prefix);
+        PRACTICE_SET_LOCATION = format(practice.getSetLocation(), prefix);
+        PRACTICE_IS_DISABLED = format(practice.getIsDisabled(), prefix);
+        PRACTICE_LOBBY_ONLY = format(practice.getLobbyOnly(), prefix);
 
-        DATA_DECREASED = format(messageConfig.getDataDecreased(), prefix);
-        DATA_INCREASED = format(messageConfig.getDataIncreased(), prefix);
-        DATA_SET = format(messageConfig.getDataSet(), prefix);
-        DATA_RESET = format(messageConfig.getDataReset(), prefix);
+        MessageConfig.Hologram hologram = section(messageConfig.getHologram(), MessageConfig.Hologram::new);
+        HOLOGRAM_CREATE = format(hologram.getCreate(), prefix);
+        HOLOGRAM_DELETE = format(hologram.getDelete(), prefix);
 
-        BED_BOMB_DISABLED = format(messageConfig.getBedBombDisabled(), prefix);
+        MessageConfig.Chat chat = section(messageConfig.getChat(), MessageConfig.Chat::new);
+        CHAT_DISABLED = format(chat.getDisabled(), prefix);
+        CHAT_MUTE = format(chat.getMute(), prefix);
+        CHAT_ALREADY_MUTE = format(chat.getAlreadyMute(), prefix);
+        CHAT_UNMUTE = format(chat.getUnmute(), prefix);
+        CHAT_ALREADY_UNMUTE = format(chat.getAlreadyUnmute(), prefix);
 
-        SCENARIO_ENABLED = format(messageConfig.getScenarioEnabled(), prefix);
-        SCENARIO_DISABLED = format(messageConfig.getScenarioDisabled(), prefix);
-        SCENARIO_NOT_ENABLED = format(messageConfig.getScenarioNotEnabled(), prefix);
-        SCENARIO_BLOCK_ACTION = format(messageConfig.getScenarioBlockAction(), prefix);
+        MessageConfig.Data data = section(messageConfig.getData(), MessageConfig.Data::new);
+        DATA_DECREASED = format(data.getDecreased(), prefix);
+        DATA_INCREASED = format(data.getIncreased(), prefix);
+        DATA_SET = format(data.getSet(), prefix);
+        DATA_RESET = format(data.getReset(), prefix);
 
-        LOVE_AT_FIRST_SIGHT_TEAM_WITH = format(messageConfig.getLoveAtFirstSightTeamWith(), prefix);
-        LOVE_AT_FIRST_SIGHT_ALREADY_HAVE_TEAM =
-                format(messageConfig.getLoveAtFirstSightAlreadyHaveTeam(), prefix);
+        MessageConfig.Scenario scenario = section(messageConfig.getScenario(), MessageConfig.Scenario::new);
+        SCENARIO_ENABLED = format(scenario.getEnabled(), prefix);
+        SCENARIO_DISABLED = format(scenario.getDisabled(), prefix);
+        SCENARIO_NOT_ENABLED = format(scenario.getNotEnabled(), prefix);
+        SCENARIO_BLOCK_ACTION = format(scenario.getBlockAction(), prefix);
+        SCENARIO_EDIT_SCATTERING = format(scenario.getEditScattering(), prefix);
+        SCENARIO_INCOMPATIBLE = format(scenario.getIncompatible(), prefix);
+        SCENARIO_REQUIRES = format(scenario.getRequires(), prefix);
+        SCENARIO_SKY_HIGH_BORDER = format(scenario.getSkyHighBorder(), prefix);
+        SCENARIO_TEAM_ONLY = format(scenario.getTeamOnly(), prefix);
 
-        ULTRA_PARANOID_BROADCAST = format(messageConfig.getUltraParanoidBroadcast(), prefix);
+        MessageConfig.Scenario.LoveAtFirstSight lafs =
+                section(scenario.getLoveAtFirstSight(), MessageConfig.Scenario.LoveAtFirstSight::new);
+        LOVE_AT_FIRST_SIGHT_TEAM_WITH = format(lafs.getTeamWith(), prefix);
+        LOVE_AT_FIRST_SIGHT_ALREADY_HAVE_TEAM = format(lafs.getAlreadyHaveTeam(), prefix);
 
-        TIMEBOMB_EXPLODE = format(messageConfig.getTimebombExplode(), prefix);
+        MessageConfig.Scenario.UltraParanoid ultraParanoid =
+                section(scenario.getUltraParanoid(), MessageConfig.Scenario.UltraParanoid::new);
+        ULTRA_PARANOID_BROADCAST = format(ultraParanoid.getBroadcast(), prefix);
 
-        SAFELOOT_LOCKED = format(messageConfig.getSafelootLocked(), prefix);
+        MessageConfig.Scenario.Timebomb timebomb =
+                section(scenario.getTimebomb(), MessageConfig.Scenario.Timebomb::new);
+        TIMEBOMB_EXPLODE = format(timebomb.getExplode(), prefix);
 
-        BLOCK_RUSH_FIRST = format(messageConfig.getBlockRushFirst(), prefix);
+        MessageConfig.Scenario.Safeloot safeloot =
+                section(scenario.getSafeloot(), MessageConfig.Scenario.Safeloot::new);
+        SAFELOOT_LOCKED = format(safeloot.getLocked(), prefix);
 
-        BETTER_ENCHANT_USED = format(messageConfig.getBetterEnchantUsed(), prefix);
+        MessageConfig.Scenario.BlockRush blockRush =
+                section(scenario.getBlockRush(), MessageConfig.Scenario.BlockRush::new);
+        BLOCK_RUSH_FIRST = format(blockRush.getFirst(), prefix);
 
-        DO_NOT_DISTURB_NOT_LINKED_TO = format(messageConfig.getDoNotDisturbNotLinkedTo(), prefix);
-        DO_NOT_DISTURB_LINKED_WITH = format(messageConfig.getDoNotDisturbLinkedWith(), prefix);
-        DO_NOT_DISTURB_UNLINKED_WITH = format(messageConfig.getDoNotDisturbUnlinkedWith(), prefix);
+        MessageConfig.Scenario.BetterEnchant betterEnchant =
+                section(scenario.getBetterEnchant(), MessageConfig.Scenario.BetterEnchant::new);
+        BETTER_ENCHANT_USED = format(betterEnchant.getUsed(), prefix);
 
-        RVB_RESET_CAPTAINS = format(messageConfig.getRvbResetCaptains(), prefix);
-        RVB_ASSIGN_CAPTAIN_RED = format(messageConfig.getRvbAssignCaptainRed(), prefix);
-        RVB_ASSIGN_CAPTAIN_BLUE = format(messageConfig.getRvbAssignCaptainBlue(), prefix);
-        RVB_ALREADY_HAVE_CAPTAIN_RED = format(messageConfig.getRvbAlreadyHaveCaptainRed(), prefix);
-        RVB_ALREADY_HAVE_CAPTAIN_BLUE = format(messageConfig.getRvbAlreadyHaveCaptainBlue(), prefix);
+        MessageConfig.Scenario.DoNotDisturb dnd =
+                section(scenario.getDoNotDisturb(), MessageConfig.Scenario.DoNotDisturb::new);
+        DO_NOT_DISTURB_NOT_LINKED_TO = format(dnd.getNotLinkedTo(), prefix);
+        DO_NOT_DISTURB_LINKED_WITH = format(dnd.getLinkedWith(), prefix);
+        DO_NOT_DISTURB_UNLINKED_WITH = format(dnd.getUnlinkedWith(), prefix);
 
-        BATS_LUCKY = format(messageConfig.getBatsLucky(), prefix);
-        BATS_UNLUCKY = format(messageConfig.getBatsUnlucky(), prefix);
+        MessageConfig.Scenario.Rvb rvb = section(scenario.getRvb(), MessageConfig.Scenario.Rvb::new);
+        RVB_RESET_CAPTAINS = format(rvb.getResetCaptains(), prefix);
+        RVB_ASSIGN_CAPTAIN_RED = format(rvb.getAssignCaptainRed(), prefix);
+        RVB_ASSIGN_CAPTAIN_BLUE = format(rvb.getAssignCaptainBlue(), prefix);
+        RVB_ALREADY_HAVE_CAPTAIN_RED = format(rvb.getAlreadyHaveCaptainRed(), prefix);
+        RVB_ALREADY_HAVE_CAPTAIN_BLUE = format(rvb.getAlreadyHaveCaptainBlue(), prefix);
 
-        ARCANE_ARCHIVES_DROP = format(messageConfig.getArcaneArchivesDrop(), prefix);
+        MessageConfig.Scenario.Bats bats = section(scenario.getBats(), MessageConfig.Scenario.Bats::new);
+        BATS_LUCKY = format(bats.getLucky(), prefix);
+        BATS_UNLUCKY = format(bats.getUnlucky(), prefix);
 
-        FORBIDDEN_ALCHEMY_DROP = format(messageConfig.getForbiddenAlchemyDrop(), prefix);
+        MessageConfig.Scenario.ArcaneArchives arcaneArchives =
+                section(scenario.getArcaneArchives(), MessageConfig.Scenario.ArcaneArchives::new);
+        ARCANE_ARCHIVES_DROP = format(arcaneArchives.getDrop(), prefix);
 
-        NO_CLEAN_APPLIED = format(messageConfig.getNoCleanApplied(), prefix);
-        NO_CLEAN_EXPIRED = format(messageConfig.getNoCleanExpired(), prefix);
-        NO_CLEAN_PROTECTED = format(messageConfig.getNoCleanProtected(), prefix);
+        MessageConfig.Scenario.ForbiddenAlchemy forbiddenAlchemy =
+                section(scenario.getForbiddenAlchemy(), MessageConfig.Scenario.ForbiddenAlchemy::new);
+        FORBIDDEN_ALCHEMY_DROP = format(forbiddenAlchemy.getDrop(), prefix);
 
-        WEB_LIMIT_REACHED = format(messageConfig.getWebLimitReached(), prefix);
+        MessageConfig.Scenario.NoClean noClean =
+                section(scenario.getNoClean(), MessageConfig.Scenario.NoClean::new);
+        NO_CLEAN_APPLIED = format(noClean.getApplied(), prefix);
+        NO_CLEAN_EXPIRED = format(noClean.getExpired(), prefix);
+        NO_CLEAN_PROTECTED = format(noClean.getProtectedPlayer(), prefix);
 
-        ENTROPY_LEVEL = format(messageConfig.getEntropyLevel(), prefix);
-        ENTROPY_DEAD = format(messageConfig.getEntropyDead(), prefix);
+        MessageConfig.Scenario.WebLimit webLimit =
+                section(scenario.getWebLimit(), MessageConfig.Scenario.WebLimit::new);
+        WEB_LIMIT_REACHED = format(webLimit.getReached(), prefix);
 
-        CHUMP_CHARITY_BROADCAST = format(messageConfig.getChumpCharityBroadcast(), prefix);
-        CHUMP_CHARITY_PLAYER = format(messageConfig.getChumpCharityPlayer(), prefix);
+        MessageConfig.Scenario.Entropy entropy =
+                section(scenario.getEntropy(), MessageConfig.Scenario.Entropy::new);
+        ENTROPY_LEVEL = format(entropy.getLevel(), prefix);
+        ENTROPY_DEAD = format(entropy.getDead(), prefix);
 
-        PLAYER_SWAP_PLAYER = format(messageConfig.getPlayerSwapPlayer(), prefix);
-        PLAYER_SWAP_BROADCAST = format(messageConfig.getPlayerSwapBroadcast(), prefix);
+        MessageConfig.Scenario.ChumpCharity chumpCharity =
+                section(scenario.getChumpCharity(), MessageConfig.Scenario.ChumpCharity::new);
+        CHUMP_CHARITY_BROADCAST = format(chumpCharity.getBroadcast(), prefix);
+        CHUMP_CHARITY_PLAYER = format(chumpCharity.getPlayer(), prefix);
 
-        AUTOSTART_ANNOUNCE_MESSAGE =
-                format(mainConfig.getAutoStart().getAnnounce().getMessage(), prefix);
+        MessageConfig.Scenario.PlayerSwap playerSwap =
+                section(scenario.getPlayerSwap(), MessageConfig.Scenario.PlayerSwap::new);
+        PLAYER_SWAP_PLAYER = format(playerSwap.getPlayer(), prefix);
+        PLAYER_SWAP_BROADCAST = format(playerSwap.getBroadcast(), prefix);
+
+        MessageConfig.Scenario.Blocked blocked =
+                section(scenario.getBlocked(), MessageConfig.Scenario.Blocked::new);
+        BLOCKED_CANNOT_BREAK = format(blocked.getCannotBreak(), prefix);
+
+        MessageConfig.Scenario.CompanionBench companionBench =
+                section(scenario.getCompanionBench(), MessageConfig.Scenario.CompanionBench::new);
+        COMPANION_BENCH_BREAK_OTHER = format(companionBench.getBreakOther(), prefix);
+        COMPANION_BENCH_INVENTORY_FULL = format(companionBench.getInventoryFull(), prefix);
+        COMPANION_BENCH_DROP = format(companionBench.getDrop(), prefix);
+        COMPANION_BENCH_USE_OTHER = format(companionBench.getUseOther(), prefix);
+
+        MessageConfig.Scenario.SkyHigh skyHigh =
+                section(scenario.getSkyHigh(), MessageConfig.Scenario.SkyHigh::new);
+        SKY_HIGH_WARNING = format(skyHigh.getWarning(), prefix);
+
+        MessageConfig.Scenario.GapZap gapZap =
+                section(scenario.getGapZap(), MessageConfig.Scenario.GapZap::new);
+        GAP_ZAP_LOST_REGEN = format(gapZap.getLostRegen(), prefix);
+
+        MessageConfig.Scenario.AbsorptionPartner absorptionPartner =
+                section(scenario.getAbsorptionPartner(), MessageConfig.Scenario.AbsorptionPartner::new);
+        ABSORPTION_PARTNER_RECEIVED = format(absorptionPartner.getReceived(), prefix);
+
+        MessageConfig.Scenario.Switcheroo switcheroo =
+                section(scenario.getSwitcheroo(), MessageConfig.Scenario.Switcheroo::new);
+        SWITCHEROO_SWITCH = format(switcheroo.getSwitchMessage(), prefix);
+
+        MessageConfig.Scenario.Homework homework =
+                section(scenario.getHomework(), MessageConfig.Scenario.Homework::new);
+        HOMEWORK_PASSED = format(homework.getPassed(), prefix);
+        HOMEWORK_FAILED = format(homework.getFailed(), prefix);
+        HOMEWORK_ASSIGNED_HEADER = format(homework.getAssignedHeader(), prefix);
+        HOMEWORK_ASSIGNED_ITEM = format(homework.getAssignedItem(), prefix);
+
+        MessageConfig.Scenario.Enchantless enchantless =
+                section(scenario.getEnchantless(), MessageConfig.Scenario.Enchantless::new);
+        ENCHANTLESS_BLOCKED = format(enchantless.getBlocked(), prefix);
+
+        MessageConfig.Scenario.CustomCraft customCraft =
+                section(scenario.getCustomCraft(), MessageConfig.Scenario.CustomCraft::new);
+        CUSTOM_CRAFT_LIMIT_REACHED = format(customCraft.getLimitReached(), prefix);
+        CUSTOM_CRAFT_UNIQUE_BROADCAST = format(customCraft.getUniqueBroadcast(), prefix);
+        CUSTOM_CRAFT_CRAFTED = format(customCraft.getCrafted(), prefix);
+        CUSTOM_CRAFT_READY_LINE1 = format(customCraft.getReadyLine1(), prefix);
+        CUSTOM_CRAFT_READY_LINE2 = format(customCraft.getReadyLine2(), prefix);
+        CUSTOM_CRAFT_READY_CLICK = format(customCraft.getReadyClick(), prefix);
+        CUSTOM_CRAFT_READY_HOVER = format(customCraft.getReadyHover(), prefix);
+        CUSTOM_CRAFT_NOT_ENOUGH_ITEMS = format(customCraft.getNotEnoughItems(), prefix);
+
+        AUTOSTART_ANNOUNCE_MESSAGE = format(autoStartAnnounceMessage, prefix);
+    }
+
+    private <T> T section(T value, Supplier<T> fallback) {
+        return value != null ? value : fallback.get();
     }
 
     private String format(String text, String prefix) {

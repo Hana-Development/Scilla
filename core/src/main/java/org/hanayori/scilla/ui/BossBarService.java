@@ -102,7 +102,10 @@ public class BossBarService implements Listener {
             return;
         }
 
-        String template = messageConfig.getNoCleanBossBar();
+        MessageConfig.Scenario scenario = messageConfig.getScenario();
+        String template = scenario != null && scenario.getNoClean() != null
+                ? scenario.getNoClean().getBossBar()
+                : null;
         if (template == null || template.isEmpty()) {
             hideBar(player, noCleanBars);
             return;
@@ -137,7 +140,10 @@ public class BossBarService implements Listener {
             return;
         }
 
-        String template = messageConfig.getDoNotDisturbBossBar();
+        MessageConfig.Scenario scenario = messageConfig.getScenario();
+        String template = scenario != null && scenario.getDoNotDisturb() != null
+                ? scenario.getDoNotDisturb().getBossBar()
+                : null;
         if (template == null || template.isEmpty()) {
             hideBar(player, dndBars);
             return;
