@@ -7,6 +7,7 @@ import org.bukkit.entity.Player;
 import org.hanayori.aster.component.Inject;
 import org.hanayori.scilla.game.GameService;
 import org.hanayori.scilla.game.registry.GameRegistry;
+import org.hanayori.scilla.team.Team;
 import org.hanayori.scilla.utils.Message;
 import org.hanayori.scilla.utils.UHCUtils;
 import org.hanayori.scilla.utils.Utilities;
@@ -45,16 +46,25 @@ public class ScatterTask extends AbstractScheduleTask {
         Player player = Bukkit.getPlayer(uuid);
         if (player == null) return;
 
-        Location location = UHCUtils.getTeam(player).getScatterLocation();
+        Team team = UHCUtils.getTeam(player);
+        Location location = team.getScatterLocation();
         if (location == null) {
             World world = Bukkit.getWorld(registry.getUhcWorld());
             if (world == null) return;
 
-            location = gameService.findSafeScatterLocation(
-                    world, gameService.getGame().getSetting().getBorderSize());
+            // Lookup failed before the scatter began: retry until the team has a location.
+            gameService
+                    .findSafeScatterLocation(
+                            world, gameService.getGame().getSetting().getBorderSize())
+                    .thenAccept(team::setScatterLocation);
+            registry.getPlayersToScatter().add(uuid);
+            return;
         }
 
-        player.teleport(location);
-        registry.getPlayersScattered().add(uuid);
+        player.teleportAsync(location).thenAccept(success -> {
+            if (success) {
+                registry.getPlayersScattered().add(uuid);
+            }
+        });
     }
 }

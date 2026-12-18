@@ -47,6 +47,7 @@ import java.time.LocalDate;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ThreadLocalRandom;
 
@@ -261,18 +262,17 @@ public class GameService {
         UHCPlayer.of(player).setSnapshot(snapshot);
     }
 
-    public Location findSafeScatterLocation(World world, int size) {
-        int x;
-        int z;
-        int y;
+    public CompletableFuture<Location> findSafeScatterLocation(World world, int size) {
+        int x = ThreadLocalRandom.current().nextInt(-size + 1, size - 1);
+        int z = ThreadLocalRandom.current().nextInt(-size + 1, size - 1);
 
-        do {
-            x = ThreadLocalRandom.current().nextInt(-size + 1, size - 1);
-            z = ThreadLocalRandom.current().nextInt(-size + 1, size - 1);
-            y = world.getHighestBlockYAt(x, z);
-        } while (y <= 55 || y >= 80);
-
-        return new Location(world, x + 0.5, y + 1, z + 0.5);
+        return world.getChunkAtAsync(x >> 4, z >> 4).thenCompose(chunk -> {
+            int y = world.getHighestBlockYAt(x, z);
+            if (y <= 55 || y >= 80) {
+                return findSafeScatterLocation(world, size);
+            }
+            return CompletableFuture.completedFuture(new Location(world, x + 0.5, y + 1, z + 0.5));
+        });
     }
 
     public void teleportToRandomLocation(Player player, int size) {

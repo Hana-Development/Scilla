@@ -1,8 +1,8 @@
 package org.hanayori.scilla.task;
 
 import lombok.Getter;
+import lombok.extern.slf4j.Slf4j;
 import org.bukkit.Bukkit;
-import org.bukkit.Location;
 import org.bukkit.Sound;
 import org.bukkit.World;
 import org.bukkit.entity.Player;
@@ -26,7 +26,9 @@ import org.hanayori.scilla.utils.UHCUtils;
 import org.hanayori.scilla.utils.Utilities;
 
 import java.util.UUID;
+import java.util.concurrent.CompletableFuture;
 
+@Slf4j
 public class StartTask extends AbstractScheduleTask {
 
     @Inject
@@ -145,35 +147,36 @@ public class StartTask extends AbstractScheduleTask {
                             Utilities.setGameRule(world, "advance_time", false);
                             worldService.unloadUnusedWorld();
 
-                            processPlayersForScattering(world, borderSize);
-                            new ScatterTask().run(false, 15L);
+                            processPlayersForScattering();
+                            findScatterLocations(world, borderSize).whenComplete((ignored, throwable) -> {
+                                if (throwable != null) {
+                                    log.error("Failed to find some scatter locations", throwable);
+                                }
+                                new ScatterTask().run(false, 15L);
+                            });
                         },
                         20L);
     }
 
-    private void processPlayersForScattering(World world, int borderSize) {
+    private void processPlayersForScattering() {
         for (UUID uuid : gameService.getRegistry().getAlivePlayers()) {
             Player player = Bukkit.getPlayer(uuid);
             if (player != null) {
-                handlePlayerScattering(player, world, borderSize);
+                handlePlayerScattering(player);
             }
         }
     }
 
-    private void handlePlayerScattering(Player player, World world, int borderSize) {
+    private void handlePlayerScattering(Player player) {
         if (gameService.getRegistry().isClearChat()) {
             player.sendRichMessage(this.clearChatString);
         }
 
         clearPlayer(player);
 
-        Team team = UHCUtils.getTeam(player);
-
-        if (team == null) {
-            team = assignTeam(player);
+        if (UHCUtils.getTeam(player) == null) {
+            assignTeam(player);
         }
-
-        setScatterLocationIfNeeded(team, world, borderSize);
 
         gameService.getRegistry().getPlayersToScatter().add(player.getUniqueId());
     }
@@ -246,12 +249,15 @@ public class StartTask extends AbstractScheduleTask {
         return UHCUtils.getTeam(player);
     }
 
-    private void setScatterLocationIfNeeded(Team team, World world, int borderSize) {
-        if (team == null) return;
-
-        if (team.getScatterLocation() == null) {
-            Location safeLoc = gameService.findSafeScatterLocation(world, borderSize);
-            team.setScatterLocation(safeLoc);
-        }
+    private CompletableFuture<Void> findScatterLocations(World world, int borderSize) {
+        return CompletableFuture.allOf(gameService.getRegistry().getPlayersToScatter().stream()
+                .map(Bukkit::getPlayer)
+                .map(UHCUtils::getTeam)
+                .filter(team -> team != null && team.getScatterLocation() == null)
+                .distinct()
+                .map(team -> gameService
+                        .findSafeScatterLocation(world, borderSize)
+                        .thenAccept(team::setScatterLocation))
+                .toArray(CompletableFuture[]::new));
     }
 }
