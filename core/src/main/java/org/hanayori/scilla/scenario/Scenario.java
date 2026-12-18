@@ -1,5 +1,7 @@
 package org.hanayori.scilla.scenario;
 
+import lombok.Getter;
+import lombok.Setter;
 import org.bukkit.event.Listener;
 import org.bukkit.inventory.ItemStack;
 import org.jetbrains.annotations.NotNull;
@@ -15,23 +17,10 @@ import java.util.List;
  */
 public abstract class Scenario implements Listener {
 
+    /** Whether this scenario is currently enabled. */
+    @Getter
+    @Setter
     private boolean enabled;
-
-    /**
-     * @return {@code true} if this scenario is currently enabled
-     */
-    public boolean isEnabled() {
-        return this.enabled;
-    }
-
-    /**
-     * Sets the enabled state flag of this scenario.
-     *
-     * @param enabled the new enabled state
-     */
-    public void setEnabled(boolean enabled) {
-        this.enabled = enabled;
-    }
 
     /**
      * @return the display name of this scenario

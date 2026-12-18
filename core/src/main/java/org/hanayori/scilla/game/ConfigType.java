@@ -1,5 +1,7 @@
 package org.hanayori.scilla.game;
 
+import lombok.Getter;
+import lombok.RequiredArgsConstructor;
 import org.bukkit.Material;
 
 import java.util.function.BiConsumer;
@@ -8,6 +10,7 @@ import java.util.function.Function;
 /**
  * Configurable UHC game setting keys.
  */
+@RequiredArgsConstructor
 public enum ConfigType {
     GAME_TYPE(
             Material.NAME_TAG,
@@ -84,35 +87,12 @@ public enum ConfigType {
     INVISIBLE(
             Material.POTION, Boolean.class, (game, val) -> game.setInvisible((boolean) val), GameSetting::isInvisible);
 
+    @Getter
     private final Material material;
+    @Getter
     private final Class<?> expectedType;
     private final BiConsumer<GameSetting, Object> applier;
     private final Function<GameSetting, Object> extractor;
-
-    ConfigType(
-            Material material,
-            Class<?> expectedType,
-            BiConsumer<GameSetting, Object> applier,
-            Function<GameSetting, Object> extractor) {
-        this.material = material;
-        this.expectedType = expectedType;
-        this.applier = applier;
-        this.extractor = extractor;
-    }
-
-    /**
-     * @return the icon material used to represent this setting in menus
-     */
-    public Material getMaterial() {
-        return this.material;
-    }
-
-    /**
-     * @return the Java type expected by {@link #apply(GameSetting, Object)}
-     */
-    public Class<?> getExpectedType() {
-        return this.expectedType;
-    }
 
     /**
      * Applies the given value to the provided game settings.

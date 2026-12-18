@@ -1,5 +1,7 @@
 package org.hanayori.scilla.utils.cooldown;
 
+import lombok.AllArgsConstructor;
+import lombok.Getter;
 import io.papermc.paper.threadedregions.scheduler.ScheduledTask;
 import org.hanayori.aster.schedule.Schedulers;
 import org.jetbrains.annotations.Nullable;
@@ -8,8 +10,10 @@ import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Consumer;
 
+@AllArgsConstructor
 public class Cooldown<T> {
 
+    @Getter
     private final long defaultCooldown;
     private @Nullable Consumer<T> removalListener;
     private final Map<T, Long> expirations = new ConcurrentHashMap<>();
@@ -17,15 +21,6 @@ public class Cooldown<T> {
 
     public Cooldown(long defaultCooldown) {
         this(defaultCooldown, null);
-    }
-
-    public Cooldown(long defaultCooldown, @Nullable Consumer<T> removalListener) {
-        this.defaultCooldown = defaultCooldown;
-        this.removalListener = removalListener;
-    }
-
-    public long getDefaultCooldown() {
-        return defaultCooldown;
     }
 
     public void removalListener(@Nullable Consumer<T> removalListener) {

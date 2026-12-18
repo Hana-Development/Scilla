@@ -43,8 +43,10 @@ public class ScenarioService {
     @Inject
     private TeamService teamService;
 
+    @Getter
     private final List<Scenario> scenarios = new ArrayList<>();
     private final Map<String, Scenario> scenariosByKey = new HashMap<>();
+    @Getter
     private final List<String> scenariosToEnable = new ArrayList<>();
     private final List<Scenario> enabledScenarios = new ArrayList<>();
 
@@ -97,14 +99,6 @@ public class ScenarioService {
 
     public List<Scenario> getEnabledScenarios() {
         return new ArrayList<>(this.enabledScenarios);
-    }
-
-    public List<Scenario> getScenarios() {
-        return this.scenarios;
-    }
-
-    public List<String> getScenariosToEnable() {
-        return this.scenariosToEnable;
     }
 
     public boolean isEnabled(String name) {
