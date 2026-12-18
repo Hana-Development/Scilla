@@ -11,7 +11,6 @@ import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.block.BlockBreakEvent;
 import org.bukkit.inventory.ItemStack;
-import org.bukkit.inventory.PlayerInventory;
 import org.hanayori.aster.component.Inject;
 import org.hanayori.aster.item.ItemBuilder;
 import org.hanayori.aster.schedule.Schedulers;
@@ -65,13 +64,12 @@ public class SkyHighScenario extends Scenario {
     @EventHandler(priority = EventPriority.HIGHEST)
     public void handlePlayerScatter(ScillaPlayerScatterEvent event) {
         Player player = event.getPlayer();
-        PlayerInventory inventory = player.getInventory();
 
-        inventory.addItem(ItemStackUtils.of(Material.BRICK, 64));
-        inventory.addItem(ItemStackUtils.of(Material.BRICK, 64));
-        inventory.addItem(ItemStackUtils.of(Material.SNOW_BLOCK, 32));
-        inventory.addItem(ItemStackUtils.of(Material.PUMPKIN, 16));
-        inventory.addItem(ItemStackUtils.of(Material.DIAMOND_SHOVEL));
+        player.give(ItemStackUtils.of(Material.BRICK, 64));
+        player.give(ItemStackUtils.of(Material.BRICK, 64));
+        player.give(ItemStackUtils.of(Material.SNOW_BLOCK, 32));
+        player.give(ItemStackUtils.of(Material.PUMPKIN, 16));
+        player.give(ItemStackUtils.of(Material.DIAMOND_SHOVEL));
     }
 
     @EventHandler(priority = EventPriority.HIGHEST)

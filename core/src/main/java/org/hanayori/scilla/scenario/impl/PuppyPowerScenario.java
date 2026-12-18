@@ -9,7 +9,6 @@ import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.inventory.ItemStack;
-import org.bukkit.inventory.PlayerInventory;
 
 public class PuppyPowerScenario extends Scenario {
 
@@ -29,10 +28,9 @@ public class PuppyPowerScenario extends Scenario {
     @EventHandler(priority = EventPriority.HIGHEST)
     public void handlePlayerScatter(ScillaPlayerScatterEvent event) {
         Player player = event.getPlayer();
-        PlayerInventory inventory = player.getInventory();
 
-        inventory.addItem(ItemStackUtils.of(Material.ROTTEN_FLESH, 64));
-        inventory.addItem(ItemStackUtils.of(Material.BONE, 64));
-        inventory.addItem(ItemStackUtils.of(Material.WOLF_SPAWN_EGG, 64));
+        player.give(ItemStackUtils.of(Material.ROTTEN_FLESH, 64));
+        player.give(ItemStackUtils.of(Material.BONE, 64));
+        player.give(ItemStackUtils.of(Material.WOLF_SPAWN_EGG, 64));
     }
 }

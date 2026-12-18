@@ -6,7 +6,6 @@ import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.inventory.ItemStack;
-import org.bukkit.inventory.PlayerInventory;
 import org.hanayori.aster.item.ItemBuilder;
 import org.hanayori.scilla.api.event.ScillaPlayerScatterEvent;
 import org.hanayori.scilla.scenario.Scenario;
@@ -30,11 +29,10 @@ public class GoneFishingScenario extends Scenario {
     @EventHandler(priority = EventPriority.HIGHEST)
     public void handlePlayerScatter(ScillaPlayerScatterEvent event) {
         Player player = event.getPlayer();
-        PlayerInventory inventory = player.getInventory();
 
         player.setLevel(20000);
-        inventory.addItem(ItemStackUtils.of(Material.ANVIL, 64));
-        inventory.addItem(ItemBuilder.of(Material.FISHING_ROD)
+        player.give(ItemStackUtils.of(Material.ANVIL, 64));
+        player.give(ItemBuilder.of(Material.FISHING_ROD)
                 .enchant(Enchantment.UNBREAKING, 250)
                 .enchant(Enchantment.LUCK_OF_THE_SEA, 250)
                 .build());

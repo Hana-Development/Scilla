@@ -13,7 +13,6 @@ import org.bukkit.event.EventPriority;
 import org.bukkit.event.block.Action;
 import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.inventory.ItemStack;
-import org.bukkit.inventory.PlayerInventory;
 import org.hanayori.aster.item.ItemBuilder;
 import org.hanayori.scilla.api.event.ScillaPlayerScatterEvent;
 import org.hanayori.scilla.scenario.Scenario;
@@ -69,16 +68,15 @@ public class CreeperPongScenario extends Scenario {
     @EventHandler(priority = EventPriority.HIGHEST)
     public void handlePlayerScatter(ScillaPlayerScatterEvent event) {
         Player player = event.getPlayer();
-        PlayerInventory inventory = player.getInventory();
 
-        inventory.addItem(ItemBuilder.of(Material.CREEPER_SPAWN_EGG)
+        player.give(ItemBuilder.of(Material.CREEPER_SPAWN_EGG)
                 .amount(64)
                 .name("<aqua>Spawn Charged Creeper")
                 .build());
-        inventory.addItem(ItemBuilder.of(Material.STICK)
+        player.give(ItemBuilder.of(Material.STICK)
                 .enchant(Enchantment.KNOCKBACK, 10)
                 .build());
-        inventory.addItem(ItemBuilder.of(Material.FLINT_AND_STEEL)
+        player.give(ItemBuilder.of(Material.FLINT_AND_STEEL)
                 .enchant(Enchantment.UNBREAKING, 10)
                 .build());
     }

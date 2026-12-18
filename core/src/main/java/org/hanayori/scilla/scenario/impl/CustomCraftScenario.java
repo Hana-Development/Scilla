@@ -187,7 +187,7 @@ public class CustomCraftScenario extends Scenario {
                 if (item.isRemoveResult()) return;
 
                 for (int i = 0; i < amount; i++) {
-                    player.getInventory().addItem(calledEvent.getResult());
+                    player.give(calledEvent.getResult());
                 }
 
                 event.setCancelled(true);

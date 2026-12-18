@@ -130,7 +130,7 @@ public class UHCCommand {
             return;
         }
 
-        player.getInventory().addItem(customItemRegistry.createResult(item));
+        player.give(customItemRegistry.createResult(item));
         player.sendRichMessage("<green>You received x1 " + item.getName() + "!");
     }
 

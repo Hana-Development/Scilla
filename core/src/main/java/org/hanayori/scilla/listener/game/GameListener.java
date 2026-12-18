@@ -336,7 +336,7 @@ public class GameListener implements Listener {
         if (event.getCause() == PlayerTeleportEvent.TeleportCause.ENDER_PEARL) {
             if (x > border || z > border) {
                 event.setCancelled(true);
-                player.getInventory().addItem(ItemStackUtils.of(Material.ENDER_PEARL));
+                player.give(ItemStackUtils.of(Material.ENDER_PEARL));
                 player.sendRichMessage(Message.GAME_PEARL_OUTSIDE_BORDER);
                 return;
             }

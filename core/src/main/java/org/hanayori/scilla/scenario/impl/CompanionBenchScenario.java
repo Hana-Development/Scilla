@@ -162,6 +162,6 @@ public class CompanionBenchScenario extends Scenario {
     public void handlePlayerScatter(ScillaPlayerScatterEvent event) {
         Player player = event.getPlayer();
 
-        player.getInventory().addItem(ItemStackUtils.of(Material.CRAFTING_TABLE));
+        player.give(ItemStackUtils.of(Material.CRAFTING_TABLE));
     }
 }

@@ -28,6 +28,6 @@ public class BirdScenario extends Scenario {
     @EventHandler(priority = EventPriority.HIGHEST)
     public void handleScatter(ScillaPlayerScatterEvent event) {
         Player player = event.getPlayer();
-        player.getInventory().addItem(ItemStackUtils.of(Material.ELYTRA));
+        player.give(ItemStackUtils.of(Material.ELYTRA));
     }
 }

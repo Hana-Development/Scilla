@@ -53,7 +53,7 @@ public class TrackerScenario extends Scenario {
         uuids.forEach(uuid -> {
             Player player = Bukkit.getPlayer(uuid);
             if (player != null) {
-                player.getInventory().addItem(ItemStackUtils.of(Material.COMPASS));
+                player.give(ItemStackUtils.of(Material.COMPASS));
             }
         });
 

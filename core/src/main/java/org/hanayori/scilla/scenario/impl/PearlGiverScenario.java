@@ -38,7 +38,7 @@ public class PearlGiverScenario extends Scenario {
     public void handlePlayerScatter(ScillaPlayerScatterEvent event) {
         Player player = event.getPlayer();
 
-        player.getInventory().addItem(ItemStackUtils.of(Material.ENDER_PEARL, 3));
+        player.give(ItemStackUtils.of(Material.ENDER_PEARL, 3));
     }
 
     @EventHandler
@@ -46,7 +46,7 @@ public class PearlGiverScenario extends Scenario {
         gameService.getRegistry().getAlivePlayers().forEach(uuid -> {
             Player player = Bukkit.getPlayer(uuid);
             if (player != null) {
-                player.getInventory().addItem(ItemStackUtils.of(Material.ENDER_PEARL));
+                player.give(ItemStackUtils.of(Material.ENDER_PEARL));
             }
         });
     }
