@@ -93,7 +93,7 @@ public class GameListener implements Listener {
         if (shouldRemove) {
             event.setCancelled(true);
             PlayerUtils.setItemInHand(player, null);
-            player.sendRichMessage("<red>This potion is not allowed!");
+            player.sendRichMessage(Message.GAME_POTION_NOT_ALLOWED);
         }
     }
 
@@ -181,8 +181,7 @@ public class GameListener implements Listener {
                     }
 
                     event.setCancelled(true);
-                    player.sendRichMessage(
-                            "<red>You are not allowed to place or fire in grace period to prevent iPvP.");
+                    player.sendRichMessage(Message.GAME_IPVP_FIRE_BLOCKED);
                     UHCUtils.sendAlert("<red>" + player.getName() + " try to iPvP " + target.getName() + "!");
                     return;
                 }
@@ -203,8 +202,7 @@ public class GameListener implements Listener {
                     if (!UHCUtils.isAlive(target.getUniqueId())) return;
 
                     event.setCancelled(true);
-                    player.sendRichMessage(
-                            "<red>You are not allowed to place lava or fire in grace period to prevent iPvP.");
+                    player.sendRichMessage(Message.GAME_IPVP_LAVA_BLOCKED);
                     UHCUtils.sendAlert("<red>" + player.getName() + " try to iPvP " + target.getName() + "!");
                 }
             }
@@ -277,7 +275,7 @@ public class GameListener implements Listener {
         Player player = event.getPlayer();
         if (event.getCause() == PlayerTeleportEvent.TeleportCause.END_PORTAL) {
             event.setCancelled(true);
-            player.sendRichMessage("<red>The end is disabled.");
+            player.sendRichMessage(Message.GAME_END_DISABLED);
             return;
         }
 
@@ -288,7 +286,7 @@ public class GameListener implements Listener {
         String uhcNether = registry.getNetherWorld();
         if (!setting.isNether()) {
             event.setCancelled(true);
-            player.sendRichMessage("<red>Nether is currently disabled!");
+            player.sendRichMessage(Message.GAME_NETHER_DISABLED);
             return;
         }
 
@@ -296,13 +294,13 @@ public class GameListener implements Listener {
         if (gameTask != null && gameTask.getSeconds() < netherTime) {
             event.setCancelled(true);
             player.sendRichMessage(
-                    "<red>You can't access the nether before " + setting.getNetherTime() + " minute(s).");
+                    Message.GAME_NETHER_TIME_LOCKED.replace("<time>", String.valueOf(setting.getNetherTime())));
             return;
         }
 
         if (setting.getBorderSize() <= 500) {
             event.setCancelled(true);
-            player.sendRichMessage("<red>You can't access the nether after the border shrinks to 500x500.");
+            player.sendRichMessage(Message.GAME_NETHER_BORDER_LOCKED);
             return;
         }
 
@@ -339,7 +337,7 @@ public class GameListener implements Listener {
             if (x > border || z > border) {
                 event.setCancelled(true);
                 player.getInventory().addItem(ItemStackUtils.of(Material.ENDER_PEARL));
-                player.sendRichMessage("<red>You can't pearl outside the border.");
+                player.sendRichMessage(Message.GAME_PEARL_OUTSIDE_BORDER);
                 return;
             }
 
@@ -351,11 +349,11 @@ public class GameListener implements Listener {
         } else if (!UHCUtils.isAlive(player.getUniqueId()) && !player.hasPermission(Permission.SPECTATE_BYPASS)) {
             if (to.getWorld() != null && to.getWorld().getEnvironment() == World.Environment.NETHER) {
                 event.setCancelled(true);
-                player.sendRichMessage("<red>You can't access the nether as a spectator.");
+                player.sendRichMessage(Message.GAME_SPECTATOR_NETHER_BLOCKED);
             } else if (x > 100 || z > 100) {
                 event.setCancelled(true);
                 player.teleport(UHCUtils.getCenter());
-                player.sendRichMessage("<red>You may only spectate 100x100 blocks!");
+                player.sendRichMessage(Message.GAME_SPECTATOR_BOUND_LIMIT);
             }
         }
     }

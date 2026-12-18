@@ -30,7 +30,7 @@ public class RebootTask extends AbstractScheduleTask {
                 if (getSeconds() == 5) {
                     Schedulers.getGlobalScheduler()
                             .run(() -> Bukkit.getOnlinePlayers()
-                                    .forEach(player -> player.kick(TextUtil.colorize("<red>The game has been ended!"))));
+                                    .forEach(player -> player.kick(TextUtil.colorize(Message.GAME_END_KICK))));
                 }
             }
         };

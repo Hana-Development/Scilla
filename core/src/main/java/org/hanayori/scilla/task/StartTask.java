@@ -111,7 +111,7 @@ public class StartTask extends AbstractScheduleTask {
         remove();
         gameService.getRegistry().setStartTask(null);
         PlayerUtils.playSound(Sound.UI_BUTTON_CLICK);
-        Utilities.broadcast("<red>The countdown time has been cancelled.");
+        Utilities.broadcast(Message.SCHEDULE_CANCELLED);
 
         if (autoStart.getAnnounce().isEnabled()) {
             new AnnounceTask().run(true, 20L);

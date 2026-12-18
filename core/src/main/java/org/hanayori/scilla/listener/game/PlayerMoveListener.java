@@ -8,6 +8,7 @@ import org.hanayori.aster.movement.MovementListener;
 import org.hanayori.scilla.game.GameService;
 import org.hanayori.scilla.game.GameState;
 import org.hanayori.scilla.game.registry.GameRegistry;
+import org.hanayori.scilla.utils.Message;
 import org.hanayori.scilla.utils.Permission;
 import org.hanayori.scilla.utils.UHCUtils;
 import org.jetbrains.annotations.NotNull;
@@ -36,7 +37,7 @@ public class PlayerMoveListener implements MovementListener {
         if (!UHCUtils.isAlive(player.getUniqueId()) && !player.hasPermission(Permission.SPECTATE_BYPASS)) {
             player.setSpectatorTarget(null);
             player.teleport(from);
-            player.sendRichMessage("<red>You may only spectate within a 100x100 blocks area!");
+            player.sendRichMessage(Message.GAME_SPECTATOR_BOUND_LIMIT);
         }
     }
 }

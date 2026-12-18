@@ -109,8 +109,7 @@ public class GameSetting {
             List<Team> teamsToDisband = new ArrayList<>();
             teamService.getTeams().forEach((id, team) -> {
                 if (team.getMembers(false).size() > size) {
-                    team.sendMessage(
-                            "<red>The max team size has been change to lower than your currently team size so your team has been disbanded.");
+                    team.sendMessage(Message.TEAM_DISBANDED_MAX_SIZE);
                     teamsToDisband.add(team);
                 }
             });

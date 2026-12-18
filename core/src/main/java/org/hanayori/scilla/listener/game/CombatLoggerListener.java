@@ -25,6 +25,7 @@ import org.hanayori.scilla.scenario.ScenarioService;
 import org.hanayori.scilla.team.Team;
 import org.hanayori.scilla.profile.ProfileService;
 import org.hanayori.scilla.game.Snapshot;
+import org.hanayori.scilla.utils.Message;
 import org.hanayori.scilla.utils.UHCUtils;
 import org.hanayori.scilla.utils.Utilities;
 import org.hanayori.scilla.utils.EloUtils;
@@ -180,9 +181,11 @@ public class CombatLoggerListener implements Listener {
         int dyingKills = playerMeta.getGameKills();
         int killerKills = UHCUtils.getGameKills(killer);
 
-        Utilities.broadcast(String.format(
-                "<gray>(Combat-Logger) <red>%s <gray>[<red>%d<gray>]<#607B89> was slain by <green>%s <gray>[<green>%d<gray>]",
-                dyingProfile.getName(), dyingKills, killerProfile.getName(), killerKills));
+        Utilities.broadcast(Message.GAME_COMBAT_LOGGER_DEATH
+                .replace("<player>", dyingProfile.getName())
+                .replace("<player_kills>", String.valueOf(dyingKills))
+                .replace("<killer>", killerProfile.getName())
+                .replace("<killer_kills>", String.valueOf(killerKills)));
     }
 
     private void finalizeDeath(GameRegistry registry, Snapshot snapshot, UUID entityId, Profile dyingProfile) {

@@ -36,6 +36,7 @@ import org.hanayori.scilla.ui.TabProvider;
 import org.hanayori.scilla.profile.ProfileService;
 import org.hanayori.scilla.task.AnnounceTask;
 import org.hanayori.scilla.utils.GoldenHead;
+import org.hanayori.scilla.utils.Message;
 import org.hanayori.scilla.utils.PlayerUtils;
 import org.hanayori.scilla.utils.UHCUtils;
 import org.hanayori.scilla.utils.Utilities;
@@ -310,7 +311,7 @@ public class GameService {
         });
         this.registry.setFinalHealHappened(true);
         PlayerUtils.playSound(Sound.ENTITY_EXPERIENCE_ORB_PICKUP);
-        Utilities.broadcast("<#74D2ED>All players have been healed.");
+        Utilities.broadcast(Message.GAME_FINAL_HEAL);
 
         Schedulers.getGlobalScheduler()
                 .run(() -> Bukkit.getPluginManager().callEvent(new ScillaFinalHealEvent()));
@@ -320,11 +321,11 @@ public class GameService {
         this.registry.setPvpEnabled(true);
 
         PlayerUtils.playSound(Sound.ENTITY_EXPERIENCE_ORB_PICKUP);
-        Utilities.broadcast("<#74D2ED>PvP is now enabled.");
+        Utilities.broadcast(Message.GAME_PVP_ENABLED);
 
         if (!this.game.getSetting().isChatBeforePvp() && this.registry.isChatMuted()) {
             this.registry.setChatMuted(false);
-            Utilities.broadcast("<green>The chat is now un-muted!");
+            Utilities.broadcast(Message.GAME_CHAT_UNMUTED);
         }
 
         Schedulers.getGlobalScheduler()
@@ -353,7 +354,7 @@ public class GameService {
         }
         profile.getStats(StatType.DEATHS).increase();
 
-        Utilities.broadcast(profile.getName() + " has died");
+        Utilities.broadcast(Message.GAME_DISQUALIFY_DEATH.replace("<player>", profile.getName()));
         checkWinner();
     }
 }

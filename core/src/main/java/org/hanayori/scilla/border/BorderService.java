@@ -232,7 +232,7 @@ public class BorderService implements Listener {
             } else if (size == 100 && !scenarioService.isEnabled("Permanight")) {
                 world.setTime(1000);
                 Utilities.setGameRule(world, "advance_time", false);
-                Utilities.broadcast("<#74D2ED>Permanently Day <#607B89>has been enabled!");
+                Utilities.broadcast(Message.BORDER_PERMANENT_DAY);
             } else if (size == lastBorderSize
                     && gameService.getGame().getSetting().isLastBorderFlat()) {
                 createFlatGround(world, lastBorderSize);

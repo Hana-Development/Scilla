@@ -32,6 +32,7 @@ import org.hanayori.scilla.profile.ProfileService;
 import org.hanayori.scilla.task.BorderTask;
 import org.hanayori.scilla.task.GameTask;
 import org.hanayori.scilla.task.RebootTask;
+import org.hanayori.scilla.utils.Message;
 import org.hanayori.scilla.utils.PlayerUtils;
 import org.hanayori.scilla.utils.UHCUtils;
 import org.hanayori.scilla.utils.Utilities;
@@ -155,9 +156,7 @@ public class Game {
             }
         });
 
-        String message = "<green>Congratulations to <#74D2ED>"
-                + String.join(", ", winnerNames)
-                + "<green> for winning this UHC game!";
+        String message = Message.GAME_WIN.replace("<winners>", String.join(", ", winnerNames));
         Utilities.broadcast(message);
 
         RebootTask rebootTask = new RebootTask();
