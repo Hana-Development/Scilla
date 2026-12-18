@@ -64,6 +64,13 @@ public class ScillaChunkGenerator extends ChunkGenerator {
         }
     }
 
+    @Override
+    public void generateCaves(WorldInfo worldInfo, Random random, int chunkX, int chunkZ, ChunkData chunkData) {
+        if (terrainReplacer != null) {
+            terrainReplacer.drainCaves(worldInfo, chunkX, chunkZ, chunkData);
+        }
+    }
+
     public boolean hasTerrainReplacer() {
         return terrainReplacer != null;
     }

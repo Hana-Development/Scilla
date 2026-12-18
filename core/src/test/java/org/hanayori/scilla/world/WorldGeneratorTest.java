@@ -3,10 +3,13 @@ package org.hanayori.scilla.world;
 import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
 import org.bukkit.World;
+import org.bukkit.generator.ChunkGenerator;
 import org.bukkit.util.noise.SimplexOctaveGenerator;
 import org.hanayori.scilla.config.impl.WorldConfig;
 import org.junit.jupiter.api.Test;
 
+import java.lang.reflect.Proxy;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -102,6 +105,39 @@ class WorldGeneratorTest {
         assertTrue(deepElevation >= 0 && deepElevation <= 5);
         int centerElevation = OceanTerrainReplacer.computeExtraElevation(noise, 40, -30, 25, true);
         assertTrue(centerElevation >= 0 && centerElevation <= 4);
+    }
+
+    @Test
+    void drainsCaveWaterInsideCenterRangeAndKeepsLava() {
+        Map<List<Object>, Material> blocks = new HashMap<>(Map.of(
+                List.of(3, -20, 5), Material.WATER, // x = 99, inside the range
+                List.of(3, -21, 5), Material.LAVA,
+                List.of(5, -20, 5), Material.WATER)); // x = 101, outside the range
+        ChunkGenerator.ChunkData chunk = (ChunkGenerator.ChunkData) Proxy.newProxyInstance(
+                WorldGeneratorTest.class.getClassLoader(),
+                new Class<?>[] {ChunkGenerator.ChunkData.class},
+                (self, method, args) -> switch (method.getName()) {
+                    case "getMinHeight" -> -64;
+                    case "getType" -> blocks.getOrDefault(List.of(args), Material.STONE);
+                    case "setBlock" -> {
+                        blocks.put(List.of(args[0], args[1], args[2]), (Material) args[3]);
+                        yield null;
+                    }
+                    default -> throw new UnsupportedOperationException(method.getName());
+                });
+
+        new OceanTerrainReplacer(true, 100, false, null).drainWater(6, 0, chunk);
+
+        assertEquals(Map.of(
+                List.of(3, -20, 5), Material.CAVE_AIR,
+                List.of(3, -21, 5), Material.LAVA,
+                List.of(5, -20, 5), Material.WATER), blocks);
+    }
+
+    @Test
+    void detectsAquaticBiomesUpToOneChunkAway() {
+        assertTrue(OceanTerrainReplacer.isNearAquaticBiome(0, 0, (x, z) -> x < 0 ? "ocean" : "plains"));
+        assertFalse(OceanTerrainReplacer.isNearAquaticBiome(1, 0, (x, z) -> x < 0 ? "ocean" : "plains"));
     }
 
     @Test

@@ -3,6 +3,7 @@ package org.hanayori.scilla.world;
 import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
 import org.bukkit.block.Biome;
+import org.bukkit.generator.BiomeProvider;
 import org.bukkit.generator.ChunkGenerator;
 import org.bukkit.generator.WorldInfo;
 import org.bukkit.util.noise.SimplexOctaveGenerator;
@@ -13,6 +14,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.BiFunction;
 
 public class OceanTerrainReplacer {
 
@@ -117,7 +119,7 @@ public class OceanTerrainReplacer {
                     continue;
                 }
 
-                // Only fill open surface water at sea level (leave underground flooded caves intact)
+                // Only fill open surface water at sea level (flooded caves are handled by drainCaves)
                 if (chunkData.getType(dx, SEA_LEVEL, dz) != Material.WATER
                         || !isAir(chunkData.getType(dx, SEA_LEVEL + 1, dz))) {
                     continue;
@@ -145,6 +147,56 @@ public class OceanTerrainReplacer {
                 chunkData.setRegion(dx, floorY + 1, dz, dx + 1, topY + 1, dz + 1, Material.STONE);
             }
         }
+    }
+
+    /**
+     * Removes the water that vanilla puts in caves below an ocean. Must run after the vanilla carvers,
+     * because they flood the caves they carve as well.
+     */
+    public void drainCaves(
+            WorldInfo worldInfo, int chunkX, int chunkZ, ChunkGenerator.ChunkData chunkData) {
+        boolean chunkInCenter = centerDryLand && isChunkInRange(chunkX, chunkZ, centerRange);
+        if (!chunkInCenter && !replaceAllSurfaceWater) {
+            return;
+        }
+        BiomeProvider vanilla = worldInfo.vanillaBiomeProvider();
+        if (isNearAquaticBiome(chunkX, chunkZ,
+                (x, z) -> vanilla.getBiome(worldInfo, x, SEA_LEVEL, z).getKey().getKey())) {
+            drainWater(chunkX, chunkZ, chunkData);
+        }
+    }
+
+    void drainWater(int chunkX, int chunkZ, ChunkGenerator.ChunkData chunkData) {
+        int baseX = chunkX << 4;
+        int baseZ = chunkZ << 4;
+        int minY = chunkData.getMinHeight();
+
+        for (int dx = 0; dx < 16; dx++) {
+            for (int dz = 0; dz < 16; dz++) {
+                if (!replaceAllSurfaceWater
+                        && (Math.abs(baseX + dx) > centerRange || Math.abs(baseZ + dz) > centerRange)) {
+                    continue;
+                }
+                for (int y = minY; y <= SEA_LEVEL; y++) {
+                    if (chunkData.getType(dx, y, dz) == Material.WATER) {
+                        chunkData.setBlock(dx, y, dz, Material.CAVE_AIR);
+                    }
+                }
+            }
+        }
+    }
+
+    // Vanilla decides cave flooding per 16-block cell, so ocean water reaches slightly past the coast.
+    static boolean isNearAquaticBiome(
+            int chunkX, int chunkZ, BiFunction<Integer, Integer, String> biomeKeyAt) {
+        for (int dx = -16; dx <= 32; dx += 8) {
+            for (int dz = -16; dz <= 32; dz += 8) {
+                if (isAquaticBiomeKey(biomeKeyAt.apply((chunkX << 4) + dx, (chunkZ << 4) + dz))) {
+                    return true;
+                }
+            }
+        }
+        return false;
     }
 
     private SimplexOctaveGenerator getNoise(long seed) {
