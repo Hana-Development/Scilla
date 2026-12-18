@@ -5,6 +5,7 @@ import io.papermc.paper.threadedregions.scheduler.ScheduledTask;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import lombok.Setter;
+import lombok.extern.slf4j.Slf4j;
 import org.bukkit.Bukkit;
 import org.bukkit.Chunk;
 import org.bukkit.Location;
@@ -60,6 +61,7 @@ import java.util.concurrent.atomic.AtomicReference;
 @Getter
 @Service
 @RequiredArgsConstructor
+@Slf4j
 public class BorderService implements Listener {
 
     static final double WORLD_BORDER_CENTER = 0.5;
@@ -213,14 +215,14 @@ public class BorderService implements Listener {
 
     private void shrinkBorder(World world, int size) {
         String worldName = world.getName();
-        int lastBorderSize = allowedBorderSizes[0];
         int netherBorderSize = 500;
 
         Schedulers.getGlobalScheduler().run(() -> {
             if (world.getEnvironment() != World.Environment.NORMAL) return;
 
-            shrinkBorder(worldName, size, getBorderHeight());
             gameService.getGame().getSetting().setBorderSize(size);
+            Schedulers.getGlobalScheduler().runLater(() -> setWorldBorder(worldName, size), 20L);
+            Bukkit.getPluginManager().callEvent(new ScillaBorderShrunkEvent(size, world));
 
             if (size == netherBorderSize) {
                 World nether = Bukkit.getWorld(gameService.getRegistry().getNetherWorld());
@@ -237,30 +239,37 @@ public class BorderService implements Listener {
                 world.setTime(1000);
                 Utilities.setGameRule(world, "advance_time", false);
                 Utilities.broadcast(Message.BORDER_PERMANENT_DAY);
-            } else if (size == lastBorderSize
+            } else if (size == allowedBorderSizes[0]
                     && gameService.getGame().getSetting().isLastBorderFlat()) {
-                createFlatGround(world, lastBorderSize);
-                gameService.getRegistry().getAlivePlayers().stream()
-                        .map(Bukkit::getPlayer)
-                        .filter(Objects::nonNull)
-                        .filter(player -> player.getLocation().getBlockY() >= 60 && isInBorder(player, size))
-                        .forEach(player -> {
-                            Location location = player.getLocation();
-                            int highestY =
-                                    player.getWorld().getHighestBlockYAt(location.getBlockX(), location.getBlockZ());
-                            Location target = location.clone();
-                            target.setY(highestY);
-                            player.teleport(target);
-                        });
-
                 gameService.getRegistry().setCanShrink(false);
+                flattenLastBorder(world, size);
+                return;
             }
 
-            Schedulers.getGlobalScheduler().runLater(() -> setWorldBorder(worldName, size), 20L);
-
-            Bukkit.getPluginManager().callEvent(new ScillaBorderShrunkEvent(size, world));
+            shrinkBorder(worldName, size, getBorderHeight());
             checkBorder(size, world, size <= randomTeleport);
         });
+    }
+
+    private void flattenLastBorder(World world, int size) {
+        world.getChunksAtAsync(-size >> 4, -size >> 4, size >> 4, size >> 4, false,
+                () -> Schedulers.getGlobalScheduler().run(() -> {
+                    createFlatGround(world, size);
+                    gameService.getRegistry().getAlivePlayers().stream()
+                            .map(Bukkit::getPlayer)
+                            .filter(Objects::nonNull)
+                            .filter(player -> player.getLocation().getBlockY() >= 60 && isInBorder(player, size))
+                            .forEach(player -> {
+                                Location target = player.getLocation();
+                                target.setY(player.getWorld()
+                                        .getHighestBlockYAt(target.getBlockX(), target.getBlockZ()));
+                                player.teleport(target);
+                            });
+
+                    // After the ground: flattening clears the border columns too, so it would erase the wall.
+                    shrinkBorder(world.getName(), size, getBorderHeight());
+                    checkBorder(size, world, size <= randomTeleport);
+                }));
     }
 
     public void setWorldBorder(String worldName, int radius) {
@@ -488,10 +497,7 @@ public class BorderService implements Listener {
 
                 int x = ThreadLocalRandom.current().nextInt(minCoord, maxCoord);
                 int z = ThreadLocalRandom.current().nextInt(minCoord, maxCoord);
-                int y = world.getHighestBlockYAt(x, z);
-                Location location = new Location(world, x, y + 2, z);
-
-                outsideEntities.forEach(entity -> teleportAndResetFallDistance(entity, location.clone()));
+                teleportAboveGround(outsideEntities, world, x, z);
             }
         } else {
             registry.getAlivePlayers().stream()
@@ -499,8 +505,10 @@ public class BorderService implements Listener {
                     .filter(Objects::nonNull)
                     .filter(entity -> !isInBorder(entity, size))
                     .forEach(entity -> {
-                        Location loc = findLocation(entity, size).add(0, 2, 0);
-                        teleportAndResetFallDistance(entity, loc);
+                        Location loc = entity.getLocation();
+                        int x = Math.clamp(loc.getBlockX(), -size + 3, size - 3);
+                        int z = Math.clamp(loc.getBlockZ(), -size + 3, size - 3);
+                        teleportAboveGround(List.of(entity), entity.getWorld(), x, z);
                     });
         }
     }
@@ -515,29 +523,17 @@ public class BorderService implements Listener {
         return logger != null ? logger.getSpawnedEntity() : null;
     }
 
-    private void teleportAndResetFallDistance(LivingEntity entity, Location location) {
-        if (entity != null && location != null) {
-            entity.teleport(location);
-            entity.setFallDistance(0);
-        }
-    }
-
-    private Location findLocation(LivingEntity entity, int size) {
-        if (entity == null) {
-            return null;
-        }
-
-        Location loc = entity.getLocation();
-        World world = loc.getWorld();
-        if (world == null) {
-            return loc;
-        }
-
-        int x = Math.clamp(loc.getBlockX(), -size + 3, size - 3);
-        int z = Math.clamp(loc.getBlockZ(), -size + 3, size - 3);
-        int y = world.getHighestBlockYAt(x, z);
-
-        return new Location(world, x, y, z);
+    private void teleportAboveGround(List<LivingEntity> entities, World world, int x, int z) {
+        world.getChunkAtAsync(x >> 4, z >> 4)
+                .thenAccept(chunk -> {
+                    Location location = new Location(world, x, world.getHighestBlockYAt(x, z) + 2, z);
+                    entities.forEach(entity -> entity.teleportAsync(location.clone())
+                            .thenRun(() -> entity.setFallDistance(0)));
+                })
+                .exceptionally(throwable -> {
+                    log.error("Failed to move entities inside the border at {}, {}", x, z, throwable);
+                    return null;
+                });
     }
 
     public void shrinkBorder(String worldName, int radius, int blocksHigh) {
