@@ -25,7 +25,7 @@ import org.hanayori.scilla.scenario.ScenarioService;
 import org.hanayori.scilla.team.Team;
 import org.hanayori.scilla.profile.ProfileService;
 import org.hanayori.scilla.game.Snapshot;
-import org.hanayori.scilla.utils.Message;
+import org.hanayori.scilla.utils.DeathMessageFormatter;
 import org.hanayori.scilla.utils.UHCUtils;
 import org.hanayori.scilla.utils.Utilities;
 import org.hanayori.scilla.utils.EloUtils;
@@ -119,16 +119,24 @@ public class CombatLoggerListener implements Listener {
 
         clearLoggerInventory(playerUuid);
 
-        Player killer = Objects.requireNonNull(event.getEntity().getKiller(), "Killer is null");
-
-        Profile killerProfile = profileService.getProfile(killer.getUniqueId());
+        Player killer = event.getEntity().getKiller();
         Profile dyingProfile = profileService.getProfile(playerUuid);
-
-        updateKillsAndTeams(killer);
         Snapshot snapshot = updateSnapshotLocation(logger, playerMeta);
 
-        updateElo(killerProfile, dyingProfile);
-        broadcastCombatLoggerDeath(killerProfile, dyingProfile, playerMeta, killer);
+        if (killer != null) {
+            Profile killerProfile = profileService.getProfile(killer.getUniqueId());
+            updateKillsAndTeams(killer);
+            updateElo(killerProfile, dyingProfile);
+            Utilities.broadcast(DeathMessageFormatter.formatCombatLoggerKill(
+                    dyingProfile.getName(),
+                    playerMeta.getGameKills(),
+                    killerProfile.getName(),
+                    UHCUtils.getGameKills(killer)));
+        } else {
+            updateEloNoKiller(dyingProfile);
+            Utilities.broadcast(DeathMessageFormatter.formatCombatLoggerDeath(
+                    dyingProfile.getName(), playerMeta.getGameKills()));
+        }
 
         logger.dropInventory();
         scenarioService.dropScenarioItems(logger.getSpawnedEntity().getLocation());
@@ -176,16 +184,11 @@ public class CombatLoggerListener implements Listener {
         dyingProfile.getStats(StatType.ELO).setAmount(newDyingElo);
     }
 
-    private void broadcastCombatLoggerDeath(
-            Profile killerProfile, Profile dyingProfile, UHCPlayer playerMeta, Player killer) {
-        int dyingKills = playerMeta.getGameKills();
-        int killerKills = UHCUtils.getGameKills(killer);
-
-        Utilities.broadcast(Message.GAME_COMBAT_LOGGER_DEATH
-                .replace("<player>", dyingProfile.getName())
-                .replace("<player_kills>", String.valueOf(dyingKills))
-                .replace("<killer>", killerProfile.getName())
-                .replace("<killer_kills>", String.valueOf(killerKills)));
+    private void updateEloNoKiller(Profile dyingProfile) {
+        int dyingElo = dyingProfile.getStats(StatType.ELO).getAmount();
+        int newDyingElo = EloUtils.getNewRating(dyingElo / 2, 1000, false);
+        dyingProfile.getStats(StatType.DEATHS).increase();
+        dyingProfile.getStats(StatType.ELO).setAmount(newDyingElo);
     }
 
     private void finalizeDeath(GameRegistry registry, Snapshot snapshot, UUID entityId, Profile dyingProfile) {

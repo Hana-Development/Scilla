@@ -1,8 +1,6 @@
 package org.hanayori.scilla.listener.game;
 
 import org.hanayori.scilla.game.UHCPlayer;
-import net.kyori.adventure.text.Component;
-import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
 import org.bukkit.Bukkit;
 import org.bukkit.GameMode;
 import org.bukkit.Location;
@@ -26,6 +24,7 @@ import org.hanayori.scilla.team.Team;
 import org.hanayori.scilla.team.TeamService;
 import org.hanayori.scilla.config.impl.MainConfig;
 import org.hanayori.scilla.profile.ProfileService;
+import org.hanayori.scilla.utils.DeathMessageFormatter;
 import org.hanayori.scilla.utils.PlayerUtils;
 import org.hanayori.aster.util.text.TextUtil;
 import org.hanayori.scilla.utils.UHCUtils;
@@ -99,29 +98,16 @@ public class PlayerDeathListener implements Listener {
 
     private void handleDeathMessageAndElo(
             PlayerDeathEvent event, Player player, Profile profile, Player killer, Profile killerProfile) {
-        Component deathComponent = event.deathMessage();
-        String originalMessage = deathComponent == null
-                ? null
-                : PlainTextComponentSerializer.plainText().serialize(deathComponent);
-        String deathMessage = originalMessage != null ? originalMessage : player.getName() + " died";
-
         UHCPlayer metadata = UHCPlayer.of(player);
+        int victimKills = UHCUtils.getGameKills(player);
 
         if (killerProfile != null) {
             UHCUtils.increaseGameKills(killer);
             killerProfile.getStats(StatType.KILLS).increase();
 
-            event.deathMessage(TextUtil.colorize(
-                    deathMessage
-                                    .replace(
-                                            player.getName(),
-                                            "<red>" + player.getName() + "<gray>[<red>"
-                                                    + UHCUtils.getGameKills(player) + "<gray>]<#607B89>")
-                                    .replace(
-                                            killer.getName(),
-                                            "<green>" + killer.getName() + "<gray>[<green>"
-                                                    + UHCUtils.getGameKills(killer) + "<gray>]<#607B89>")
-                            + "<reset>"));
+            String deathMessage = DeathMessageFormatter.formatPlayerDeath(
+                    player, victimKills, killer, UHCUtils.getGameKills(killer));
+            event.deathMessage(TextUtil.colorize(deathMessage + "<reset>"));
 
             if (gameService.getGame().getSetting().getTeamSize() > 1) {
                 Team killerTeam = UHCUtils.getTeam(killer);
@@ -132,11 +118,8 @@ public class PlayerDeathListener implements Listener {
 
             updateElo(profile, killerProfile, metadata);
         } else {
-            event.deathMessage(TextUtil.colorize(
-                    deathMessage.replace(
-                            player.getName(),
-                            "<red>" + player.getName() + "<gray>[<red>" + UHCUtils.getGameKills(player)
-                                    + "<gray>]<#607B89>")));
+            String deathMessage = DeathMessageFormatter.formatPlayerDeath(player, victimKills, null, 0);
+            event.deathMessage(TextUtil.colorize(deathMessage + "<reset>"));
 
             updateEloNoKiller(profile, metadata);
         }

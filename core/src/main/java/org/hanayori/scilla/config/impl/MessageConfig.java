@@ -20,6 +20,7 @@ public final class MessageConfig extends ConfigFile {
     private Schedule schedule = new Schedule();
     private Host host = new Host();
     private Game game = new Game();
+    private Death death = new Death();
     private LateScatter lateScatter = new LateScatter();
     private ReScatter reScatter = new ReScatter();
     private Respawn respawn = new Respawn();
@@ -93,9 +94,7 @@ public final class MessageConfig extends ConfigFile {
         private String finalHeal = "<#74D2ED>All players have been healed.";
         private String pvpEnabled = "<#74D2ED>PvP is now enabled.";
         private String chatUnmuted = "<green>The chat is now un-muted!";
-        private String disqualifyDeath = "<player> has died";
         private String endKick = "<red>The game has been ended!";
-        private String combatLoggerDeath = "<gray>(Combat-Logger) <red><player> <gray>[<red><player_kills><gray>]<#607B89> was slain by <green><killer> <gray>[<green><killer_kills><gray>]";
         private String potionNotAllowed = "<red>This potion is not allowed!";
         private String ipvpFireBlocked = "<red>You are not allowed to place or fire in grace period to prevent iPvP.";
         private String ipvpLavaBlocked = "<red>You are not allowed to place lava or fire in grace period to prevent iPvP.";
@@ -107,6 +106,46 @@ public final class MessageConfig extends ConfigFile {
         private String spectatorNetherBlocked = "<red>You can't access the nether as a spectator.";
         private String spectatorBoundLimit = "<red>You may only spectate within a 100x100 blocks area!";
         private String bedBombDisabled = "<prefix> <red>Bed Bomb is currently disabled.";
+    }
+
+    @Getter
+    public static class Death {
+
+        private String playerKill = "<prefix> <white><head:<player>><red><player>[<player_kills>] was slain by <white><head:<killer>><red><killer>[<killer_kills>].";
+        private String playerKillProjectile = "<prefix> <white><head:<player>><red><player>[<player_kills>] was shot by <white><head:<killer>><red><killer>[<killer_kills>] (<distance>m).";
+        private String playerKillFall = "<prefix> <white><head:<player>><red><player>[<player_kills>] was knocked off a cliff by <white><head:<killer>><red><killer>[<killer_kills>].";
+        private String playerKillExplosion = "<prefix> <white><head:<player>><red><player>[<player_kills>] was blown up by <white><head:<killer>><red><killer>[<killer_kills>].";
+        private String playerKillMagic = "<prefix> <white><head:<player>><red><player>[<player_kills>] was killed by <white><head:<killer>><red><killer>[<killer_kills>] using magic.";
+        private String playerKillVoid = "<prefix> <white><head:<player>><red><player>[<player_kills>] didn't want to live in the same world as <white><head:<killer>><red><killer>[<killer_kills>].";
+        private String playerKillLava = "<prefix> <white><head:<player>><red><player>[<player_kills>] tried to swim in lava to escape <white><head:<killer>><red><killer>[<killer_kills>].";
+        private String playerKillFire = "<prefix> <white><head:<player>><red><player>[<player_kills>] was burnt to a crisp whilst fighting <white><head:<killer>><red><killer>[<killer_kills>].";
+        private String playerKillDrown = "<prefix> <white><head:<player>><red><player>[<player_kills>] drowned whilst trying to escape <white><head:<killer>><red><killer>[<killer_kills>].";
+
+        private String mobKill = "<prefix> <white><head:<player>><red><player>[<player_kills>] was slain by <entity>.";
+        private String mobKillProjectile = "<prefix> <white><head:<player>><red><player>[<player_kills>] was shot by <entity>.";
+        private String mobKillExplosion = "<prefix> <white><head:<player>><red><player>[<player_kills>] was blown up by <entity>.";
+
+        private String fall = "<prefix> <white><head:<player>><red><player>[<player_kills>] fell from a high place.";
+        private String fire = "<prefix> <white><head:<player>><red><player>[<player_kills>] burned to death.";
+        private String lava = "<prefix> <white><head:<player>><red><player>[<player_kills>] tried to swim in lava.";
+        private String drown = "<prefix> <white><head:<player>><red><player>[<player_kills>] drowned.";
+        private String suffocation = "<prefix> <white><head:<player>><red><player>[<player_kills>] suffocated in a wall.";
+        private String voidDeath = "<prefix> <white><head:<player>><red><player>[<player_kills>] fell out of the world.";
+        private String explosion = "<prefix> <white><head:<player>><red><player>[<player_kills>] blew up.";
+        private String cactus = "<prefix> <white><head:<player>><red><player>[<player_kills>] was pricked to death.";
+        private String starvation = "<prefix> <white><head:<player>><red><player>[<player_kills>] starved to death.";
+        private String magic = "<prefix> <white><head:<player>><red><player>[<player_kills>] was killed by magic.";
+        private String wither = "<prefix> <white><head:<player>><red><player>[<player_kills>] withered away.";
+        private String lightning = "<prefix> <white><head:<player>><red><player>[<player_kills>] was struck by lightning.";
+        private String fallingBlock = "<prefix> <white><head:<player>><red><player>[<player_kills>] was squashed by a falling block.";
+        private String flyIntoWall = "<prefix> <white><head:<player>><red><player>[<player_kills>] experienced kinetic energy.";
+        private String freeze = "<prefix> <white><head:<player>><red><player>[<player_kills>] froze to death.";
+        private String border = "<prefix> <white><head:<player>><red><player>[<player_kills>] suffocated outside the world border.";
+        private String unknown = "<prefix> <white><head:<player>><red><player>[<player_kills>] died.";
+
+        private String combatLoggerKill = "<prefix> <gray>(Combat-Logger) <white><head:<player>><red><player>[<player_kills>] was slain by <white><head:<killer>><red><killer>[<killer_kills>].";
+        private String combatLoggerDeath = "<prefix> <gray>(Combat-Logger) <white><head:<player>><red><player>[<player_kills>] died.";
+        private String disqualify = "<prefix> <white><head:<player>><red><player>[<player_kills>] has been disqualified.";
     }
 
     @Getter

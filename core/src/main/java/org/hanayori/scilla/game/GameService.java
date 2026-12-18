@@ -36,6 +36,7 @@ import org.hanayori.scilla.ui.TabProvider;
 import org.hanayori.scilla.profile.ProfileService;
 import org.hanayori.scilla.task.AnnounceTask;
 import org.hanayori.scilla.utils.GoldenHead;
+import org.hanayori.scilla.utils.DeathMessageFormatter;
 import org.hanayori.scilla.utils.Message;
 import org.hanayori.scilla.utils.PlayerUtils;
 import org.hanayori.scilla.utils.UHCUtils;
@@ -354,7 +355,8 @@ public class GameService {
         }
         profile.getStats(StatType.DEATHS).increase();
 
-        Utilities.broadcast(Message.GAME_DISQUALIFY_DEATH.replace("<player>", profile.getName()));
+        int kills = UHCPlayer.of(uuid).getGameKills();
+        Utilities.broadcast(DeathMessageFormatter.formatDisqualify(profile.getName(), kills));
         checkWinner();
     }
 }

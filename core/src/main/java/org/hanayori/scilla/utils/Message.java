@@ -50,9 +50,7 @@ public class Message {
     public String GAME_FINAL_HEAL;
     public String GAME_PVP_ENABLED;
     public String GAME_CHAT_UNMUTED;
-    public String GAME_DISQUALIFY_DEATH;
     public String GAME_END_KICK;
-    public String GAME_COMBAT_LOGGER_DEATH;
     public String GAME_POTION_NOT_ALLOWED;
     public String GAME_IPVP_FIRE_BLOCKED;
     public String GAME_IPVP_LAVA_BLOCKED;
@@ -64,6 +62,42 @@ public class Message {
     public String GAME_SPECTATOR_NETHER_BLOCKED;
     public String GAME_SPECTATOR_BOUND_LIMIT;
     public String BED_BOMB_DISABLED;
+
+    public String DEATH_PLAYER_KILL;
+    public String DEATH_PLAYER_KILL_PROJECTILE;
+    public String DEATH_PLAYER_KILL_FALL;
+    public String DEATH_PLAYER_KILL_EXPLOSION;
+    public String DEATH_PLAYER_KILL_MAGIC;
+    public String DEATH_PLAYER_KILL_VOID;
+    public String DEATH_PLAYER_KILL_LAVA;
+    public String DEATH_PLAYER_KILL_FIRE;
+    public String DEATH_PLAYER_KILL_DROWN;
+
+    public String DEATH_MOB_KILL;
+    public String DEATH_MOB_KILL_PROJECTILE;
+    public String DEATH_MOB_KILL_EXPLOSION;
+
+    public String DEATH_FALL;
+    public String DEATH_FIRE;
+    public String DEATH_LAVA;
+    public String DEATH_DROWN;
+    public String DEATH_SUFFOCATION;
+    public String DEATH_VOID;
+    public String DEATH_EXPLOSION;
+    public String DEATH_CACTUS;
+    public String DEATH_STARVATION;
+    public String DEATH_MAGIC;
+    public String DEATH_WITHER;
+    public String DEATH_LIGHTNING;
+    public String DEATH_FALLING_BLOCK;
+    public String DEATH_FLY_INTO_WALL;
+    public String DEATH_FREEZE;
+    public String DEATH_BORDER;
+    public String DEATH_UNKNOWN;
+
+    public String DEATH_COMBAT_LOGGER_KILL;
+    public String DEATH_COMBAT_LOGGER_DEATH;
+    public String DEATH_DISQUALIFY;
 
     public String LATE_SCATTER_DISABLED;
     public String LATE_SCATTER_CANT;
@@ -284,9 +318,7 @@ public class Message {
         GAME_FINAL_HEAL = format(game.getFinalHeal(), prefix);
         GAME_PVP_ENABLED = format(game.getPvpEnabled(), prefix);
         GAME_CHAT_UNMUTED = format(game.getChatUnmuted(), prefix);
-        GAME_DISQUALIFY_DEATH = format(game.getDisqualifyDeath(), prefix);
         GAME_END_KICK = format(game.getEndKick(), prefix);
-        GAME_COMBAT_LOGGER_DEATH = format(game.getCombatLoggerDeath(), prefix);
         GAME_POTION_NOT_ALLOWED = format(game.getPotionNotAllowed(), prefix);
         GAME_IPVP_FIRE_BLOCKED = format(game.getIpvpFireBlocked(), prefix);
         GAME_IPVP_LAVA_BLOCKED = format(game.getIpvpLavaBlocked(), prefix);
@@ -298,6 +330,43 @@ public class Message {
         GAME_SPECTATOR_NETHER_BLOCKED = format(game.getSpectatorNetherBlocked(), prefix);
         GAME_SPECTATOR_BOUND_LIMIT = format(game.getSpectatorBoundLimit(), prefix);
         BED_BOMB_DISABLED = format(game.getBedBombDisabled(), prefix);
+
+        MessageConfig.Death death = section(messageConfig.getDeath(), MessageConfig.Death::new);
+        DEATH_PLAYER_KILL = format(death.getPlayerKill(), prefix);
+        DEATH_PLAYER_KILL_PROJECTILE = format(death.getPlayerKillProjectile(), prefix);
+        DEATH_PLAYER_KILL_FALL = format(death.getPlayerKillFall(), prefix);
+        DEATH_PLAYER_KILL_EXPLOSION = format(death.getPlayerKillExplosion(), prefix);
+        DEATH_PLAYER_KILL_MAGIC = format(death.getPlayerKillMagic(), prefix);
+        DEATH_PLAYER_KILL_VOID = format(death.getPlayerKillVoid(), prefix);
+        DEATH_PLAYER_KILL_LAVA = format(death.getPlayerKillLava(), prefix);
+        DEATH_PLAYER_KILL_FIRE = format(death.getPlayerKillFire(), prefix);
+        DEATH_PLAYER_KILL_DROWN = format(death.getPlayerKillDrown(), prefix);
+
+        DEATH_MOB_KILL = format(death.getMobKill(), prefix);
+        DEATH_MOB_KILL_PROJECTILE = format(death.getMobKillProjectile(), prefix);
+        DEATH_MOB_KILL_EXPLOSION = format(death.getMobKillExplosion(), prefix);
+
+        DEATH_FALL = format(death.getFall(), prefix);
+        DEATH_FIRE = format(death.getFire(), prefix);
+        DEATH_LAVA = format(death.getLava(), prefix);
+        DEATH_DROWN = format(death.getDrown(), prefix);
+        DEATH_SUFFOCATION = format(death.getSuffocation(), prefix);
+        DEATH_VOID = format(death.getVoidDeath(), prefix);
+        DEATH_EXPLOSION = format(death.getExplosion(), prefix);
+        DEATH_CACTUS = format(death.getCactus(), prefix);
+        DEATH_STARVATION = format(death.getStarvation(), prefix);
+        DEATH_MAGIC = format(death.getMagic(), prefix);
+        DEATH_WITHER = format(death.getWither(), prefix);
+        DEATH_LIGHTNING = format(death.getLightning(), prefix);
+        DEATH_FALLING_BLOCK = format(death.getFallingBlock(), prefix);
+        DEATH_FLY_INTO_WALL = format(death.getFlyIntoWall(), prefix);
+        DEATH_FREEZE = format(death.getFreeze(), prefix);
+        DEATH_BORDER = format(death.getBorder(), prefix);
+        DEATH_UNKNOWN = format(death.getUnknown(), prefix);
+
+        DEATH_COMBAT_LOGGER_KILL = format(death.getCombatLoggerKill(), prefix);
+        DEATH_COMBAT_LOGGER_DEATH = format(death.getCombatLoggerDeath(), prefix);
+        DEATH_DISQUALIFY = format(death.getDisqualify(), prefix);
 
         MessageConfig.LateScatter lateScatter = section(messageConfig.getLateScatter(), MessageConfig.LateScatter::new);
         LATE_SCATTER_DISABLED = format(lateScatter.getDisabled(), prefix);
