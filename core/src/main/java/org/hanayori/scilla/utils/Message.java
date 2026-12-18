@@ -122,10 +122,6 @@ public class Message {
     public String TEAM_LFT_NEED_TEAMMATE;
     public String TEAM_LFT_NEED_TEAMMATE_HOVER;
 
-    public String KILL_TOP_HEADER;
-    public String KILL_TOP_ENTRY_ALIVE;
-    public String KILL_TOP_ENTRY_DEAD;
-
     public String PRACTICE_DISABLED;
     public String PRACTICE_ENABLED;
     public String PRACTICE_FULL;
@@ -367,11 +363,6 @@ public class Message {
         TEAM_LFT_NO_TEAM_HOVER = format(lft.getNoTeamHover(), prefix);
         TEAM_LFT_NEED_TEAMMATE = format(lft.getNeedTeammate(), prefix);
         TEAM_LFT_NEED_TEAMMATE_HOVER = format(lft.getNeedTeammateHover(), prefix);
-
-        MessageConfig.KillTop killTop = section(messageConfig.getKillTop(), MessageConfig.KillTop::new);
-        KILL_TOP_HEADER = format(killTop.getHeader(), prefix);
-        KILL_TOP_ENTRY_ALIVE = format(killTop.getEntryAlive(), prefix);
-        KILL_TOP_ENTRY_DEAD = format(killTop.getEntryDead(), prefix);
 
         MessageConfig.Practice practice = section(messageConfig.getPractice(), MessageConfig.Practice::new);
         PRACTICE_DISABLED = format(practice.getDisabled(), prefix);

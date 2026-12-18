@@ -1,19 +1,19 @@
 package org.hanayori.scilla.command.impl;
 
-import org.hanayori.scilla.game.UHCPlayer;
 import lombok.RequiredArgsConstructor;
 import org.bukkit.Bukkit;
+import org.bukkit.Sound;
 import org.bukkit.entity.Player;
 import org.hanayori.aster.command.CommandActor;
 import org.hanayori.aster.command.annotation.Command;
 import org.hanayori.aster.component.Service;
 import org.hanayori.scilla.game.GameService;
 import org.hanayori.scilla.game.GameState;
+import org.hanayori.scilla.game.UHCPlayer;
+import org.hanayori.scilla.ui.dialog.KillTopDialog;
 import org.hanayori.scilla.utils.Message;
 import org.hanayori.scilla.utils.UHCUtils;
 
-import java.util.AbstractMap;
-import java.util.Collection;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -34,29 +34,18 @@ public class KillTopCommand {
             return;
         }
 
-        player.sendRichMessage(Message.CHAT_BAR);
-        player.sendRichMessage(Message.KILL_TOP_HEADER);
-        player.sendRichMessage(" ");
-
-        Collection<UUID> uuids = gameService.getRegistry().getPlayers().keySet();
-        List<UUID> topTen = uuids.stream()
-                .map(uuid -> new AbstractMap.SimpleEntry<>(uuid, UHCPlayer.of(uuid).getGameKills()))
+        List<KillTopDialog.Entry> topTen = gameService.getRegistry().getPlayers().keySet().stream()
+                .map(uuid -> Map.entry(uuid, UHCPlayer.of(uuid).getGameKills()))
                 .filter(entry -> entry.getValue() > 0)
                 .sorted(Map.Entry.<UUID, Integer>comparingByValue().reversed())
                 .limit(10)
-                .map(Map.Entry::getKey)
+                .map(entry -> new KillTopDialog.Entry(
+                        Bukkit.getOfflinePlayer(entry.getKey()).getName(),
+                        entry.getValue(),
+                        UHCUtils.isAlive(entry.getKey())))
                 .toList();
 
-        for (UUID uuid : topTen) {
-            int kills = UHCPlayer.of(uuid).getGameKills();
-            String name = Bukkit.getOfflinePlayer(uuid).getName();
-            String template = UHCUtils.isAlive(uuid) ? Message.KILL_TOP_ENTRY_ALIVE : Message.KILL_TOP_ENTRY_DEAD;
-            String message = template
-                    .replace("<player>", name != null ? name : "Unknown")
-                    .replace("<kills>", String.valueOf(kills));
-            player.sendRichMessage(message);
-        }
-
-        player.sendRichMessage(Message.CHAT_BAR);
+        KillTopDialog.open(player, topTen);
+        player.playSound(player, Sound.BLOCK_NOTE_BLOCK_BIT, 1F, 1F);
     }
 }

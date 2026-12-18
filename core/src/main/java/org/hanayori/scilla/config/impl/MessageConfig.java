@@ -26,7 +26,6 @@ public final class MessageConfig extends ConfigFile {
     private Whitelist whitelist = new Whitelist();
     private Border border = new Border();
     private Team team = new Team();
-    private KillTop killTop = new KillTop();
     private Practice practice = new Practice();
     private Hologram hologram = new Hologram();
     private Chat chat = new Chat();
@@ -196,14 +195,6 @@ public final class MessageConfig extends ConfigFile {
             private String needTeammate = "<green><b>LFT</b> <white>» <#74D2ED><player> <white>is looking for <#74D2ED><spots> <white>more teammate! <green>[Request]";
             private String needTeammateHover = "<green>Click to request to join";
         }
-    }
-
-    @Getter
-    public static class KillTop {
-
-        private String header = "<#607B89>Top 10 Kills: ";
-        private String entryAlive = "<gray>- <green><player><gray>: <#74D2ED><kills> Kills";
-        private String entryDead = "<gray>- <red><player><gray>: <#74D2ED><kills> Kills";
     }
 
     @Getter
