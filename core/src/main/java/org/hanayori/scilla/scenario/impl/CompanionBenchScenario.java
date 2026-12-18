@@ -1,5 +1,7 @@
 package org.hanayori.scilla.scenario.impl;
 
+import org.hanayori.scilla.utils.Message;
+
 import org.bukkit.Material;
 import org.bukkit.Sound;
 import org.bukkit.block.Block;
@@ -93,13 +95,13 @@ public class CompanionBenchScenario extends Scenario {
 
         if (!ownedLocation.equals(block.getLocation().toString())) {
             event.setCancelled(true);
-            player.sendRichMessage("<red>You can't break Crafting Table that isn't your own.");
+            player.sendRichMessage(Message.COMPANION_BENCH_BREAK_OTHER);
             return;
         }
 
         if (inventory.firstEmpty() == -1) {
             event.setCancelled(true);
-            player.sendRichMessage("<red>Your inventory is full!");
+            player.sendRichMessage(Message.COMPANION_BENCH_INVENTORY_FULL);
             return;
         }
 
@@ -117,7 +119,7 @@ public class CompanionBenchScenario extends Scenario {
         if (event.getItemDrop().getItemStack().getType() != Material.CRAFTING_TABLE) return;
 
         event.setCancelled(true);
-        player.sendRichMessage("<red>You can't drop your Crafting Table.");
+        player.sendRichMessage(Message.COMPANION_BENCH_DROP);
     }
 
     @EventHandler(ignoreCancelled = true)
@@ -132,7 +134,7 @@ public class CompanionBenchScenario extends Scenario {
                 if (ownedLocation == null
                         || !ownedLocation.equals(block.getLocation().toString())) {
                     event.setCancelled(true);
-                    player.sendRichMessage("<red>You can't use other Crafting Table.");
+                    player.sendRichMessage(Message.COMPANION_BENCH_USE_OTHER);
                 }
             }
         }

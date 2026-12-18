@@ -1,5 +1,7 @@
 package org.hanayori.scilla.scenario.impl;
 
+import org.hanayori.scilla.utils.Message;
+
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.block.Block;
@@ -56,7 +58,7 @@ public class BlockedScenario extends Scenario {
         }
         if (owner.equals(player.getUniqueId())) {
             event.setCancelled(true);
-            player.sendRichMessage("<red>Blocked is enabled, You cannot break blocks that you place.");
+            player.sendRichMessage(Message.BLOCKED_CANNOT_BREAK);
         } else {
             placedBlocks.remove(block.getLocation());
         }

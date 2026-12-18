@@ -1,5 +1,7 @@
 package org.hanayori.scilla.scenario.impl;
 
+import org.hanayori.scilla.utils.Message;
+
 import org.bukkit.Material;
 import org.bukkit.Tag;
 import org.bukkit.block.Block;
@@ -37,7 +39,7 @@ public class EnchantlessScenario extends Scenario {
 
             if (Tag.ANVIL.isTagged(block.getType()) || block.getType() == Material.ENCHANTING_TABLE) {
                 event.setCancelled(true);
-                player.sendRichMessage("<red>You can't use this while Enchantless Scenario is enabled.");
+                player.sendRichMessage(Message.ENCHANTLESS_BLOCKED);
             }
         }
     }

@@ -1,5 +1,7 @@
 package org.hanayori.scilla.command.impl;
 
+import org.hanayori.scilla.utils.Message;
+
 import lombok.RequiredArgsConstructor;
 import net.kyori.adventure.text.Component;
 import org.bukkit.entity.Player;
@@ -41,7 +43,7 @@ public class CraftCommand {
         }
 
         if (foundRecipe == null) {
-            player.sendRichMessage("<red>You don't have enough item to craft this item.");
+            player.sendRichMessage(Message.CUSTOM_CRAFT_NOT_ENOUGH_ITEMS);
             return;
         }
 

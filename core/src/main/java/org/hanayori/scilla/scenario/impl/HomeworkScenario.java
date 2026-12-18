@@ -83,10 +83,10 @@ public class HomeworkScenario extends Scenario {
         if (previous != null) {
             if (player.getInventory().containsAtLeast(new ItemStack(previous.material()), previous.amount())) {
                 PlayerUtils.setMaxHealth(player, PlayerUtils.getMaxHealth(player) + 2);
-                player.sendRichMessage("<#607B89><bold>YOU DID THE HOMEWORK! <green><bold>YOU GAIN 1 MORE HEART.");
+                player.sendRichMessage(Message.HOMEWORK_PASSED);
             } else {
                 PlayerUtils.setMaxHealth(player, Math.max(2, PlayerUtils.getMaxHealth(player) - 2));
-                player.sendRichMessage("<#607B89><bold>YOU DIDN'T DO THE HOMEWORK. <red><bold>YOU LOSE 1 HEART.");
+                player.sendRichMessage(Message.HOMEWORK_FAILED);
             }
         }
 
@@ -97,9 +97,11 @@ public class HomeworkScenario extends Scenario {
         assignments.put(player.getUniqueId(), new Assignment(material, amount));
 
         player.sendRichMessage(Message.CHAT_BAR);
-        player.sendRichMessage("<#74D2ED><bold>The homework has been assigned!");
+        player.sendRichMessage(Message.HOMEWORK_ASSIGNED_HEADER);
         player.sendRichMessage(" ");
-        player.sendRichMessage("<gray>- <green>" + amount + "x " + Utilities.getFormattedName(material.name()));
+        player.sendRichMessage(Message.HOMEWORK_ASSIGNED_ITEM
+                .replace("<amount>", String.valueOf(amount))
+                .replace("<item>", Utilities.getFormattedName(material.name())));
         player.sendRichMessage(Message.CHAT_BAR);
         PlayerUtils.playSound(player, Sound.ENTITY_PLAYER_LEVELUP);
     }

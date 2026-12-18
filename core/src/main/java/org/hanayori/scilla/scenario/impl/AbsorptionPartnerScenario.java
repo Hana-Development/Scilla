@@ -1,5 +1,7 @@
 package org.hanayori.scilla.scenario.impl;
 
+import org.hanayori.scilla.utils.Message;
+
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
@@ -47,7 +49,7 @@ public class AbsorptionPartnerScenario extends Scenario {
                     if (member != null) {
                         member.addPotionEffect(new PotionEffect(PotionEffectType.ABSORPTION, 3000, 0));
                         member.sendRichMessage(
-                                "<green>You have received an absorption heart from " + player.getName() + "!");
+                                Message.ABSORPTION_PARTNER_RECEIVED.replace("<player>", player.getName()));
                     }
                 }
             }

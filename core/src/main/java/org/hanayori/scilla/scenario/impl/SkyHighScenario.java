@@ -1,5 +1,7 @@
 package org.hanayori.scilla.scenario.impl;
 
+import org.hanayori.scilla.utils.Message;
+
 import io.papermc.paper.threadedregions.scheduler.ScheduledTask;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
@@ -86,8 +88,7 @@ public class SkyHighScenario extends Scenario {
                                     .forEach(uuid -> {
                                         Player player = Bukkit.getPlayer(uuid);
                                         if (player != null && player.getLocation().getY() <= 150) {
-                                            player.sendRichMessage(
-                                                    "<red><bold>Please go above Y:150 to prevent this damage.");
+                                            player.sendRichMessage(Message.SKY_HIGH_WARNING);
                                             player.damage(1);
                                         }
                                     }),

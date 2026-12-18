@@ -1,5 +1,7 @@
 package org.hanayori.scilla.scenario.impl;
 
+import org.hanayori.scilla.utils.Message;
+
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
@@ -31,7 +33,7 @@ public class GapZapScenario extends Scenario {
         if (player.hasPotionEffect(PotionEffectType.REGENERATION)) {
             player.removePotionEffect(PotionEffectType.REGENERATION);
 
-            player.sendRichMessage("<red>You have lose your regeneration effect because you taking a damage.");
+            player.sendRichMessage(Message.GAP_ZAP_LOST_REGEN);
         }
     }
 }

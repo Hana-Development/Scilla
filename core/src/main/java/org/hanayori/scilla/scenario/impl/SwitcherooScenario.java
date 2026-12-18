@@ -1,5 +1,7 @@
 package org.hanayori.scilla.scenario.impl;
 
+import org.hanayori.scilla.utils.Message;
+
 import org.bukkit.Material;
 import org.hanayori.aster.item.ItemBuilder;
 import org.hanayori.scilla.scenario.Scenario;
@@ -41,8 +43,8 @@ public class SwitcherooScenario extends Scenario {
             damaged.teleport(damagerLocation);
             damager.teleport(damagedLocation);
 
-            damaged.sendRichMessage("<#74D2ED>Switch!");
-            damager.sendRichMessage("<#74D2ED>Switch!");
+            damaged.sendRichMessage(Message.SWITCHEROO_SWITCH);
+            damager.sendRichMessage(Message.SWITCHEROO_SWITCH);
         }
     }
 }

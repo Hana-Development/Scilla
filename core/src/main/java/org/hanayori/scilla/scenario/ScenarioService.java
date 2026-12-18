@@ -119,7 +119,7 @@ public class ScenarioService {
 
     public void toggle(Scenario scenario, GameService gameService, CommandSender sender) {
         if (gameService.getRegistry().getState() == GameState.SCATTERING) {
-            sender.sendRichMessage("<red>You cannot edit scenarios while players are being scattered.");
+            sender.sendRichMessage(Message.SCENARIO_EDIT_SCATTERING);
             return;
         }
 
@@ -136,8 +136,9 @@ public class ScenarioService {
             Scenario conflict = getTargetScenario(annotation.value(), true);
             if (conflict != null) {
                 if (sender != null) {
-                    sender.sendRichMessage("<red>You cannot enable " + scenario.getName() + " while "
-                            + conflict.getName() + " is active.");
+                    sender.sendRichMessage(Message.SCENARIO_INCOMPATIBLE
+                            .replace("<scenario>", scenario.getName())
+                            .replace("<conflict>", conflict.getName()));
                 }
                 return;
             }
@@ -148,8 +149,9 @@ public class ScenarioService {
             Scenario dependency = getTargetScenario(annotation.value(), false);
             if (dependency != null) {
                 if (sender != null) {
-                    sender.sendRichMessage("<red>" + scenario.getName() + " requires " + dependency.getName()
-                            + " to be enabled first.");
+                    sender.sendRichMessage(Message.SCENARIO_REQUIRES
+                            .replace("<scenario>", scenario.getName())
+                            .replace("<dependency>", dependency.getName()));
                 }
                 return;
             }
@@ -158,8 +160,7 @@ public class ScenarioService {
         if (scenario.equals(SkyHighScenario.class)
                 && gameService.getGame().getSetting().getBorderSize() <= 500) {
             if (sender != null) {
-                sender.sendRichMessage("<red>" + scenario.getName()
-                        + " scenario can't enabled while starting border size is lower than 500x500.");
+                sender.sendRichMessage(Message.SCENARIO_SKY_HIGH_BORDER.replace("<scenario>", scenario.getName()));
             }
             return;
         }
@@ -167,7 +168,7 @@ public class ScenarioService {
         if ((scenario.equals(BackpacksScenario.class) || scenario.equals(AbsorptionPartnerScenario.class))
                 && gameService.getGame().getSetting().getTeamSize() == 1) {
             if (sender != null) {
-                sender.sendRichMessage("<red>" + scenario.getName() + " scenario can only enable in Team game.");
+                sender.sendRichMessage(Message.SCENARIO_TEAM_ONLY.replace("<scenario>", scenario.getName()));
             }
             return;
         }

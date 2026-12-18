@@ -1,5 +1,7 @@
 package org.hanayori.scilla.scenario.impl;
 
+import org.hanayori.scilla.utils.Message;
+
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.event.ClickEvent;
 import net.kyori.adventure.text.event.HoverEvent;
@@ -82,7 +84,7 @@ public class CustomCraftScenario extends Scenario {
         Player player = (Player) view.getPlayer();
         if (!isCanCraft(player, item)) {
             event.getInventory().setResult(null);
-            player.sendRichMessage("<red>You already reached the limit of this craft!");
+            player.sendRichMessage(Message.CUSTOM_CRAFT_LIMIT_REACHED);
             return;
         }
 
@@ -133,8 +135,9 @@ public class CustomCraftScenario extends Scenario {
             int maxCraft = limit.getAmount();
             if (limit.isUnique()) {
                 PlayerUtils.playSound(Sound.UI_TOAST_CHALLENGE_COMPLETE, Sound.ENTITY_ENDER_DRAGON_DEATH);
-                Utilities.broadcast("<#74D2ED>" + player.getName() + "<#607B89> has crafted the <#74D2ED>"
-                        + item.getName() + "<#607B89>! This item cannot be crafted again!");
+                Utilities.broadcast(Message.CUSTOM_CRAFT_UNIQUE_BROADCAST
+                        .replace("<player>", player.getName())
+                        .replace("<item>", item.getName()));
 
                 maxCraft = 1;
             }
@@ -153,8 +156,10 @@ public class CustomCraftScenario extends Scenario {
             if (calledEvent.isCancelled()) return;
 
             item.getPlayerCrafts().put(player.getUniqueId(), toCraftAmount);
-            player.sendRichMessage("<green>You crafted <white>" + item.getName() + "<#607B89> (" + toCraftAmount + "/"
-                    + maxCraft + ")");
+            player.sendRichMessage(Message.CUSTOM_CRAFT_CRAFTED
+                    .replace("<item>", item.getName())
+                    .replace("<amount>", String.valueOf(toCraftAmount))
+                    .replace("<max>", String.valueOf(maxCraft)));
 
             if (item.isRemoveResult()
                     || event.getClick().isKeyboardClick()
@@ -237,16 +242,15 @@ public class CustomCraftScenario extends Scenario {
                         .appendSpace()
                         .appendNewline()
                         .append(TextUtil.colorize(
-                                MessageUtils.centeredMessage("<white>You have all the items")))
-                        .appendNewline()
-                        .append(TextUtil.colorize(
-                                MessageUtils.centeredMessage("<white>to craft a " + craft.getName())))
+                                MessageUtils.centeredMessage(Message.CUSTOM_CRAFT_READY_LINE1)))
                         .appendNewline()
                         .append(TextUtil.colorize(MessageUtils.centeredMessage(
-                                "<#74D2ED><bold>CLICK HERE</bold> <white>to craft it!")))
+                                Message.CUSTOM_CRAFT_READY_LINE2.replace("<item>", craft.getName()))))
+                        .appendNewline()
+                        .append(TextUtil.colorize(MessageUtils.centeredMessage(Message.CUSTOM_CRAFT_READY_CLICK)))
                         .clickEvent(ClickEvent.runCommand("/itemcraft " + craft.getId()))
-                        .hoverEvent(HoverEvent.showText(
-                                Component.text("Click to craft " + craft.getName(), NamedTextColor.YELLOW)))
+                        .hoverEvent(HoverEvent.showText(TextUtil.colorize(
+                                Message.CUSTOM_CRAFT_READY_HOVER.replace("<item>", craft.getName()))))
                         .asComponent();
 
                 player.sendMessage(component);
