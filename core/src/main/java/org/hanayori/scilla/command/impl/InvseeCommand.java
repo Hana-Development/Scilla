@@ -6,6 +6,7 @@ import org.hanayori.aster.command.annotation.Command;
 import org.hanayori.aster.command.annotation.CommandPermission;
 import org.hanayori.aster.component.Service;
 import org.hanayori.scilla.ui.menu.staff.InspectMenu;
+import org.hanayori.scilla.utils.Message;
 import org.hanayori.scilla.utils.UHCUtils;
 
 @Service
@@ -16,7 +17,7 @@ public class InvseeCommand {
     public void onCommand(CommandActor actor, Player target) {
         Player player = actor.asPlayer();
         if (!UHCUtils.isAlive(player.getUniqueId())) {
-            player.sendRichMessage("<red>You must be in spectator mode to use this command.");
+            player.sendRichMessage(Message.INVSEE_SPECTATOR_ONLY);
             return;
         }
 

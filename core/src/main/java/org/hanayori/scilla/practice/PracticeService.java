@@ -131,7 +131,7 @@ public class PracticeService {
                 }
 
                 if (sender != null) {
-                    sender.sendRichMessage("<red>Practice can only be enabled while the game is in the lobby.");
+                    sender.sendRichMessage(Message.PRACTICE_LOBBY_ONLY);
                 }
                 return;
             }

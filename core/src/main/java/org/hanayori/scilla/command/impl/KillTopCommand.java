@@ -35,7 +35,7 @@ public class KillTopCommand {
         }
 
         player.sendRichMessage(Message.CHAT_BAR);
-        player.sendRichMessage("<#607B89>Top 10 Kills: ");
+        player.sendRichMessage(Message.KILL_TOP_HEADER);
         player.sendRichMessage(" ");
 
         Collection<UUID> uuids = gameService.getRegistry().getPlayers().keySet();
@@ -50,8 +50,10 @@ public class KillTopCommand {
         for (UUID uuid : topTen) {
             int kills = UHCPlayer.of(uuid).getGameKills();
             String name = Bukkit.getOfflinePlayer(uuid).getName();
-            String message = "<gray>- " + (UHCUtils.isAlive(uuid) ? "<green>" : "<red>") + name
-                    + "<gray>: <#74D2ED>" + kills + " Kills";
+            String template = UHCUtils.isAlive(uuid) ? Message.KILL_TOP_ENTRY_ALIVE : Message.KILL_TOP_ENTRY_DEAD;
+            String message = template
+                    .replace("<player>", name != null ? name : "Unknown")
+                    .replace("<kills>", String.valueOf(kills));
             player.sendRichMessage(message);
         }
 

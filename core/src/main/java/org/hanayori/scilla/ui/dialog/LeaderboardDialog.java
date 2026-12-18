@@ -1,5 +1,7 @@
 package org.hanayori.scilla.ui.dialog;
 
+import org.hanayori.scilla.utils.Message;
+
 import io.papermc.paper.dialog.Dialog;
 import io.papermc.paper.registry.data.dialog.ActionButton;
 import io.papermc.paper.registry.data.dialog.DialogBase;
@@ -82,7 +84,7 @@ public class LeaderboardDialog {
         }).exceptionally(ex -> {
             log.error("Failed to load {} leaderboards.", statType.getDisplayName(), ex);
             if (audience instanceof CommandSender sender) {
-                sender.sendRichMessage("<red>Failed to load leaderboards. Please try again later.");
+                sender.sendRichMessage(Message.LEADERBOARD_LOAD_FAILED);
             }
             return null;
         });

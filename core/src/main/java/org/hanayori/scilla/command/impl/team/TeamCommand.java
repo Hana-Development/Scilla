@@ -178,14 +178,14 @@ public class TeamCommand {
             return;
         }
 
-        player.sendRichMessage("<green>Team #" + team.getId() + " Members:");
+        player.sendRichMessage(Message.TEAM_LIST_HEADER.replace("<id>", String.valueOf(team.getId())));
         team.getMembers(false).forEach(uuid -> {
             Player member = Bukkit.getPlayer(uuid);
             if (member != null) {
                 if (UHCUtils.isAlive(uuid)) {
-                    player.sendRichMessage("- <green>" + member.getName());
+                    player.sendRichMessage(Message.TEAM_LIST_MEMBER_ALIVE.replace("<player>", member.getName()));
                 } else {
-                    player.sendRichMessage("- <red>" + member.getName());
+                    player.sendRichMessage(Message.TEAM_LIST_MEMBER_DEAD.replace("<player>", member.getName()));
                 }
             }
         });
@@ -237,20 +237,18 @@ public class TeamCommand {
             return;
         }
 
-        player.sendRichMessage("<green>You've send request to join " + target.getName() + "'s team!");
+        player.sendRichMessage(Message.TEAM_REQUEST_SEND.replace("<target>", target.getName()));
 
         Component component = Component.text()
                 .append(TextUtil.colorize(Message.CHAT_BAR))
                 .appendNewline()
-                .append(TextUtil.colorize(
-                        "<#74D2ED>" + player.getName() + "<#607B89> is requesting to join your team."))
+                .append(TextUtil.colorize(Message.TEAM_REQUEST_RECEIVED.replace("<player>", player.getName())))
                 .appendNewline()
-                .append(TextUtil.colorize("<gray>Click to invite this player <green>[Invite]"))
+                .append(TextUtil.colorize(Message.TEAM_REQUEST_CLICK))
                 .appendNewline()
                 .append(TextUtil.colorize(Message.CHAT_BAR))
                 .clickEvent(ClickEvent.runCommand("/team invite " + player.getName()))
-                .hoverEvent(HoverEvent.showText(
-                        Component.text("Click to invite this player", NamedTextColor.GREEN)))
+                .hoverEvent(HoverEvent.showText(TextUtil.colorize(Message.TEAM_REQUEST_HOVER)))
                 .asComponent();
 
         target.sendMessage(component);

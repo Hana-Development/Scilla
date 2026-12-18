@@ -38,7 +38,7 @@ public class TeamInvitation {
                         .replace("<invited>", invited.getName())
                         .replace("<inviter>", inviter.getName())))
                 .clickEvent(ClickEvent.runCommand("/team accept " + inviter.getName()))
-                .hoverEvent(Component.text("Click to join", NamedTextColor.GREEN))
+                .hoverEvent(TextUtil.colorize(Message.TEAM_INVITE_HOVER))
                 .asComponent();
 
         invited.sendMessage(component);

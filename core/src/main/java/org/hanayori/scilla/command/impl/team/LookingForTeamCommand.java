@@ -67,16 +67,15 @@ public class LookingForTeamCommand {
         Component component = Component.text()
                 .append(TextUtil.colorize(Message.CHAT_BAR))
                 .appendNewline()
-                .append(TextUtil.colorize("<#74D2ED><bold>Looking For Team!"))
+                .append(TextUtil.colorize(Message.TEAM_LFT_TITLE))
                 .appendNewline()
-                .append(TextUtil.colorize("<#74D2ED>" + player.getName() + "<#607B89> is looking for a team!"))
+                .append(TextUtil.colorize(Message.TEAM_LFT_NO_TEAM.replace("<player>", player.getName())))
                 .appendNewline()
-                .append(TextUtil.colorize("<gray>Click to invite this player <green>[Invite]"))
+                .append(TextUtil.colorize(Message.TEAM_LFT_NO_TEAM_CLICK))
                 .appendNewline()
                 .append(TextUtil.colorize(Message.CHAT_BAR))
                 .clickEvent(ClickEvent.runCommand("/team invite " + player.getName()))
-                .hoverEvent(HoverEvent.showText(
-                        Component.text("Click to invite this player to your team", NamedTextColor.GREEN)))
+                .hoverEvent(HoverEvent.showText(TextUtil.colorize(Message.TEAM_LFT_NO_TEAM_HOVER)))
                 .asComponent();
 
         Bukkit.getOnlinePlayers().forEach(online -> online.sendMessage(component));
@@ -86,16 +85,17 @@ public class LookingForTeamCommand {
         Component component = Component.text()
                 .append(TextUtil.colorize(Message.CHAT_BAR))
                 .appendNewline()
-                .append(TextUtil.colorize("<#74D2ED><bold>Looking For Team!"))
+                .append(TextUtil.colorize(Message.TEAM_LFT_TITLE))
                 .appendNewline()
-                .append(TextUtil.colorize("<#74D2ED>" + player.getName() + "<#607B89> is looking for <#74D2ED>"
-                        + remainingSpots + "<#607B89> more teammate!"))
+                .append(TextUtil.colorize(Message.TEAM_LFT_NEED_TEAMMATE
+                        .replace("<player>", player.getName())
+                        .replace("<spots>", String.valueOf(remainingSpots))))
                 .appendNewline()
-                .append(TextUtil.colorize("<gray>Click to request to join this team <green>[Request]"))
+                .append(TextUtil.colorize(Message.TEAM_LFT_NEED_TEAMMATE_CLICK))
                 .appendNewline()
                 .append(TextUtil.colorize(Message.CHAT_BAR))
                 .clickEvent(ClickEvent.runCommand("/team request " + player.getName()))
-                .hoverEvent(HoverEvent.showText(Component.text("Click to request to join", NamedTextColor.GREEN)))
+                .hoverEvent(HoverEvent.showText(TextUtil.colorize(Message.TEAM_LFT_NEED_TEAMMATE_HOVER)))
                 .asComponent();
 
         Bukkit.getOnlinePlayers().forEach(online -> online.sendMessage(component));
