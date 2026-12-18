@@ -28,11 +28,11 @@ public class ScillaChunkGenerator extends ChunkGenerator {
 
         WorldConfig.CenterBiome centerCfg = config.getCenterBiome();
         WorldConfig.BiomeReplacement replaceCfg = config.getBiomeReplacement();
-        boolean centerDryLand = environment == World.Environment.NORMAL
+        boolean centerEnabled = environment == World.Environment.NORMAL
                 && centerCfg != null
                 && centerCfg.isEnabled()
-                && centerCfg.isDryLand()
                 && centerCfg.getRange() >= 0;
+        boolean centerDryLand = centerEnabled && centerCfg.isDryLand();
         boolean replaceBiomeTerrain = environment == World.Environment.NORMAL
                 && replaceCfg != null
                 && replaceCfg.isEnabled()

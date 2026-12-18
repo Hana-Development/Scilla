@@ -46,11 +46,9 @@ public class ScillaBiomeProvider extends BiomeProvider {
             "end_barrens",
             "the_void");
 
-    @Getter
     private final Biome centerBiome;
 
-    @Getter
-    private final int centerRange;
+    private final CenterArea centerArea;
 
     @Getter
     private final Map<Biome, List<Biome>> replacements;
@@ -58,7 +56,7 @@ public class ScillaBiomeProvider extends BiomeProvider {
 
     public ScillaBiomeProvider(Biome centerBiome, int centerRange, Map<Biome, List<Biome>> replacements) {
         this.centerBiome = centerBiome;
-        this.centerRange = Math.max(0, centerRange);
+        this.centerArea = new CenterArea(centerRange);
         this.replacements = replacements == null
                 ? Map.of()
                 : replacements.entrySet().stream()
@@ -148,20 +146,7 @@ public class ScillaBiomeProvider extends BiomeProvider {
         return targets;
     }
 
-    public static boolean isInCenterRange(int x, int z, int range) {
-        return range >= 0 && Math.abs(x) <= range && Math.abs(z) <= range;
-    }
-
-    public static <T> T resolveMapped(
-            int x, int z, T vanilla, T center, int centerRange, Map<T, List<T>> replacements, SimplexOctaveGenerator noise) {
-        if (center != null && isInCenterRange(x, z, centerRange)) {
-            return center;
-        }
-        List<T> targets = replacements == null ? null : replacements.get(vanilla);
-        return pickTarget(x, z, vanilla, targets, noise);
-    }
-
-    private static <T> T pickTarget(int x, int z, T fallback, List<T> targets, SimplexOctaveGenerator noise) {
+    static <T> T pickTarget(int x, int z, T fallback, List<T> targets, SimplexOctaveGenerator noise) {
         if (targets == null || targets.isEmpty()) {
             return fallback;
         }
@@ -173,13 +158,13 @@ public class ScillaBiomeProvider extends BiomeProvider {
         return targets.get((int) (normalized * targets.size()));
     }
 
-    public boolean isInCenterRange(int x, int z) {
-        return centerBiome != null && isInCenterRange(x, z, centerRange);
+    private boolean isInCenter(WorldInfo worldInfo, int x, int z) {
+        return centerBiome != null && centerArea.contains(worldInfo.getSeed(), x, z);
     }
 
     @Override
     public Biome getBiome(WorldInfo worldInfo, int x, int y, int z) {
-        if (isInCenterRange(x, z)) {
+        if (isInCenter(worldInfo, x, z)) {
             return centerBiome;
         }
         Biome vanilla = worldInfo.vanillaBiomeProvider().getBiome(worldInfo, x, y, z);
@@ -188,7 +173,7 @@ public class ScillaBiomeProvider extends BiomeProvider {
 
     @Override
     public Biome getBiome(WorldInfo worldInfo, int x, int y, int z, BiomeParameterPoint biomeParameterPoint) {
-        if (isInCenterRange(x, z)) {
+        if (isInCenter(worldInfo, x, z)) {
             return centerBiome;
         }
         Biome vanilla = worldInfo.vanillaBiomeProvider().getBiome(worldInfo, x, y, z, biomeParameterPoint);
@@ -202,11 +187,8 @@ public class ScillaBiomeProvider extends BiomeProvider {
     }
 
     private SimplexOctaveGenerator getPatchNoise(long seed) {
-        return patchNoiseCache.computeIfAbsent(seed, s -> {
-            SimplexOctaveGenerator generator = new SimplexOctaveGenerator(s ^ BIOME_PATCH_SEED_SALT, 2);
-            generator.setScale(BIOME_PATCH_SCALE);
-            return generator;
-        });
+        return patchNoiseCache.computeIfAbsent(
+                seed, s -> CenterArea.createNoise(s ^ BIOME_PATCH_SEED_SALT, 2, BIOME_PATCH_SCALE));
     }
 
     static boolean isOverworldBiome(String biomeKey) {

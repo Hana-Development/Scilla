@@ -101,7 +101,10 @@ public final class WorldConfig extends ConfigFile {
         @Comment("If true, all blocks within [-range, +range] around x:0, z:0 will generate with the configured biome.")
         private boolean enabled = true;
 
-        @Comment("The radius in blocks from x:0, z:0 where the center biome is forced.")
+        @Comment({
+            "The radius in blocks from x:0, z:0 where the center biome is forced.",
+            "The edge is uneven and reaches 1-30 blocks further, so it doesn't look like a straight cut."
+        })
         private int range = 100;
 
         @Comment("The Minecraft biome key to force at the center (e.g. plains, desert, nether_wastes).")

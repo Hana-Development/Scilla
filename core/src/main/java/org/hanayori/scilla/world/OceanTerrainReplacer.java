@@ -34,7 +34,7 @@ public class OceanTerrainReplacer {
             "frozen_river");
 
     private final boolean centerDryLand;
-    private final int centerRange;
+    private final CenterArea centerArea;
     private final boolean replaceAllSurfaceWater;
     private final Map<Long, SimplexOctaveGenerator> noiseCache = new ConcurrentHashMap<>();
 
@@ -44,7 +44,7 @@ public class OceanTerrainReplacer {
             boolean replaceBiomeTerrain,
             Map<Biome, List<Biome>> replacements) {
         this.centerDryLand = centerDryLand;
-        this.centerRange = Math.max(0, centerRange);
+        this.centerArea = new CenterArea(centerRange);
         Map<Biome, List<Biome>> map = replacements == null ? Collections.emptyMap() : replacements;
         this.replaceAllSurfaceWater = replaceBiomeTerrain && hasAquaticToLandReplacement(map);
     }
@@ -72,34 +72,28 @@ public class OceanTerrainReplacer {
         return parsed != null && AQUATIC_BIOME_KEYS.contains(parsed.getKey());
     }
 
-    static boolean isChunkInRange(int chunkX, int chunkZ, int range) {
-        int minX = chunkX << 4;
-        int maxX = minX + 15;
-        int minZ = chunkZ << 4;
-        int maxZ = minZ + 15;
-        return maxX >= -range && minX <= range && maxZ >= -range && minZ <= range;
-    }
-
     static boolean isAir(Material material) {
         return material == Material.AIR || material == Material.CAVE_AIR || material == Material.VOID_AIR;
     }
 
     static int computeExtraElevation(
-            SimplexOctaveGenerator noise, int x, int z, int waterDepth, boolean isCenter) {
+            SimplexOctaveGenerator noise, int x, int z, int waterDepth) {
         if (waterDepth <= 1) {
             return 0;
         }
         double sample = noise.noise(x, z, 0.5, 0.5, true); // [-1.0 .. 1.0]
         double normalized = Math.clamp((sample + 1.0) * 0.5, 0.0, 1.0);
         double depthFactor = Math.clamp((waterDepth - 1.0) / 10.0, 0.0, 1.0);
-        double maxHills = isCenter ? 4.0 : 5.0;
-        return (int) Math.round(normalized * maxHills * depthFactor);
+        return (int) Math.round(normalized * 5.0 * depthFactor);
+    }
+
+    private boolean affectsChunk(int chunkX, int chunkZ) {
+        return replaceAllSurfaceWater || (centerDryLand && centerArea.mayTouchChunk(chunkX, chunkZ));
     }
 
     public void applyNoise(
             WorldInfo worldInfo, int chunkX, int chunkZ, ChunkGenerator.ChunkData chunkData) {
-        boolean chunkInCenter = centerDryLand && isChunkInRange(chunkX, chunkZ, centerRange);
-        if (!chunkInCenter && !replaceAllSurfaceWater) {
+        if (!affectsChunk(chunkX, chunkZ)) {
             return;
         }
 
@@ -107,15 +101,14 @@ public class OceanTerrainReplacer {
         int baseZ = chunkZ << 4;
         int minY = Math.max(chunkData.getMinHeight(), 0);
         int maxY = chunkData.getMaxHeight() - 1;
-        SimplexOctaveGenerator noise = null;
+        SimplexOctaveGenerator noise = getNoise(worldInfo.getSeed());
 
         for (int dx = 0; dx < 16; dx++) {
             int x = baseX + dx;
             for (int dz = 0; dz < 16; dz++) {
                 int z = baseZ + dz;
 
-                boolean inCenter = chunkInCenter && Math.abs(x) <= centerRange && Math.abs(z) <= centerRange;
-                if (!replaceAllSurfaceWater && !inCenter) {
+                if (!replaceAllSurfaceWater && !centerArea.contains(worldInfo.getSeed(), x, z)) {
                     continue;
                 }
 
@@ -135,15 +128,9 @@ public class OceanTerrainReplacer {
                 }
 
                 int waterDepth = SEA_LEVEL - floorY;
-                int extra = 0;
-                if (waterDepth > 1) {
-                    if (noise == null) {
-                        noise = getNoise(worldInfo.getSeed());
-                    }
-                    extra = computeExtraElevation(noise, x, z, waterDepth, inCenter);
-                }
+                int rise = 1 + computeExtraElevation(noise, x, z, waterDepth);
 
-                int topY = Math.min(maxY, SEA_LEVEL + 1 + extra);
+                int topY = Math.min(maxY, SEA_LEVEL + rise);
                 chunkData.setRegion(dx, floorY + 1, dz, dx + 1, topY + 1, dz + 1, Material.STONE);
             }
         }
@@ -155,26 +142,24 @@ public class OceanTerrainReplacer {
      */
     public void drainCaves(
             WorldInfo worldInfo, int chunkX, int chunkZ, ChunkGenerator.ChunkData chunkData) {
-        boolean chunkInCenter = centerDryLand && isChunkInRange(chunkX, chunkZ, centerRange);
-        if (!chunkInCenter && !replaceAllSurfaceWater) {
+        if (!affectsChunk(chunkX, chunkZ)) {
             return;
         }
         BiomeProvider vanilla = worldInfo.vanillaBiomeProvider();
         if (isNearAquaticBiome(chunkX, chunkZ,
                 (x, z) -> vanilla.getBiome(worldInfo, x, SEA_LEVEL, z).getKey().getKey())) {
-            drainWater(chunkX, chunkZ, chunkData);
+            drainWater(worldInfo.getSeed(), chunkX, chunkZ, chunkData);
         }
     }
 
-    void drainWater(int chunkX, int chunkZ, ChunkGenerator.ChunkData chunkData) {
+    void drainWater(long seed, int chunkX, int chunkZ, ChunkGenerator.ChunkData chunkData) {
         int baseX = chunkX << 4;
         int baseZ = chunkZ << 4;
         int minY = chunkData.getMinHeight();
 
         for (int dx = 0; dx < 16; dx++) {
             for (int dz = 0; dz < 16; dz++) {
-                if (!replaceAllSurfaceWater
-                        && (Math.abs(baseX + dx) > centerRange || Math.abs(baseZ + dz) > centerRange)) {
+                if (!replaceAllSurfaceWater && !centerArea.contains(seed, baseX + dx, baseZ + dz)) {
                     continue;
                 }
                 for (int y = minY; y <= SEA_LEVEL; y++) {
@@ -200,10 +185,6 @@ public class OceanTerrainReplacer {
     }
 
     private SimplexOctaveGenerator getNoise(long seed) {
-        return noiseCache.computeIfAbsent(seed, s -> {
-            SimplexOctaveGenerator generator = new SimplexOctaveGenerator(s, 4);
-            generator.setScale(0.01);
-            return generator;
-        });
+        return noiseCache.computeIfAbsent(seed, s -> CenterArea.createNoise(s, 4, 0.01));
     }
 }
