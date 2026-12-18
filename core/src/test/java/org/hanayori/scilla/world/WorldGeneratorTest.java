@@ -4,11 +4,15 @@ import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
 import org.bukkit.World;
 import org.bukkit.generator.ChunkGenerator;
+import org.bukkit.generator.WorldInfo;
+import org.bukkit.util.BoundingBox;
 import org.bukkit.util.noise.SimplexOctaveGenerator;
 import org.hanayori.scilla.config.impl.WorldConfig;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 
 import java.lang.reflect.Proxy;
+import java.nio.file.Path;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -134,6 +138,54 @@ class WorldGeneratorTest {
         assertTrue(edges.size() >= 8, "edge is too straight: " + edges);
         assertTrue(area.mayTouchChunk(8, 0)); // x = 128..143
         assertFalse(area.mayTouchChunk(9, 0)); // x = 144..159
+    }
+
+    @Test
+    void keepsFilledLandLevelWithStructures() {
+        assertEquals(OceanTerrainReplacer.SEA_LEVEL, fillOcean(new BoundingBox(-20, 51, -20, 40, 90, 40)));
+        assertTrue(fillOcean(new BoundingBox(-20, 10, -20, 40, 50, 40)) > OceanTerrainReplacer.SEA_LEVEL); // underground
+        assertTrue(fillOcean(new BoundingBox(200, 51, 200, 240, 90, 240)) > OceanTerrainReplacer.SEA_LEVEL); // far away
+    }
+
+    @Test
+    void remembersStructuresAfterRestart(@TempDir Path dir) {
+        Path file = dir.resolve("structures.txt");
+        OceanTerrainReplacer before = new OceanTerrainReplacer(true, 100, false, null);
+        before.loadStructures(file);
+        before.addStructure(new BoundingBox(-20, 51, -20, 40, 90, 40));
+
+        OceanTerrainReplacer after = new OceanTerrainReplacer(true, 100, false, null);
+        assertTrue(fillOcean(after) > OceanTerrainReplacer.SEA_LEVEL);
+        after.loadStructures(file);
+        assertEquals(OceanTerrainReplacer.SEA_LEVEL, fillOcean(after));
+    }
+
+    private static int fillOcean(BoundingBox structure) {
+        OceanTerrainReplacer replacer = new OceanTerrainReplacer(true, 100, false, null);
+        replacer.addStructure(structure);
+        return fillOcean(replacer);
+    }
+
+    /** Fills a chunk of 20 blocks deep water and returns its highest land block. */
+    private static int fillOcean(OceanTerrainReplacer replacer) {
+        int[] top = {0};
+        ChunkGenerator.ChunkData chunk = (ChunkGenerator.ChunkData) Proxy.newProxyInstance(
+                WorldGeneratorTest.class.getClassLoader(),
+                new Class<?>[] {ChunkGenerator.ChunkData.class},
+                (self, method, args) -> switch (method.getName()) {
+                    case "getMinHeight" -> -64;
+                    case "getMaxHeight" -> 320;
+                    case "getType" -> (int) args[1] > 62 ? Material.AIR : (int) args[1] > 42 ? Material.WATER : Material.STONE;
+                    case "setRegion" -> {
+                        top[0] = Math.max(top[0], (int) args[4] - 1);
+                        yield null;
+                    }
+                    default -> throw new UnsupportedOperationException(method.getName());
+                });
+        WorldInfo worldInfo = (WorldInfo) Proxy.newProxyInstance(
+                WorldGeneratorTest.class.getClassLoader(), new Class<?>[] {WorldInfo.class}, (self, method, args) -> 42L);
+        replacer.applyNoise(worldInfo, 0, 0, chunk);
+        return top[0];
     }
 
     @Test

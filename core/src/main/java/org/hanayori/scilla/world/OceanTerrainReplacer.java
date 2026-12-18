@@ -1,13 +1,19 @@
 package org.hanayori.scilla.world;
 
+import lombok.extern.slf4j.Slf4j;
 import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
 import org.bukkit.block.Biome;
 import org.bukkit.generator.BiomeProvider;
 import org.bukkit.generator.ChunkGenerator;
 import org.bukkit.generator.WorldInfo;
+import org.bukkit.util.BoundingBox;
 import org.bukkit.util.noise.SimplexOctaveGenerator;
 
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.StandardOpenOption;
 import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
@@ -16,6 +22,7 @@ import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.BiFunction;
 
+@Slf4j
 public class OceanTerrainReplacer {
 
     static final int SEA_LEVEL = 62;
@@ -36,6 +43,8 @@ public class OceanTerrainReplacer {
     private final boolean centerDryLand;
     private final CenterArea centerArea;
     private final boolean replaceAllSurfaceWater;
+    private final Set<BoundingBox> surfaceStructures = ConcurrentHashMap.newKeySet();
+    private Path structureFile;
     private final Map<Long, SimplexOctaveGenerator> noiseCache = new ConcurrentHashMap<>();
 
     public OceanTerrainReplacer(
@@ -87,6 +96,78 @@ public class OceanTerrainReplacer {
         return (int) Math.round(normalized * 5.0 * depthFactor);
     }
 
+    /**
+     * Vanilla places structures before the terrain exists, at the height of the original water surface.
+     * Remember where they are so the filled land stays level with them.
+     */
+    public void addStructure(BoundingBox box) {
+        // Underground structures don't reach this high, including the 12 blocks vanilla pads some boxes with
+        if (box.getMaxY() > SEA_LEVEL + 3) {
+            BoundingBox area = flatArea(box.getMinX(), box.getMinZ(), box.getMaxX(), box.getMaxZ());
+            if (surfaceStructures.add(area)) {
+                saveStructure(area);
+            }
+        }
+    }
+
+    // Structures only matter by their x and z here, so all areas share the same height
+    private static BoundingBox flatArea(double minX, double minZ, double maxX, double maxZ) {
+        return new BoundingBox(minX, -1, minZ, maxX, 1, maxZ);
+    }
+
+    /**
+     * Loads the structures found before a restart and saves new ones to the same file. Vanilla doesn't
+     * report a structure again after a restart, even if part of the terrain around it is still missing.
+     */
+    public synchronized void loadStructures(Path file) {
+        structureFile = file;
+        if (!Files.exists(file)) {
+            return;
+        }
+        try {
+            for (String line : Files.readAllLines(file)) {
+                String[] parts = line.split(" ");
+                if (parts.length == 4) {
+                    surfaceStructures.add(flatArea(
+                            Double.parseDouble(parts[0]),
+                            Double.parseDouble(parts[1]),
+                            Double.parseDouble(parts[2]),
+                            Double.parseDouble(parts[3])));
+                }
+            }
+        } catch (IOException | NumberFormatException e) {
+            log.warn("Failed to load structures from {}: {}", file, e.getMessage());
+        }
+    }
+
+    private synchronized void saveStructure(BoundingBox area) {
+        if (structureFile == null) {
+            return;
+        }
+        try {
+            Files.writeString(
+                    structureFile,
+                    area.getMinX() + " " + area.getMinZ() + " " + area.getMaxX() + " " + area.getMaxZ() + "\n",
+                    StandardOpenOption.CREATE,
+                    StandardOpenOption.APPEND);
+        } catch (IOException e) {
+            log.warn("Failed to save a structure to {}: {}", structureFile, e.getMessage());
+        }
+    }
+
+    /** How far the land may rise above sea level here: 0 at structures, then sloping up around them. */
+    static int computeMaxRise(SimplexOctaveGenerator noise, int x, int z, List<BoundingBox> structures) {
+        double distance = Double.MAX_VALUE;
+        for (BoundingBox box : structures) {
+            double distX = Math.max(0, Math.max(box.getMinX() - x, x - box.getMaxX()));
+            double distZ = Math.max(0, Math.max(box.getMinZ() - z, z - box.getMaxZ()));
+            distance = Math.min(distance, Math.hypot(distX, distZ));
+        }
+        // Vary the flat margin by 0 to 8 blocks so the slope doesn't follow the box in straight lines
+        double margin = (noise.noise(x * 8.0, z * 8.0, 0.5, 0.5, true) + 1.0) * 4.0;
+        return (int) Math.clamp((distance - margin) / 3.0, 0.0, 6.0);
+    }
+
     private boolean affectsChunk(int chunkX, int chunkZ) {
         return replaceAllSurfaceWater || (centerDryLand && centerArea.mayTouchChunk(chunkX, chunkZ));
     }
@@ -102,6 +183,11 @@ public class OceanTerrainReplacer {
         int minY = Math.max(chunkData.getMinHeight(), 0);
         int maxY = chunkData.getMaxHeight() - 1;
         SimplexOctaveGenerator noise = getNoise(worldInfo.getSeed());
+        // 32 blocks is past the end of the slope in computeMaxRise
+        BoundingBox slopeArea = flatArea(baseX - 32, baseZ - 32, baseX + 48, baseZ + 48);
+        List<BoundingBox> structures = surfaceStructures.stream()
+                .filter(slopeArea::overlaps)
+                .toList();
 
         for (int dx = 0; dx < 16; dx++) {
             int x = baseX + dx;
@@ -129,6 +215,9 @@ public class OceanTerrainReplacer {
 
                 int waterDepth = SEA_LEVEL - floorY;
                 int rise = 1 + computeExtraElevation(noise, x, z, waterDepth);
+                if (!structures.isEmpty()) {
+                    rise = Math.min(rise, computeMaxRise(noise, x, z, structures));
+                }
 
                 int topY = Math.min(maxY, SEA_LEVEL + rise);
                 chunkData.setRegion(dx, floorY + 1, dz, dx + 1, topY + 1, dz + 1, Material.STONE);

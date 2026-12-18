@@ -6,8 +6,10 @@ import org.bukkit.generator.BiomeProvider;
 import org.bukkit.generator.BlockPopulator;
 import org.bukkit.generator.ChunkGenerator;
 import org.bukkit.generator.WorldInfo;
+import org.bukkit.util.BoundingBox;
 import org.hanayori.scilla.config.impl.WorldConfig;
 
+import java.nio.file.Path;
 import java.util.List;
 import java.util.Random;
 
@@ -68,6 +70,18 @@ public class ScillaChunkGenerator extends ChunkGenerator {
     public void generateCaves(WorldInfo worldInfo, Random random, int chunkX, int chunkZ, ChunkData chunkData) {
         if (terrainReplacer != null) {
             terrainReplacer.drainCaves(worldInfo, chunkX, chunkZ, chunkData);
+        }
+    }
+
+    void loadStructures(Path worldPath) {
+        if (terrainReplacer != null) {
+            terrainReplacer.loadStructures(worldPath.resolve("scilla-structures.txt"));
+        }
+    }
+
+    void addStructure(BoundingBox box) {
+        if (terrainReplacer != null) {
+            terrainReplacer.addStructure(box);
         }
     }
 
