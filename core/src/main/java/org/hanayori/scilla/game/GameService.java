@@ -275,17 +275,27 @@ public class GameService {
         });
     }
 
-    public void teleportToRandomLocation(Player player, int size) {
+    /** Completes once the player has been moved, or the attempt has failed. */
+    public CompletableFuture<Boolean> teleportToRandomLocation(Player player, int size) {
         World world = Bukkit.getWorld(registry.getUhcWorld());
-        if (world != null) {
-            int x = ThreadLocalRandom.current().nextInt(-size, size);
-            int z = ThreadLocalRandom.current().nextInt(-size, size);
-            int y = world.getHighestBlockYAt(x, z);
+        if (world == null) return CompletableFuture.completedFuture(false);
 
-            Location location = new Location(world, x + 0.5, y + 1, z + 0.5);
-            UHCUtils.getTeam(player).setScatterLocation(location);
-            player.teleport(location);
-        }
+        int x = ThreadLocalRandom.current().nextInt(-size, size);
+        int z = ThreadLocalRandom.current().nextInt(-size, size);
+        Team team = UHCUtils.getTeam(player);
+
+        return world.getChunkAtAsync(x >> 4, z >> 4)
+                .thenCompose(chunk -> {
+                    Location location = new Location(world, x + 0.5, world.getHighestBlockYAt(x, z) + 1, z + 0.5);
+                    team.setScatterLocation(location);
+                    // The player may have been falling while the chunk loaded.
+                    player.setFallDistance(0);
+                    return player.teleportAsync(location);
+                })
+                .exceptionally(throwable -> {
+                    log.error("Failed to teleport {} to a random location", player.getName(), throwable);
+                    return false;
+                });
     }
 
     public boolean checkWinner() {

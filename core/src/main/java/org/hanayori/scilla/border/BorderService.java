@@ -49,6 +49,7 @@ import java.util.Objects;
 import java.util.Queue;
 import java.util.Set;
 import java.util.UUID;
+import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ConcurrentLinkedQueue;
 import java.util.concurrent.ThreadLocalRandom;
@@ -224,10 +225,13 @@ public class BorderService implements Listener {
             if (size == netherBorderSize) {
                 World nether = Bukkit.getWorld(gameService.getRegistry().getNetherWorld());
                 if (nether != null) {
-                    for (Player player : nether.getPlayers()) {
-                        gameService.teleportToRandomLocation(player, netherBorderSize);
-                    }
-                    worldService.unloadWorld(nether);
+                    CompletableFuture<?>[] teleports = nether.getPlayers().stream()
+                            .map(player -> gameService.teleportToRandomLocation(player, netherBorderSize))
+                            .toArray(CompletableFuture[]::new);
+                    // Unload on a scheduler tick: worlds cannot be unloaded from a mid-tick chunk callback.
+                    CompletableFuture.allOf(teleports)
+                            .thenRun(() -> Schedulers.getGlobalScheduler()
+                                    .run(() -> worldService.unloadWorld(nether)));
                 }
             } else if (size == 100 && !scenarioService.isEnabled("Permanight")) {
                 world.setTime(1000);
