@@ -23,6 +23,7 @@ import org.hanayori.scilla.profile.ProfileRepository;
 import org.hanayori.scilla.profile.ProfileService;
 import org.hanayori.scilla.profile.StatType;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -98,10 +99,24 @@ public class LeaderboardDialog {
                 DialogAction.staticAction(ClickEvent.callback(onClick)));
     }
 
-    private @NotNull List<DialogLine> createDialogLines(List<Profile> topList, StatType statType) {
-        List<DialogLine> dialogLines = new ArrayList<>();
+    private static final int MAX_ENTRIES = 10;
+    private static final String PLACEHOLDER_HEAD = "entity/player/slim/alex";
 
-        for (int i = 0; i < 10; i++) {
+    record RankEntry(@Nullable String name, @NotNull String nameColor, int value) {}
+
+    private @NotNull List<DialogLine> createDialogLines(List<Profile> topList, StatType statType) {
+        List<RankEntry> entries = topList.stream()
+                .map(profile -> new RankEntry(profile.getName(), "<white>", profile.getStats(statType).getAmount()))
+                .toList();
+        return formatRankedLines(entries, statType.getUnit()).stream()
+                .map(DialogLine::of)
+                .toList();
+    }
+
+    @NotNull List<String> formatRankedLines(@NotNull List<RankEntry> entries, @NotNull String unit) {
+        List<String> lines = new ArrayList<>(MAX_ENTRIES);
+
+        for (int i = 0; i < MAX_ENTRIES; i++) {
             int rank = i + 1;
 
             String rankColor = switch (rank) {
@@ -112,17 +127,18 @@ public class LeaderboardDialog {
             };
 
             String entry;
-            if (i < topList.size()) {
-                Profile profile = topList.get(i);
-                String name = profile.getName() != null ? profile.getName() : "Unknown";
-                int value = profile.getStats(statType).getAmount();
-                entry = "<head:" + name + "> <white>" + name + " <gray>- <white>" + String.format("%,d", value);
+            if (i < entries.size()) {
+                RankEntry player = entries.get(i);
+                String name = player.name() != null ? player.name() : "Unknown";
+                String head = player.name() != null ? player.name() : PLACEHOLDER_HEAD;
+                entry = "<head:" + head + "> " + player.nameColor() + name
+                        + " <gray>- <white>" + String.format("%,d", player.value());
             } else {
-                entry = "<head:entity/player/slim/alex> <gray>--- <dark_gray>- <gray>---";
+                entry = "<head:" + PLACEHOLDER_HEAD + "> <gray>--- <dark_gray>- <gray>---";
             }
-            dialogLines.add(DialogLine.of(rankColor + "#" + rank + "<reset> " + entry + " " + statType.getUnit()));
+            lines.add(rankColor + "#" + rank + "<reset> " + entry + " " + unit);
         }
 
-        return dialogLines;
+        return lines;
     }
 }
