@@ -8,9 +8,9 @@ import org.hanayori.scilla.game.GameService;
 import org.hanayori.scilla.profile.StatType;
 import org.hanayori.scilla.scenario.Scenario;
 import org.hanayori.scilla.scenario.ScenarioService;
-import org.hanayori.scilla.manager.leaderboard.Leaderboard;
-import org.hanayori.scilla.manager.leaderboard.LeaderboardService;
-import org.hanayori.scilla.manager.leaderboard.LeaderboardPlayer;
+import org.hanayori.scilla.leaderboard.Leaderboard;
+import org.hanayori.scilla.leaderboard.LeaderboardService;
+import org.hanayori.scilla.leaderboard.LeaderboardPlayer;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 

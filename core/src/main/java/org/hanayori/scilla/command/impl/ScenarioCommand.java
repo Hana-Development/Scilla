@@ -10,8 +10,8 @@ import org.hanayori.aster.component.Service;
 import org.hanayori.scilla.game.GameService;
 import org.hanayori.scilla.scenario.Scenario;
 import org.hanayori.scilla.scenario.ScenarioService;
-import org.hanayori.scilla.provider.menus.staff.ScenariosAdminMenu;
-import org.hanayori.scilla.provider.menus.user.ScenariosMenu;
+import org.hanayori.scilla.ui.menu.staff.ScenariosAdminMenu;
+import org.hanayori.scilla.ui.menu.user.ScenariosMenu;
 
 @Service
 @RequiredArgsConstructor

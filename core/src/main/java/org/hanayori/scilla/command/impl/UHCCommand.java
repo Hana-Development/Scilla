@@ -19,7 +19,7 @@ import org.hanayori.scilla.game.registry.GameRegistry;
 import org.hanayori.scilla.scenario.ScenarioService;
 import org.hanayori.scilla.team.Team;
 import org.hanayori.scilla.config.impl.MainConfig;
-import org.hanayori.scilla.provider.menus.staff.SettingsMenu;
+import org.hanayori.scilla.ui.menu.staff.SettingsMenu;
 import org.hanayori.scilla.profile.ProfileService;
 import org.hanayori.scilla.utils.Message;
 import org.hanayori.scilla.utils.UHCUtils;

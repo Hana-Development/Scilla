@@ -6,7 +6,7 @@ import org.hanayori.aster.command.CommandActor;
 import org.hanayori.aster.command.annotation.Command;
 import org.hanayori.aster.component.Service;
 import org.hanayori.scilla.game.GameService;
-import org.hanayori.scilla.provider.menus.staff.configuration.ConfigMenu;
+import org.hanayori.scilla.ui.menu.staff.configuration.ConfigMenu;
 
 @Service
 @RequiredArgsConstructor

@@ -17,7 +17,7 @@ import org.hanayori.scilla.config.impl.ScenarioConfig;
 import org.hanayori.scilla.utils.Message;
 import org.hanayori.scilla.utils.PlayerUtils;
 import org.hanayori.scilla.utils.Utilities;
-import org.hanayori.scilla.utils.scenario.HomeworkUtils;
+import org.hanayori.scilla.scenario.util.HomeworkUtils;
 
 import java.util.Map;
 import java.util.UUID;

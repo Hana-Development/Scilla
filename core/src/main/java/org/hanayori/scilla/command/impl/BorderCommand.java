@@ -10,7 +10,7 @@ import org.hanayori.aster.component.Service;
 import org.hanayori.scilla.game.GameService;
 import org.hanayori.scilla.game.GameSetting;
 import org.hanayori.scilla.game.registry.GameRegistry;
-import org.hanayori.scilla.manager.border.BorderService;
+import org.hanayori.scilla.border.BorderService;
 import org.hanayori.scilla.task.BorderTask;
 import org.hanayori.scilla.utils.Message;
 

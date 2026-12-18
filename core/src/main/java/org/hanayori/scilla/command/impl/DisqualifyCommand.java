@@ -8,7 +8,7 @@ import org.hanayori.aster.command.annotation.CommandPermission;
 import org.hanayori.aster.component.Service;
 import org.hanayori.scilla.game.GameService;
 import org.hanayori.scilla.game.GameState;
-import org.hanayori.scilla.provider.menus.staff.DisqualifyMenu;
+import org.hanayori.scilla.ui.menu.staff.DisqualifyMenu;
 import org.hanayori.scilla.utils.Message;
 
 @Service

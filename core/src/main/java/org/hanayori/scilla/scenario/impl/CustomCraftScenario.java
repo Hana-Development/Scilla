@@ -36,7 +36,7 @@ import org.hanayori.scilla.utils.ItemStackUtils;
 import org.hanayori.scilla.utils.PlayerUtils;
 import org.hanayori.aster.util.text.TextUtil;
 import org.hanayori.scilla.utils.Utilities;
-import org.hanayori.scilla.utils.chat.message.MessageUtils;
+import org.hanayori.scilla.utils.chat.MessageUtils;
 
 import java.util.ArrayList;
 import java.util.Arrays;

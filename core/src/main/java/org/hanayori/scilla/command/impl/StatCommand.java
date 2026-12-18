@@ -6,7 +6,7 @@ import org.hanayori.aster.command.annotation.Command;
 import org.hanayori.aster.command.annotation.Default;
 import org.hanayori.aster.component.Service;
 import org.hanayori.scilla.profile.Profile;
-import org.hanayori.scilla.provider.dialogs.StatsDialog;
+import org.hanayori.scilla.ui.dialog.StatsDialog;
 
 @Service
 public class StatCommand {

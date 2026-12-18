@@ -20,7 +20,7 @@ import org.hanayori.scilla.team.Team;
 import org.hanayori.scilla.team.TeamService;
 import org.hanayori.scilla.utils.Message;
 import org.hanayori.scilla.utils.Permission;
-import org.hanayori.scilla.utils.Snapshot;
+import org.hanayori.scilla.game.Snapshot;
 import org.hanayori.scilla.utils.UHCUtils;
 
 import java.util.HashMap;

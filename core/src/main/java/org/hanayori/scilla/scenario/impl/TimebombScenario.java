@@ -9,7 +9,7 @@ import org.bukkit.event.entity.PlayerDeathEvent;
 import org.bukkit.inventory.ItemStack;
 import org.hanayori.aster.item.ItemBuilder;
 import org.hanayori.scilla.scenario.Scenario;
-import org.hanayori.scilla.utils.scenario.Coffin;
+import org.hanayori.scilla.scenario.util.Coffin;
 
 import java.util.Arrays;
 import java.util.Objects;

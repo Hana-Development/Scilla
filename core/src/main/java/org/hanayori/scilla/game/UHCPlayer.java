@@ -4,7 +4,6 @@ import lombok.Getter;
 import lombok.Setter;
 import org.bukkit.entity.Player;
 import org.hanayori.scilla.team.Team;
-import org.hanayori.scilla.utils.Snapshot;
 
 import java.util.Map;
 import java.util.UUID;

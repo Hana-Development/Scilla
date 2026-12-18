@@ -18,7 +18,7 @@ import org.hanayori.scilla.team.TeamService;
 import org.hanayori.scilla.profile.ProfileService;
 import org.hanayori.scilla.utils.Message;
 import org.hanayori.scilla.utils.PlayerUtils;
-import org.hanayori.scilla.utils.Snapshot;
+import org.hanayori.scilla.game.Snapshot;
 import org.hanayori.scilla.utils.UHCUtils;
 
 import java.util.UUID;

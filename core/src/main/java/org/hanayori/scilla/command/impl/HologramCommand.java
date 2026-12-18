@@ -8,8 +8,8 @@ import org.hanayori.aster.command.annotation.Command;
 import org.hanayori.aster.command.annotation.CommandPermission;
 import org.hanayori.aster.command.annotation.Subcommand;
 import org.hanayori.aster.component.Service;
-import org.hanayori.scilla.manager.leaderboard.Leaderboard;
-import org.hanayori.scilla.manager.leaderboard.LeaderboardService;
+import org.hanayori.scilla.leaderboard.Leaderboard;
+import org.hanayori.scilla.leaderboard.LeaderboardService;
 import org.hanayori.scilla.utils.Message;
 
 @Service

@@ -6,8 +6,8 @@ import org.hanayori.aster.command.CommandException;
 import org.hanayori.aster.command.ParameterType;
 import org.hanayori.aster.component.Service;
 import org.hanayori.scilla.profile.StatType;
-import org.hanayori.scilla.manager.leaderboard.Leaderboard;
-import org.hanayori.scilla.manager.leaderboard.LeaderboardService;
+import org.hanayori.scilla.leaderboard.Leaderboard;
+import org.hanayori.scilla.leaderboard.LeaderboardService;
 
 import java.util.Collection;
 

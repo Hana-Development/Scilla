@@ -16,7 +16,7 @@ import org.hanayori.scilla.game.GameService;
 import org.hanayori.scilla.scenario.ScenarioService;
 import org.hanayori.scilla.utils.GoldenHead;
 import org.hanayori.scilla.utils.ItemStackUtils;
-import org.hanayori.scilla.utils.Snapshot;
+import org.hanayori.scilla.game.Snapshot;
 import org.hanayori.aster.util.text.TextUtil;
 import org.hanayori.scilla.utils.UHCUtils;
 

@@ -8,7 +8,7 @@ import org.hanayori.aster.command.annotation.Command;
 import org.hanayori.aster.component.Service;
 import org.hanayori.scilla.profile.ProfileRepository;
 import org.hanayori.scilla.profile.ProfileService;
-import org.hanayori.scilla.provider.dialogs.LeaderboardDialog;
+import org.hanayori.scilla.ui.dialog.LeaderboardDialog;
 
 @Service
 @RequiredArgsConstructor

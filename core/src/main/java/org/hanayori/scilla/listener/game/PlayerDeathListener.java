@@ -1,0 +1,187 @@
+package org.hanayori.scilla.listener.game;
+
+import org.hanayori.scilla.game.UHCPlayer;
+import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
+import org.bukkit.Bukkit;
+import org.bukkit.GameMode;
+import org.bukkit.Location;
+import org.bukkit.Material;
+import org.bukkit.World;
+import org.bukkit.entity.Player;
+import org.bukkit.event.EventHandler;
+import org.bukkit.event.EventPriority;
+import org.bukkit.event.Listener;
+import org.bukkit.event.entity.PlayerDeathEvent;
+import org.bukkit.event.player.PlayerRespawnEvent;
+import org.bukkit.inventory.ItemStack;
+import org.hanayori.aster.component.Inject;
+import org.hanayori.aster.item.ItemBuilder;
+import org.hanayori.scilla.game.GameService;
+import org.hanayori.scilla.game.registry.GameRegistry;
+import org.hanayori.scilla.profile.Profile;
+import org.hanayori.scilla.profile.StatType;
+import org.hanayori.scilla.scenario.ScenarioService;
+import org.hanayori.scilla.team.Team;
+import org.hanayori.scilla.team.TeamService;
+import org.hanayori.scilla.config.impl.MainConfig;
+import org.hanayori.scilla.profile.ProfileService;
+import org.hanayori.scilla.utils.PlayerUtils;
+import org.hanayori.aster.util.text.TextUtil;
+import org.hanayori.scilla.utils.UHCUtils;
+import org.hanayori.scilla.utils.EloUtils;
+
+public class PlayerDeathListener implements Listener {
+
+    @Inject
+    private MainConfig mainConfig;
+
+    @Inject
+    private GameService gameService;
+
+    @Inject
+    private ScenarioService scenarioService;
+
+    @Inject
+    private TeamService teamService;
+
+    @Inject
+    private ProfileService profileService;
+
+    @EventHandler(priority = EventPriority.HIGHEST)
+    public void handlePlayerDeathEvent(PlayerDeathEvent event) {
+        GameRegistry registry = gameService.getRegistry();
+
+        Player player = event.getEntity();
+        if (!UHCUtils.isAlive(player.getUniqueId())) {
+            return;
+        }
+
+        Profile profile = profileService.getProfile(player.getUniqueId());
+        Player killer = player.getKiller();
+        Profile killerProfile = killer == null ? null : profileService.getProfile(killer.getUniqueId());
+        Team team = UHCUtils.getTeam(player);
+
+        gameService.registerPlayerDeath(player);
+        profile.getStats(StatType.DEATHS).increase();
+
+        if (mainConfig.isStrikeLightningOnDeath()) {
+            player.getWorld().strikeLightningEffect(player.getLocation());
+        }
+
+        handleDeathMessageAndElo(event, player, profile, killer, killerProfile);
+
+        if (!scenarioService.isEnabled("Safeloot") && !scenarioService.isEnabled("Timebomb")) {
+            dropPlayerHead(player);
+            scenarioService.dropScenarioItems(player.getLocation());
+        }
+
+        cleanupPlayerAndTeam(registry, player, team);
+
+        gameService.checkWinner();
+    }
+
+    @EventHandler
+    public void handlePlayerRespawn(PlayerRespawnEvent event) {
+        Player player = event.getPlayer();
+        GameRegistry registry = gameService.getRegistry();
+
+        World uhcWorld = Bukkit.getWorld(registry.getUhcWorld());
+        if (uhcWorld != null) {
+            Location respawnLocation = new Location(uhcWorld, 0, uhcWorld.getHighestBlockYAt(0, 0) + 10, 0);
+
+            event.setRespawnLocation(respawnLocation);
+
+            PlayerUtils.clear(player);
+            player.setGameMode(GameMode.SPECTATOR);
+        }
+    }
+
+    private void handleDeathMessageAndElo(
+            PlayerDeathEvent event, Player player, Profile profile, Player killer, Profile killerProfile) {
+        Component deathComponent = event.deathMessage();
+        String originalMessage = deathComponent == null
+                ? null
+                : PlainTextComponentSerializer.plainText().serialize(deathComponent);
+        String deathMessage = originalMessage != null ? originalMessage : player.getName() + " died";
+
+        UHCPlayer metadata = UHCPlayer.of(player);
+
+        if (killerProfile != null) {
+            UHCUtils.increaseGameKills(killer);
+            killerProfile.getStats(StatType.KILLS).increase();
+
+            event.deathMessage(TextUtil.colorize(
+                    deathMessage
+                                    .replace(
+                                            player.getName(),
+                                            "<red>" + player.getName() + "<gray>[<red>"
+                                                    + UHCUtils.getGameKills(player) + "<gray>]<#607B89>")
+                                    .replace(
+                                            killer.getName(),
+                                            "<green>" + killer.getName() + "<gray>[<green>"
+                                                    + UHCUtils.getGameKills(killer) + "<gray>]<#607B89>")
+                            + "<reset>"));
+
+            if (gameService.getGame().getSetting().getTeamSize() > 1) {
+                Team killerTeam = UHCUtils.getTeam(killer);
+                if (killerTeam != null) {
+                    killerTeam.setTeamKills(killerTeam.getTeamKills() + 1);
+                }
+            }
+
+            updateElo(profile, killerProfile, metadata);
+        } else {
+            event.deathMessage(TextUtil.colorize(
+                    deathMessage.replace(
+                            player.getName(),
+                            "<red>" + player.getName() + "<gray>[<red>" + UHCUtils.getGameKills(player)
+                                    + "<gray>]<#607B89>")));
+
+            updateEloNoKiller(profile, metadata);
+        }
+    }
+
+    private void updateElo(Profile dyingProfile, Profile killerProfile, UHCPlayer metadata) {
+        int oldPlayerElo = dyingProfile.getStats(StatType.ELO).getAmount();
+        int oldKillerElo = killerProfile.getStats(StatType.ELO).getAmount();
+
+        int newPlayerElo = EloUtils.getNewRating(oldPlayerElo, oldKillerElo, false);
+        int newKillerElo = EloUtils.getNewRating(oldKillerElo, oldPlayerElo, true);
+
+        metadata.getSnapshot().setElo(oldPlayerElo - newPlayerElo);
+
+        dyingProfile.getStats(StatType.ELO).setAmount(newPlayerElo);
+        killerProfile.getStats(StatType.ELO).setAmount(newKillerElo);
+    }
+
+    private void updateEloNoKiller(Profile dyingProfile, UHCPlayer metadata) {
+        int oldPlayerElo = dyingProfile.getStats(StatType.ELO).getAmount();
+        int newPlayerElo = EloUtils.getNewRating(oldPlayerElo, 1000, false);
+
+        metadata.getSnapshot().setElo(oldPlayerElo - newPlayerElo);
+
+        dyingProfile.getStats(StatType.ELO).setAmount(newPlayerElo);
+    }
+
+    private void cleanupPlayerAndTeam(GameRegistry registry, Player player, Team team) {
+        registry.getPlayers().replace(player.getUniqueId(), false);
+
+        if (team.getMembers(true).isEmpty()) {
+            if (scenarioService.isEnabled("Backpacks")) {
+                for (ItemStack item :
+                        team.getInventory().getContents()) {
+                    if (item != null && item.getType() != Material.AIR) {
+                        UHCUtils.dropItem(player.getLocation(), item);
+                    }
+                }
+            }
+            teamService.getTeams().remove(team.getId());
+        }
+    }
+
+    private void dropPlayerHead(Player player) {
+        ItemStack itemToDrop = ItemBuilder.ofSkull(player.getName()).build();
+        UHCUtils.dropItem(player.getLocation(), itemToDrop);
+    }
+}

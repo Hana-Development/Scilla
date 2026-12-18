@@ -8,7 +8,7 @@ import org.hanayori.aster.command.annotation.CommandPermission;
 import org.hanayori.aster.command.annotation.Subcommand;
 import org.hanayori.aster.component.Service;
 import org.hanayori.scilla.config.impl.PracticeConfig;
-import org.hanayori.scilla.manager.PracticeService;
+import org.hanayori.scilla.practice.PracticeService;
 import org.hanayori.scilla.utils.Message;
 
 @Service

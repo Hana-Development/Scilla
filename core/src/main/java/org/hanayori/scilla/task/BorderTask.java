@@ -6,7 +6,7 @@ import org.bukkit.Sound;
 import org.hanayori.aster.component.Inject;
 import org.hanayori.scilla.game.GameService;
 import org.hanayori.scilla.game.GameState;
-import org.hanayori.scilla.manager.border.BorderService;
+import org.hanayori.scilla.border.BorderService;
 import org.hanayori.scilla.utils.Message;
 import org.hanayori.scilla.utils.PlayerUtils;
 import org.hanayori.scilla.utils.TimeFormatUtils;

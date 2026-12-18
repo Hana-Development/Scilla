@@ -13,7 +13,7 @@ import org.hanayori.scilla.team.Team;
 import org.hanayori.scilla.scenario.annotations.Required;
 import org.hanayori.scilla.utils.Message;
 import org.hanayori.scilla.utils.UHCUtils;
-import org.hanayori.scilla.utils.scenario.Coffin;
+import org.hanayori.scilla.scenario.util.Coffin;
 
 @Required(TimebombScenario.class)
 public class SafelootScenario extends Scenario {

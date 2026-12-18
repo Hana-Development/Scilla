@@ -11,7 +11,7 @@ import org.hanayori.aster.item.ItemBuilder;
 import org.hanayori.scilla.api.customitem.ICustomItemRegistry;
 import org.hanayori.scilla.scenario.Scenario;
 import org.hanayori.scilla.scenario.annotations.IncompatibleWith;
-import org.hanayori.scilla.utils.scenario.Tools;
+import org.hanayori.scilla.scenario.util.Tools;
 
 @IncompatibleWith({HasteyBoysScenario.class, HasteyMenScenario.class})
 public class HasteyBabiesScenario extends Scenario {

@@ -9,7 +9,7 @@ import org.hanayori.aster.command.annotation.Subcommand;
 import org.hanayori.aster.component.Service;
 import org.hanayori.scilla.kit.Kit;
 import org.hanayori.scilla.kit.KitService;
-import org.hanayori.scilla.provider.menus.user.KitMenu;
+import org.hanayori.scilla.ui.menu.user.KitMenu;
 import org.hanayori.scilla.utils.Message;
 
 @Service

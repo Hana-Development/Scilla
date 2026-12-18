@@ -9,7 +9,7 @@ import org.hanayori.aster.component.Service;
 import org.hanayori.scilla.game.GameService;
 import org.hanayori.scilla.game.registry.GameRegistry;
 import org.hanayori.scilla.config.impl.MainConfig;
-import org.hanayori.scilla.manager.PracticeService;
+import org.hanayori.scilla.practice.PracticeService;
 import org.hanayori.scilla.task.StartTask;
 import org.hanayori.scilla.utils.Message;
 import org.hanayori.scilla.utils.TimeFormatUtils;

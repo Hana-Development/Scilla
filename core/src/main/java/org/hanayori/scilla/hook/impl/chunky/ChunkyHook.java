@@ -8,7 +8,7 @@ import org.hanayori.aster.schedule.Schedulers;
 import org.hanayori.scilla.game.GameService;
 import org.hanayori.scilla.config.impl.MainConfig;
 import org.hanayori.scilla.hook.PluginHook;
-import org.hanayori.scilla.manager.WorldService;
+import org.hanayori.scilla.world.WorldService;
 import org.hanayori.scilla.utils.Utilities;
 import org.popcraft.chunky.api.ChunkyAPI;
 

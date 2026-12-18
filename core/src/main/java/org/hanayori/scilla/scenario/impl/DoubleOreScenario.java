@@ -18,7 +18,7 @@ import org.hanayori.scilla.utils.ItemStackUtils;
 import org.hanayori.scilla.utils.PlayerUtils;
 import org.hanayori.scilla.utils.UHCUtils;
 import org.hanayori.scilla.utils.Utilities;
-import org.hanayori.scilla.utils.scenario.OreType;
+import org.hanayori.scilla.scenario.util.OreType;
 
 import java.util.Optional;
 

@@ -7,7 +7,7 @@ import org.hanayori.scilla.scenario.annotations.IncompatibleWith;
 import org.hanayori.scilla.utils.ItemStackUtils;
 import org.hanayori.scilla.utils.MaterialUtils;
 import org.hanayori.scilla.utils.UHCUtils;
-import org.hanayori.scilla.utils.scenario.RandomizerUtils;
+import org.hanayori.scilla.scenario.util.RandomizerUtils;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.block.Block;
