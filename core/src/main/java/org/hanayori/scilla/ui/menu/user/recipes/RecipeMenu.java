@@ -81,10 +81,7 @@ public class RecipeMenu extends ScillaMenu {
                 ItemStack ingredient = ItemStackUtils.fromRecipeChoice(choiceMap.get(c));
                 slots.put(
                         CRAFTING_SLOTS[index],
-                        MenuItem.of(
-                                ingredient != null ? ingredient : new ItemStack(Material.AIR),
-                                (player, clickType) -> player.getInventory().addItem(ingredient),
-                                false));
+                        MenuItem.of(ingredient != null ? ingredient : new ItemStack(Material.AIR), false));
                 index++;
             }
         }
@@ -97,12 +94,7 @@ public class RecipeMenu extends ScillaMenu {
             if (ingredient == null) continue;
             int amount = Math.max(1, ingredient.getAmount());
             for (int i = 0; i < amount && index < CRAFTING_SLOTS.length; i++, index++) {
-                slots.put(
-                        CRAFTING_SLOTS[index],
-                        MenuItem.of(
-                                ingredient,
-                                (player, clickType) -> player.getInventory().addItem(ingredient),
-                                false));
+                slots.put(CRAFTING_SLOTS[index], MenuItem.of(ingredient, false));
             }
         }
 
