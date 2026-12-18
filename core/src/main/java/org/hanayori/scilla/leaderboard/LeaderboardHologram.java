@@ -4,21 +4,25 @@ import lombok.Getter;
 import org.bukkit.Location;
 import org.hanayori.aster.hologram.Hologram;
 import org.hanayori.aster.util.position.Position;
+import org.hanayori.scilla.config.impl.LeaderboardConfig;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 
 @Getter
 public class LeaderboardHologram {
 
     private final Leaderboard leaderboard;
+    private final LeaderboardConfig leaderboardConfig;
 
     private Position position;
     private Hologram hologram;
 
-    public LeaderboardHologram(Leaderboard leaderboard, Position position) {
+    public LeaderboardHologram(Leaderboard leaderboard, Position position, LeaderboardConfig leaderboardConfig) {
         this.leaderboard = leaderboard;
         this.position = position;
+        this.leaderboardConfig = leaderboardConfig;
     }
 
     public void spawn() {
@@ -32,14 +36,40 @@ public class LeaderboardHologram {
             return;
         }
 
-        List<String> lines = new ArrayList<>();
-        lines.add("<aqua>" + leaderboard.getDisplayName());
-        lines.add("");
-        leaderboard.getPlayers().forEach((place, player) -> {
-            lines.add("<blue>" + place + " <yellow>" + player.getName() + "<gray> - <aqua>" + player.getValue());
-        });
+        LeaderboardConfig.HologramSettings settings = leaderboardConfig.getHologram();
+        Hologram created = Hologram.text(location, buildLines())
+                .setViewDistance(settings.getViewDistance())
+                .setTextShadow(settings.isTextShadow())
+                .setSeeThrough(settings.isSeeThrough());
+        if (settings.getBillboard() != null) {
+            created.setBillboard(settings.getBillboard());
+        }
+        this.hologram = created.spawn();
+    }
 
-        this.hologram = Hologram.text(location, lines).spawn();
+    List<String> buildLines() {
+        LeaderboardConfig.HologramSettings settings = leaderboardConfig.getHologram();
+        List<String> template = settings.getLines();
+        String entryFormat = settings.getEntryFormat();
+        List<String> lines = new ArrayList<>();
+
+        for (String line : template) {
+            if (line.equals("<entries>")) {
+                leaderboard.getPlayers().entrySet().stream()
+                        .sorted(Map.Entry.comparingByKey())
+                        .forEach(entry -> {
+                            LeaderboardPlayer player = entry.getValue();
+                            String name = player.getName() != null ? player.getName() : "Unknown";
+                            lines.add(entryFormat
+                                    .replace("<place>", String.valueOf(entry.getKey()))
+                                    .replace("<player>", name)
+                                    .replace("<value>", player.getValue()));
+                        });
+            } else {
+                lines.add(line.replace("<leaderboard>", leaderboard.getDisplayName()));
+            }
+        }
+        return lines;
     }
 
     public void remove() {

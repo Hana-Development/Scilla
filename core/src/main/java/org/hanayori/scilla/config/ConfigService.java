@@ -8,6 +8,7 @@ import org.hanayori.aster.component.PreDestroy;
 import org.hanayori.aster.component.Service;
 import org.hanayori.aster.config.ConfigFile;
 import org.hanayori.scilla.config.impl.HotBarConfig;
+import org.hanayori.scilla.config.impl.LeaderboardConfig;
 import org.hanayori.scilla.config.impl.MainConfig;
 import org.hanayori.scilla.config.impl.MessageConfig;
 import org.hanayori.scilla.config.impl.PracticeConfig;
@@ -27,6 +28,7 @@ import java.util.List;
 public class ConfigService {
 
     private final HotBarConfig hotBarConfig;
+    private final LeaderboardConfig leaderboardConfig;
     private final MainConfig mainConfig;
     private final MessageConfig messageConfig;
     private final PracticeConfig practiceConfig;
@@ -50,6 +52,7 @@ public class ConfigService {
     public List<ConfigFile> all() {
         return List.of(
                 hotBarConfig,
+                leaderboardConfig,
                 mainConfig,
                 messageConfig,
                 practiceConfig,

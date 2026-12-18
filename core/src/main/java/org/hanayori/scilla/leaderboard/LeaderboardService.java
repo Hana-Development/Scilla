@@ -11,6 +11,7 @@ import org.hanayori.aster.component.PreDestroy;
 import org.hanayori.aster.component.Service;
 import org.hanayori.aster.schedule.Schedulers;
 import org.hanayori.aster.util.position.Position;
+import org.hanayori.scilla.config.impl.LeaderboardConfig;
 import org.hanayori.scilla.profile.StatType;
 import org.hanayori.scilla.profile.Profile;
 import org.hanayori.scilla.profile.ProfileService;
@@ -19,6 +20,7 @@ import org.hanayori.scilla.utils.Utilities;
 
 import java.util.EnumMap;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.CompletableFuture;
@@ -33,7 +35,7 @@ public class LeaderboardService {
 
     private final ProfileService profileService;
     private final ProfileRepository profileRepository;
-    private final HologramRepository hologramRepository;
+    private final LeaderboardConfig leaderboardConfig;
 
     @Getter
     private final Map<StatType, Leaderboard> leaderboardMap = new EnumMap<>(StatType.class);
@@ -50,21 +52,19 @@ public class LeaderboardService {
                     new Leaderboard(statType, Utilities.getFormattedName(statType.name()), statType.getData()));
         }
 
-        this.hologramRepository.findAll().thenAccept(entries -> {
-            for (HologramRepository.HologramData data : entries) {
-                if (data.getStatType() == null || data.getPosition() == null) {
-                    continue;
+        Map<StatType, Position> savedLocations = this.leaderboardConfig.getLocations();
+        if (savedLocations != null) {
+            savedLocations.forEach((statType, position) -> {
+                if (statType == null || position == null) {
+                    return;
                 }
-                Leaderboard leaderboard = this.leaderboardMap.get(data.getStatType());
+                Leaderboard leaderboard = this.leaderboardMap.get(statType);
                 if (leaderboard != null) {
                     this.holograms.putIfAbsent(
-                            data.getStatType(), new LeaderboardHologram(leaderboard, data.getPosition()));
+                            statType, new LeaderboardHologram(leaderboard, position, this.leaderboardConfig));
                 }
-            }
-        }).exceptionally(ex -> {
-            log.error("Failed to load leaderboard holograms.", ex);
-            return null;
-        });
+            });
+        }
 
         this.task = Schedulers.getGlobalScheduler().runTimer(this::refresh, 100L, REFRESH_TICKS);
     }
@@ -86,15 +86,18 @@ public class LeaderboardService {
         if (existing != null && existing.getHologram() != null) {
             existing.move(location);
         } else {
-            LeaderboardHologram created = new LeaderboardHologram(leaderboard, position);
+            LeaderboardHologram created = new LeaderboardHologram(leaderboard, position, this.leaderboardConfig);
             this.holograms.put(statType, created);
             created.spawn();
         }
 
-        this.hologramRepository.save(statType, position).exceptionally(ex -> {
-            log.error("Failed to save hologram for {}", statType, ex);
-            return null;
-        });
+        Map<StatType, Position> locations = this.leaderboardConfig.getLocations();
+        if (locations == null) {
+            locations = new LinkedHashMap<>();
+            this.leaderboardConfig.setLocations(locations);
+        }
+        locations.put(statType, position);
+        this.leaderboardConfig.save();
     }
 
     public void deleteHologram(Leaderboard leaderboard) {
@@ -103,10 +106,10 @@ public class LeaderboardService {
         if (removed != null) {
             removed.remove();
         }
-        this.hologramRepository.delete(statType).exceptionally(ex -> {
-            log.error("Failed to delete hologram for {}", statType, ex);
-            return null;
-        });
+        Map<StatType, Position> locations = this.leaderboardConfig.getLocations();
+        if (locations != null && locations.remove(statType) != null) {
+            this.leaderboardConfig.save();
+        }
     }
 
     private void refresh() {
