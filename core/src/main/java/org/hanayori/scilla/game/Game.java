@@ -84,12 +84,6 @@ public class Game {
         registerListeners();
 
         GameRegistry registry = gameService.getRegistry();
-        int borderSize = gameService.getGame().getSetting().getBorderSize();
-        borderService.setWorldBorder(registry.getUhcWorld(), borderSize);
-        if (gameService.getGame().getSetting().isNether()) {
-            borderService.setWorldBorder(registry.getNetherWorld(), borderSize / worldService.getNetherScale());
-        }
-
         PlayerUtils.playSound(Sound.ENTITY_EXPERIENCE_ORB_PICKUP);
 
         registry.getAlivePlayers().stream()
@@ -124,6 +118,13 @@ public class Game {
         borderTask.run(true, 20L);
 
         registry.setState(GameState.INGAME);
+
+        // After the state change, so this replaces the scatter borders.
+        int borderSize = gameService.getGame().getSetting().getBorderSize();
+        borderService.setWorldBorder(registry.getUhcWorld(), borderSize);
+        if (gameService.getGame().getSetting().isNether()) {
+            borderService.setWorldBorder(registry.getNetherWorld(), borderSize / worldService.getNetherScale());
+        }
 
         visualBorderGenerator.enable();
 

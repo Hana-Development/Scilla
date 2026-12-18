@@ -38,6 +38,7 @@ import org.hanayori.scilla.team.TeamService;
 import org.hanayori.scilla.config.impl.MainConfig;
 import org.hanayori.scilla.world.WorldService;
 import org.hanayori.scilla.utils.Message;
+import org.hanayori.scilla.utils.UHCUtils;
 import org.hanayori.scilla.utils.Utilities;
 
 import java.util.ArrayDeque;
@@ -66,6 +67,9 @@ public class BorderService implements Listener {
 
     static final double WORLD_BORDER_CENTER = 0.5;
     static final double WORLD_BORDER_PIXEL_OFFSET = 1.0 / 16.0;
+
+    /** How far from their scatter location players may move, in blocks, until the game starts. */
+    private static final double SCATTER_BORDER_RADIUS = 5.0;
 
     private static final int MAX_CONCURRENT_CHUNK_LOADS = 8;
     private static final long MAX_TICK_TIME_NANOS = 2_000_000L;
@@ -170,7 +174,7 @@ public class BorderService implements Listener {
         GameState state = registry.getState();
         if (state != GameState.INGAME && state != GameState.ENDING) {
             worldBorderRadii.clear();
-            clearAllPlayerWorldBorders();
+            syncAllPlayerWorldBorders();
             return;
         }
         int borderSize = gameService.getGame().getSetting().getBorderSize();
@@ -290,6 +294,14 @@ public class BorderService implements Listener {
             return;
         }
         World world = player.getWorld();
+        GameRegistry registry = gameService.getRegistry();
+        if (registry.getState() == GameState.SCATTERING && world.getName().equals(registry.getUhcWorld())) {
+            Team team = UHCUtils.getTeam(player);
+            if (team != null && team.getScatterLocation() != null) {
+                player.setWorldBorder(createScatterBorder(team.getScatterLocation()));
+                return;
+            }
+        }
         Integer radius = resolveWorldBorderRadius(world.getName());
         if (radius == null) {
             player.setWorldBorder(null);
@@ -304,10 +316,14 @@ public class BorderService implements Listener {
         }
     }
 
-    private void clearAllPlayerWorldBorders() {
-        for (Player player : Bukkit.getOnlinePlayers()) {
-            player.setWorldBorder(null);
-        }
+    private WorldBorder createScatterBorder(Location center) {
+        WorldBorder border = Bukkit.createWorldBorder();
+        border.setCenter(center.getX(), center.getZ());
+        border.setSize(SCATTER_BORDER_RADIUS * 2.0);
+        border.setDamageAmount(0.0);
+        // The default warning distance would tint the whole screen red inside a border this small.
+        border.setWarningDistance(0);
+        return border;
     }
 
     private WorldBorder createVirtualWorldBorder(int radius) {
