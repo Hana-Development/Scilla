@@ -4,8 +4,6 @@ Scilla is an open-sourced & powerful UHC plugin that comes with many features.
 [![GNU General Public License v3.0](https://img.shields.io/badge/License-GPL_3.0-blue)](LICENSE)
 [![Java](https://img.shields.io/badge/Java-25-green)](https://github.com/Hana-Development/Scilla)
 
-</div>
-
 ## Requirements
 - [Paper](https://papermc.io/) 1.21.11 or 26.x+ (Spigot/CraftBukkit not supported)
 - [Aster](https://github.com/Hana-Development/Aster)
