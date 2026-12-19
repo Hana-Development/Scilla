@@ -35,9 +35,8 @@ import java.util.function.UnaryOperator;
 @RequiredArgsConstructor
 public class AnnounceService {
 
-    private static final long COOLDOWN_MILLIS = 30_000L;
-    // Keeps timer drift from skipping auto announcements set exactly one cooldown apart.
-    private static final long AUTO_TOLERANCE_MILLIS = 5_000L;
+    // Keeps an AutoStart countdown that keeps restarting from spamming the network.
+    private static final long AUTO_GAP_MILLIS = 25_000L;
     private static final long PROXY_TIMEOUT_SECONDS = 3L;
 
     private final GameService gameService;
@@ -52,13 +51,6 @@ public class AnnounceService {
     @PostInit
     public void onPostInit() {
         BungeeUtil.registerChannel(Scilla.getInstance());
-    }
-
-    /**
-     * @return the milliseconds until the next announcement is allowed, 0 or less if it is allowed now
-     */
-    public long getRemainingCooldown() {
-        return lastAnnounce + COOLDOWN_MILLIS - System.currentTimeMillis();
     }
 
     /**
@@ -86,9 +78,6 @@ public class AnnounceService {
                             time);
                     carrier.sendPluginMessage(
                             Scilla.getInstance(), BungeeUtil.CHANNEL, broadcastPayload(message));
-                })
-                .whenComplete((ignored, error) -> {
-                    if (error != null) lastAnnounce = 0L; // Allow an immediate retry.
                 });
     }
 
@@ -100,7 +89,7 @@ public class AnnounceService {
                 mainConfig.getAnnounce().getAuto(),
                 secondsLeft,
                 gameService.getRegistry().isWhitelist(),
-                getRemainingCooldown())) {
+                System.currentTimeMillis() - lastAnnounce)) {
             return;
         }
 
@@ -112,10 +101,10 @@ public class AnnounceService {
     }
 
     static boolean isAutoDue(
-            MainConfig.ProxyAnnounce.Auto auto, int secondsLeft, boolean whitelist, long remainingCooldown) {
+            MainConfig.ProxyAnnounce.Auto auto, int secondsLeft, boolean whitelist, long millisSinceLast) {
         return auto.isEnabled()
                 && !whitelist
-                && remainingCooldown <= AUTO_TOLERANCE_MILLIS
+                && millisSinceLast >= AUTO_GAP_MILLIS
                 && auto.getBeforeStart().contains(secondsLeft);
     }
 

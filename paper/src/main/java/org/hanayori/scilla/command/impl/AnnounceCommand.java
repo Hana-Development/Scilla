@@ -3,8 +3,10 @@ package org.hanayori.scilla.command.impl;
 import lombok.RequiredArgsConstructor;
 import org.bukkit.entity.Player;
 import org.hanayori.aster.command.CommandActor;
+import org.hanayori.aster.command.CooldownHandle;
 import org.hanayori.aster.command.annotation.Command;
 import org.hanayori.aster.command.annotation.CommandPermission;
+import org.hanayori.aster.command.annotation.Cooldown;
 import org.hanayori.aster.component.Service;
 import org.hanayori.scilla.announce.AnnounceService;
 import org.hanayori.scilla.game.GameService;
@@ -20,7 +22,7 @@ public class AnnounceCommand {
 
     @Command("announce")
     @CommandPermission("scilla.command.announce")
-    public void onCommand(CommandActor actor) {
+    public void onCommand(CommandActor actor, @Cooldown(30) CooldownHandle cooldown) {
         Player player = actor.asPlayer();
         GameState state = gameService.getRegistry().getState();
         // Nobody can log in during these states.
@@ -29,13 +31,10 @@ public class AnnounceCommand {
             return;
         }
 
-        long remaining = announceService.getRemainingCooldown();
-        if (remaining > 0) {
-            actor.reply(Message.ANNOUNCE_COOLDOWN.replace("<seconds>", String.valueOf((remaining + 999L) / 1000L)));
-            return;
-        }
-
+        cooldown.requireNotOnCooldown();
+        cooldown.cooldown();
         announceService.announce(player).exceptionally(error -> {
+            cooldown.removeCooldown();
             actor.reply(Message.ANNOUNCE_NO_PROXY);
             return null;
         });

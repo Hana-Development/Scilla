@@ -48,7 +48,6 @@ public final class MessageConfig extends ConfigFile {
     @Getter
     public static class Announce {
 
-        private String cooldown = "<prefix> <red>Please wait <seconds>s before announcing again.";
         private String noProxy = "<prefix> <red>The proxy didn’t respond. Is BungeeCord plugin messaging enabled on it?";
     }
 

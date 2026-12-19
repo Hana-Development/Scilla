@@ -19,7 +19,6 @@ public class Message {
     public String INVSEE_SPECTATOR_ONLY;
     public String LEADERBOARD_LOAD_FAILED;
 
-    public String ANNOUNCE_COOLDOWN;
     public String ANNOUNCE_NO_PROXY;
 
     public String LOGIN_DISALLOW_WHITELIST;
@@ -286,7 +285,6 @@ public class Message {
         LEADERBOARD_LOAD_FAILED = format(general.getLeaderboardLoadFailed(), prefix);
 
         MessageConfig.Announce announce = section(messageConfig.getAnnounce(), MessageConfig.Announce::new);
-        ANNOUNCE_COOLDOWN = format(announce.getCooldown(), prefix);
         ANNOUNCE_NO_PROXY = format(announce.getNoProxy(), prefix);
 
         MessageConfig.Login login = section(messageConfig.getLogin(), MessageConfig.Login::new);

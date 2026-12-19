@@ -53,15 +53,15 @@ class AnnounceServiceTest {
     @Test
     void autoAnnouncesAtConfiguredSecondsBeforeStart() throws Exception {
         MainConfig.ProxyAnnounce.Auto auto = new MainConfig.ProxyAnnounce.Auto();
-        assertFalse(AnnounceService.isAutoDue(auto, 60, false, 0L), "off by default");
+        assertFalse(AnnounceService.isAutoDue(auto, 60, false, 30_000L), "off by default");
 
         set(auto, "enabled", true);
         set(auto, "beforeStart", List.of(300, 60));
-        assertTrue(AnnounceService.isAutoDue(auto, 300, false, 0L));
-        assertTrue(AnnounceService.isAutoDue(auto, 60, false, 50L), "tolerates timer drift");
-        assertFalse(AnnounceService.isAutoDue(auto, 61, false, 0L));
-        assertFalse(AnnounceService.isAutoDue(auto, 60, false, 5_001L), "respects the cooldown");
-        assertFalse(AnnounceService.isAutoDue(auto, 60, true, 0L), "skipped while whitelisted");
+        assertTrue(AnnounceService.isAutoDue(auto, 300, false, 30_000L));
+        assertTrue(AnnounceService.isAutoDue(auto, 60, false, 29_950L), "tolerates timer drift");
+        assertFalse(AnnounceService.isAutoDue(auto, 61, false, 30_000L));
+        assertFalse(AnnounceService.isAutoDue(auto, 60, false, 24_999L), "just announced");
+        assertFalse(AnnounceService.isAutoDue(auto, 60, true, 30_000L), "skipped while whitelisted");
     }
 
     private static void set(Object target, String name, Object value) throws Exception {
