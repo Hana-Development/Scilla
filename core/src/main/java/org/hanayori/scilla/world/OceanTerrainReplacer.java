@@ -1,5 +1,6 @@
 package org.hanayori.scilla.world;
 
+import lombok.Getter;
 import lombok.extern.slf4j.Slf4j;
 import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
@@ -42,6 +43,7 @@ public class OceanTerrainReplacer {
 
     private final boolean centerDryLand;
     private final CenterArea centerArea;
+    @Getter
     private final boolean replaceAllSurfaceWater;
     private final Set<BoundingBox> surfaceStructures = ConcurrentHashMap.newKeySet();
     private Path structureFile;
@@ -234,9 +236,7 @@ public class OceanTerrainReplacer {
         if (!affectsChunk(chunkX, chunkZ)) {
             return;
         }
-        BiomeProvider vanilla = worldInfo.vanillaBiomeProvider();
-        if (isNearAquaticBiome(chunkX, chunkZ,
-                (x, z) -> vanilla.getBiome(worldInfo, x, SEA_LEVEL, z).getKey().getKey())) {
+        if (isNearAquaticBiome(worldInfo, chunkX, chunkZ)) {
             drainWater(worldInfo.getSeed(), chunkX, chunkZ, chunkData);
         }
     }
@@ -258,6 +258,12 @@ public class OceanTerrainReplacer {
                 }
             }
         }
+    }
+
+    static boolean isNearAquaticBiome(WorldInfo worldInfo, int chunkX, int chunkZ) {
+        BiomeProvider vanilla = worldInfo.vanillaBiomeProvider();
+        return isNearAquaticBiome(chunkX, chunkZ,
+                (x, z) -> vanilla.getBiome(worldInfo, x, SEA_LEVEL, z).getKey().getKey());
     }
 
     // Vanilla decides cave flooding per 16-block cell, so ocean water reaches slightly past the coast.

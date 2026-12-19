@@ -20,6 +20,7 @@ public class ScillaChunkGenerator extends ChunkGenerator {
     private final OceanTerrainReplacer terrainReplacer;
     private final CenterArea structureFreeArea;
     private final List<BlockPopulator> populators;
+    private final CaveGenerator caveGenerator;
 
     public static ScillaChunkGenerator fromConfig(
             World.Environment environment,
@@ -56,11 +57,15 @@ public class ScillaChunkGenerator extends ChunkGenerator {
         CenterArea structureFreeArea =
                 centerEnabled && !centerCfg.isStructure() ? new CenterArea(centerCfg.getRange()) : null;
 
-        if (terrainReplacer == null && structureFreeArea == null && populators.isEmpty()) {
+        CenterArea coveredArea =
+                centerEnabled && !centerCfg.isSurfaceCave() ? new CenterArea(centerCfg.getRange()) : null;
+        CaveGenerator caveGenerator = CaveGenerator.fromConfig(config.getCaves(), coveredArea);
+
+        if (terrainReplacer == null && structureFreeArea == null && populators.isEmpty() && caveGenerator == null) {
             return null;
         }
 
-        return new ScillaChunkGenerator(biomeProvider, terrainReplacer, structureFreeArea, populators);
+        return new ScillaChunkGenerator(biomeProvider, terrainReplacer, structureFreeArea, populators, caveGenerator);
     }
 
     @Override
@@ -68,12 +73,20 @@ public class ScillaChunkGenerator extends ChunkGenerator {
         if (terrainReplacer != null) {
             terrainReplacer.applyNoise(worldInfo, chunkX, chunkZ, chunkData);
         }
+        if (caveGenerator != null) {
+            caveGenerator.fillVanillaCaves(chunkData);
+        }
     }
 
     @Override
     public void generateCaves(WorldInfo worldInfo, Random random, int chunkX, int chunkZ, ChunkData chunkData) {
         if (terrainReplacer != null) {
             terrainReplacer.drainCaves(worldInfo, chunkX, chunkZ, chunkData);
+        }
+        if (caveGenerator != null) {
+            boolean allowOpenings = (terrainReplacer != null && terrainReplacer.isReplaceAllSurfaceWater())
+                    || !OceanTerrainReplacer.isNearAquaticBiome(worldInfo, chunkX, chunkZ);
+            caveGenerator.carve(worldInfo.getSeed(), chunkX, chunkZ, allowOpenings, chunkData);
         }
     }
 
@@ -120,7 +133,7 @@ public class ScillaChunkGenerator extends ChunkGenerator {
 
     @Override
     public boolean shouldGenerateCaves() {
-        return true;
+        return caveGenerator == null;
     }
 
     @Override

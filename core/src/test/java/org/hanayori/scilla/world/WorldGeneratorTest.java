@@ -81,7 +81,7 @@ class WorldGeneratorTest {
 
         WorldConfig.WorldGeneratorConfig empty = new WorldConfig.WorldGeneratorConfig();
         empty.setEnabled(true);
-        empty.setCenterBiome(new WorldConfig.CenterBiome(false, 100, "plains", false, false));
+        empty.setCenterBiome(new WorldConfig.CenterBiome(false, 100, "plains", false, false, false));
         empty.setBiomeReplacement(new WorldConfig.BiomeReplacement(false, Map.of()));
         assertNull(ScillaBiomeProvider.fromConfig(empty, key -> null));
     }

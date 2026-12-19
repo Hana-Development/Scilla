@@ -42,6 +42,9 @@ public final class WorldConfig extends ConfigFile {
         @Comment("Custom per-ore generation settings.")
         private Ores ores = new Ores();
 
+        @Comment("Custom cave generation settings. Only affects chunks generated after the change.")
+        private Caves caves = new Caves();
+
         public static WorldGeneratorConfig defaultOverworld() {
             CenterBiome center = new CenterBiome();
 
@@ -88,7 +91,7 @@ public final class WorldConfig extends ConfigFile {
                             true, Material.EMERALD_ORE, Material.DEEPSLATE_EMERALD_ORE, false, -16, 128, 3, 2, 0.5));
             Ores ores = new Ores(false, oreEntries);
 
-            return new WorldGeneratorConfig(true, center, biomeReplacement, ores);
+            return new WorldGeneratorConfig(true, center, biomeReplacement, ores, new Caves());
         }
     }
 
@@ -121,6 +124,12 @@ public final class WorldConfig extends ConfigFile {
 
         @Comment("If true, structures (villages, mineshafts, etc.) can generate in the center biome.")
         private boolean structure = false;
+
+        @Comment({
+            "If false, caves and ravines in the center biome stay underground and don't open to the surface.",
+            "Only works when the custom 'caves' below are enabled."
+        })
+        private boolean surfaceCave = false;
     }
 
     @Getter
@@ -152,6 +161,68 @@ public final class WorldConfig extends ConfigFile {
 
         @Comment("Per-ore generation settings.")
         private Map<String, OreConfig> entries = new LinkedHashMap<>();
+    }
+
+    @Getter
+    @Setter
+    @AllArgsConstructor
+    @NoArgsConstructor
+    public static class Caves {
+
+        @Comment({
+            "If true, all vanilla caves and ravines are replaced by ones with the settings below.",
+            "If false, vanilla caves and ravines generate as usual."
+        })
+        private boolean enabled = false;
+
+        @Comment("How common caves are: the probability (0.0 to 1.0) for each chunk to start a cave.")
+        private double frequency = 0.15;
+
+        @Comment("Number of tunnels that branch out from the start of each cave (1 to 32).")
+        private int tunnelsPerCave = 4;
+
+        @Comment("Radius in blocks of the narrowest parts of a tunnel (1.0 to 16.0).")
+        private double minSize = 2.0;
+
+        @Comment("Radius in blocks of the widest parts of a tunnel (1.0 to 16.0).")
+        private double maxSize = 5.0;
+
+        @Comment("Length in blocks of each tunnel (1 to 256). Longer tunnels slow down world generation.")
+        private int length = 100;
+
+        @Comment("Lowest Y level of the tunnels. Caves at Y -54 and below are filled with lava.")
+        private int minY = -56;
+
+        @Comment("Highest Y level where a cave can start.")
+        private int maxY = 80;
+
+        @Comment({
+            "Probability (0.0 to 1.0) for each cave to have an entrance at the surface.",
+            "Entrances don't generate next to water."
+        })
+        private double surfaceChance = 0.2;
+
+        @Comment({
+            "How common ravines are: the probability (0.0 to 1.0) for each chunk to start a ravine.",
+            "Set to 0 for no ravines. Ravines can be open at the surface, except next to water."
+        })
+        private double ravineFrequency = 0.01;
+
+        @Comment({
+            "Depth in blocks from top to bottom (4 to 128).",
+            "Each ravine picks a random depth between the minimum and maximum."
+        })
+        private int ravineMinDepth = 30;
+
+        private int ravineMaxDepth = 50;
+
+        @Comment({
+            "Width in blocks at the widest part (2 to 32).",
+            "Each ravine picks a random width between the minimum and maximum."
+        })
+        private int ravineMinWidth = 8;
+
+        private int ravineMaxWidth = 12;
     }
 
     @Getter
