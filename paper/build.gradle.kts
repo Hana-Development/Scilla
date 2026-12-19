@@ -20,6 +20,7 @@ repositories {
 
 dependencies {
     implementation(project(":api"))
+    implementation(project(":canvas"))
 
     // Aster modules (provided by the Aster server plugin at runtime)
     compileOnly("org.hanayori:aster-command")

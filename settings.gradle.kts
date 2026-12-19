@@ -8,4 +8,5 @@ pluginManagement {
 
 rootProject.name = "Scilla"
 include(":api")
+include(":canvas")
 include(":paper")
