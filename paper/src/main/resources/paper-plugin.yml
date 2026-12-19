@@ -3,9 +3,11 @@ version: '${version}'
 
 main: org.hanayori.scilla.Scilla
 api-version: '1.21.11'
-description: An open-sourced & powerful Minecraft UHC Plugin. Paper-only, supports 1.21.11 and 26.x+
+description: An open-sourced & powerful Minecraft UHC Plugin. Supports Paper 1.21.11 and 26.x+, and Canvas 26.3+
 website: https://github.com/Hana-Development/Scilla
 authors: [ Lotiny ]
+# Canvas only: plain Folia cannot unload worlds, so it must keep refusing to load Scilla.
+canvas-supported: true
 
 dependencies:
   server:

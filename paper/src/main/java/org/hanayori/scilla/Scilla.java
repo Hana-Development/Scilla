@@ -5,6 +5,8 @@ import lombok.extern.slf4j.Slf4j;
 import org.hanayori.aster.component.Inject;
 import org.hanayori.aster.plugin.Plugin;
 import org.hanayori.scilla.api.ScillaAPI;
+import org.hanayori.scilla.canvas.CanvasEvents;
+import org.hanayori.scilla.utils.Tasks;
 
 @Slf4j
 public final class Scilla extends Plugin {
@@ -34,6 +36,9 @@ public final class Scilla extends Plugin {
     @Override
     public void onPluginEnable() {
         ScillaAPI.setApi(this.api);
+        if (Tasks.CANVAS) {
+            getServer().getPluginManager().registerEvents(new CanvasEvents(this), this);
+        }
     }
 
     @Override
