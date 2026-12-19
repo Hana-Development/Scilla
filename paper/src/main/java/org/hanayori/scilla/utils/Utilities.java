@@ -16,6 +16,7 @@ import org.hanayori.scilla.Scilla;
 import java.net.MalformedURLException;
 import java.net.URI;
 import java.util.Random;
+import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ThreadLocalRandom;
 
 @UtilityClass
@@ -50,6 +51,19 @@ public class Utilities {
     @SuppressWarnings("unchecked")
     public void setGameRule(World world, String key, boolean value) {
         world.setGameRule((GameRule<Boolean>) Registry.GAME_RULE.getOrThrow(NamespacedKey.minecraft(key)), value);
+    }
+
+    /** Loads the chunk and completes on the thread that owns it. */
+    public CompletableFuture<Integer> highestBlockY(World world, int x, int z) {
+        CompletableFuture<Integer> future = new CompletableFuture<>();
+        world.getChunkAtAsync(x >> 4, z >> 4)
+                .thenCompose(chunk -> Schedulers.getChunkScheduler(world, x >> 4, z >> 4)
+                        .execute(() -> future.complete(world.getHighestBlockYAt(x, z))))
+                .exceptionally(t -> {
+                    future.completeExceptionally(t);
+                    return null;
+                });
+        return future;
     }
 
     public void disable() {

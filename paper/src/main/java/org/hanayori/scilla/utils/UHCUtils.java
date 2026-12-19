@@ -89,7 +89,7 @@ public class UHCUtils {
     public void refreshCenter() {
         World world = Bukkit.getWorld(gameService.getRegistry().getUhcWorld());
         if (world != null) {
-            Tasks.highestBlockY(world, 0, 0).thenAccept(y -> centerY = y);
+            Utilities.highestBlockY(world, 0, 0).thenAccept(y -> centerY = y);
         }
     }
 

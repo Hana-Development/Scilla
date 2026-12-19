@@ -7,13 +7,13 @@ import org.bukkit.event.EventHandler;
 import org.bukkit.inventory.ItemStack;
 import org.hanayori.aster.component.Inject;
 import org.hanayori.aster.item.ItemBuilder;
+import org.hanayori.aster.schedule.Schedulers;
 import org.hanayori.scilla.api.event.ScillaMinuteEvent;
 import org.hanayori.scilla.game.GameService;
 import org.hanayori.scilla.scenario.Scenario;
 import org.hanayori.scilla.utils.Message;
 import org.hanayori.scilla.utils.PlayerUtils;
 import org.hanayori.scilla.utils.Utilities;
-import org.hanayori.scilla.utils.Tasks;
 
 import java.util.UUID;
 import java.util.Comparator;
@@ -48,7 +48,7 @@ public class ChumpCharityScenario extends Scenario {
             for (UUID uuid : gameService.getRegistry().getAlivePlayers()) {
                 Player player = Bukkit.getPlayer(uuid);
                 if (player != null) {
-                    healths.put(player, Tasks.read(player, player::getHealth, Double.MAX_VALUE));
+                    healths.put(player, PlayerUtils.read(player, player::getHealth, Double.MAX_VALUE));
                 }
             }
 
@@ -60,7 +60,7 @@ public class ChumpCharityScenario extends Scenario {
     }
 
     private void heal(Player lowest) {
-        Tasks.onEntity(lowest, () -> lowest.setHealth(PlayerUtils.getMaxHealth(lowest)));
+        Schedulers.getEntityScheduler(lowest).execute(() -> lowest.setHealth(PlayerUtils.getMaxHealth(lowest)));
         lowest.sendRichMessage(Message.CHUMP_CHARITY_PLAYER);
 
         Utilities.broadcast(Message.CHUMP_CHARITY_BROADCAST.replace("<player>", lowest.getName()));

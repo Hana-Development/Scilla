@@ -23,7 +23,6 @@ import org.hanayori.scilla.utils.LocationEx;
 import org.hanayori.scilla.utils.Message;
 import org.hanayori.scilla.utils.PlayerUtils;
 import org.hanayori.scilla.utils.Utilities;
-import org.hanayori.scilla.utils.Tasks;
 
 import java.util.Set;
 import java.util.UUID;
@@ -80,7 +79,7 @@ public class PracticeService {
                             player.getInventory().setArmorContents(kit.getArmors());
                             player.getInventory().setContents(kit.getItems());
                             player.setFallDistance(0);
-                            getRandomLocation().thenAccept(location -> Tasks.teleport(player, location));
+                            getRandomLocation().thenAccept(location -> PlayerUtils.teleport(player, location));
                             PlayerUtils.playSound(player, Sound.BLOCK_NOTE_BLOCK_BASS);
                         },
                         5L);
@@ -157,7 +156,7 @@ public class PracticeService {
             Player player = Bukkit.getPlayer(uuid);
             if (player != null) {
                 LocationEx.LOBBY.teleport(player);
-                Tasks.onEntity(player, () -> hotBar.apply(player));
+                Schedulers.getEntityScheduler(player).execute(() -> hotBar.apply(player));
             }
         }
 
@@ -177,7 +176,7 @@ public class PracticeService {
             throw new IllegalStateException("Practice world is null");
         }
 
-        return Tasks.highestBlockY(world, x, z).thenApply(y -> new Location(world, x, y, z));
+        return Utilities.highestBlockY(world, x, z).thenApply(y -> new Location(world, x, y, z));
     }
 
     public boolean isInPractice(Player player) {

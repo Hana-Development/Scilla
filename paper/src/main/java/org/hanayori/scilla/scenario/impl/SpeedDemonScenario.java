@@ -2,8 +2,8 @@ package org.hanayori.scilla.scenario.impl;
 
 import org.bukkit.Material;
 import org.hanayori.aster.item.ItemBuilder;
+import org.hanayori.aster.schedule.Schedulers;
 import org.hanayori.scilla.scenario.Scenario;
-import org.hanayori.scilla.utils.Tasks;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.entity.PlayerDeathEvent;
@@ -32,7 +32,7 @@ public class SpeedDemonScenario extends Scenario {
     public void handlePlayerDeath(PlayerDeathEvent event) {
         Player killer = event.getEntity().getKiller();
         if (killer != null) {
-            Tasks.onEntity(killer, () -> raiseSpeed(killer));
+            Schedulers.getEntityScheduler(killer).execute(() -> raiseSpeed(killer));
         }
     }
 

@@ -9,11 +9,11 @@ import org.bukkit.event.entity.PlayerDeathEvent;
 import org.bukkit.inventory.ItemStack;
 import org.hanayori.aster.component.Inject;
 import org.hanayori.aster.item.ItemBuilder;
+import org.hanayori.aster.schedule.Schedulers;
 import org.hanayori.scilla.api.event.ScillaPlayerScatterEvent;
 import org.hanayori.scilla.game.GameService;
 import org.hanayori.scilla.scenario.Scenario;
 import org.hanayori.scilla.utils.ItemStackUtils;
-import org.hanayori.scilla.utils.Tasks;
 
 public class PearlGiverScenario extends Scenario {
 
@@ -47,7 +47,8 @@ public class PearlGiverScenario extends Scenario {
         gameService.getRegistry().getAlivePlayers().forEach(uuid -> {
             Player player = Bukkit.getPlayer(uuid);
             if (player != null) {
-                Tasks.onEntity(player, () -> player.give(ItemStackUtils.of(Material.ENDER_PEARL)));
+                Schedulers.getEntityScheduler(player)
+                        .execute(() -> player.give(ItemStackUtils.of(Material.ENDER_PEARL)));
             }
         });
     }

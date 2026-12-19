@@ -8,6 +8,11 @@ import org.bukkit.Sound;
 import org.bukkit.attribute.Attribute;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
+import org.hanayori.aster.schedule.Schedulers;
+import org.hanayori.scilla.Scilla;
+
+import java.util.concurrent.CompletableFuture;
+import java.util.function.Supplier;
 
 @UtilityClass
 public class PlayerUtils {
@@ -31,6 +36,27 @@ public class PlayerUtils {
         player.setGameMode(GameMode.SURVIVAL);
         player.setAllowFlight(false);
         player.setFlying(false);
+    }
+
+    /** Reads something from the player on their own thread. Gives the fallback if they are gone or reading fails. */
+    public <T> CompletableFuture<T> read(Player player, Supplier<T> reader, T fallback) {
+        CompletableFuture<T> future = new CompletableFuture<>();
+        Schedulers.getEntityScheduler(player)
+                .execute(() -> future.complete(reader.get()))
+                .whenComplete((v, t) -> future.complete(fallback));
+        return future;
+    }
+
+    /** {@link Player#teleport(Location)} on Paper; on Canvas it happens on the player's next tick. */
+    public CompletableFuture<Boolean> teleport(Player player, Location location) {
+        if (!Scilla.CANVAS) {
+            return CompletableFuture.completedFuture(player.teleport(location));
+        }
+        Location target = location.clone();
+        return Schedulers.getEntityScheduler(player)
+                .schedule(() -> player.teleportAsync(target))
+                .thenCompose(teleported -> teleported)
+                .exceptionally(t -> false);
     }
 
     public double getMaxHealth(Player player) {

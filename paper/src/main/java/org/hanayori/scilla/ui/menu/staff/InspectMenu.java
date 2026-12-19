@@ -9,12 +9,12 @@ import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.PlayerInventory;
 import org.hanayori.aster.item.ItemBuilder;
 import org.hanayori.aster.menu.MenuView;
+import org.hanayori.aster.schedule.Schedulers;
 import org.hanayori.scilla.ui.menu.MenuItem;
 import org.hanayori.scilla.ui.menu.ScillaMenu;
 import org.hanayori.scilla.utils.ItemStackUtils;
 import org.hanayori.scilla.utils.PlayerUtils;
 import org.hanayori.scilla.utils.Utilities;
-import org.hanayori.scilla.utils.Tasks;
 
 import java.util.HashMap;
 import java.util.List;
@@ -40,7 +40,9 @@ public class InspectMenu extends ScillaMenu {
     /** Reads the target on its own thread, then opens the menu on the viewer's. */
     public static void open(Player viewer, Player target) {
         InspectMenu menu = new InspectMenu(target);
-        Tasks.onEntity(target, menu::readTarget).thenRun(() -> Tasks.onEntity(viewer, () -> menu.open(viewer)));
+        Schedulers.getEntityScheduler(target)
+                .execute(menu::readTarget)
+                .thenRun(() -> Schedulers.getEntityScheduler(viewer).execute(() -> menu.open(viewer)));
     }
 
     @Override

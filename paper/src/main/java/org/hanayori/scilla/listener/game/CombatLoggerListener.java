@@ -1,5 +1,6 @@
 package org.hanayori.scilla.listener.game;
 
+import org.hanayori.aster.schedule.Schedulers;
 import org.hanayori.scilla.game.UHCPlayer;
 import org.bukkit.Bukkit;
 import org.bukkit.Tag;
@@ -29,7 +30,6 @@ import org.hanayori.scilla.utils.DeathMessageFormatter;
 import org.hanayori.scilla.utils.UHCUtils;
 import org.hanayori.scilla.utils.Utilities;
 import org.hanayori.scilla.utils.EloUtils;
-import org.hanayori.scilla.utils.Tasks;
 
 import java.util.Objects;
 import java.util.UUID;
@@ -148,7 +148,7 @@ public class CombatLoggerListener implements Listener {
     private void clearLoggerInventory(UUID playerUuid) {
         Player target = Bukkit.getPlayer(playerUuid);
         if (target != null) {
-            Tasks.onEntity(target, () -> {
+            Schedulers.getEntityScheduler(target).execute(() -> {
                 target.getInventory().clear();
                 target.getInventory().setArmorContents(null);
                 target.saveData();

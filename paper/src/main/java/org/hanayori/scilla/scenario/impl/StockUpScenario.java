@@ -8,10 +8,10 @@ import org.bukkit.event.entity.PlayerDeathEvent;
 import org.bukkit.inventory.ItemStack;
 import org.hanayori.aster.component.Inject;
 import org.hanayori.aster.item.ItemBuilder;
+import org.hanayori.aster.schedule.Schedulers;
 import org.hanayori.scilla.game.GameService;
 import org.hanayori.scilla.scenario.Scenario;
 import org.hanayori.scilla.utils.PlayerUtils;
-import org.hanayori.scilla.utils.Tasks;
 
 import java.util.UUID;
 
@@ -40,7 +40,8 @@ public class StockUpScenario extends Scenario {
         for (UUID uuid : gameService.getRegistry().getAlivePlayers()) {
             Player online = Bukkit.getPlayer(uuid);
             if (online != null && online != player) {
-                Tasks.onEntity(online, () -> PlayerUtils.setMaxHealth(online, PlayerUtils.getMaxHealth(online) + 2));
+                Schedulers.getEntityScheduler(online)
+                        .execute(() -> PlayerUtils.setMaxHealth(online, PlayerUtils.getMaxHealth(online) + 2));
             }
         }
     }

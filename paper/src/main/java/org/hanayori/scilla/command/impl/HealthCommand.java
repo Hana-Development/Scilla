@@ -5,9 +5,9 @@ import org.bukkit.entity.Player;
 import org.hanayori.aster.command.annotation.Command;
 import org.hanayori.aster.command.annotation.Default;
 import org.hanayori.aster.component.Service;
+import org.hanayori.aster.schedule.Schedulers;
 import org.hanayori.scilla.scenario.ScenarioService;
 import org.hanayori.scilla.utils.Message;
-import org.hanayori.scilla.utils.Tasks;
 
 @Service
 @RequiredArgsConstructor
@@ -26,7 +26,7 @@ public class HealthCommand {
     }
 
     private void sendHealth(Player player, Player target) {
-        Tasks.onEntity(target, () -> player.sendRichMessage(Message.HEALTH
+        Schedulers.getEntityScheduler(target).execute(() -> player.sendRichMessage(Message.HEALTH
                 .replace("<target>", target.getName())
                 .replace("<health>", String.valueOf(Math.round(target.getHealth())))));
     }

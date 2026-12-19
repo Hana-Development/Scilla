@@ -1,5 +1,6 @@
 package org.hanayori.scilla.command.impl;
 
+import org.hanayori.aster.schedule.Schedulers;
 import org.hanayori.scilla.game.UHCPlayer;
 import lombok.RequiredArgsConstructor;
 import org.bukkit.GameMode;
@@ -19,7 +20,6 @@ import org.hanayori.scilla.utils.Message;
 import org.hanayori.scilla.utils.PlayerUtils;
 import org.hanayori.scilla.game.Snapshot;
 import org.hanayori.scilla.utils.UHCUtils;
-import org.hanayori.scilla.utils.Tasks;
 
 import java.util.UUID;
 
@@ -71,11 +71,11 @@ public class RespawnCommand {
             targetProfile.getStats(StatType.ELO).increase(elo);
         }
 
-        Tasks.onEntity(target, () -> {
+        Schedulers.getEntityScheduler(target).execute(() -> {
             target.setGameMode(GameMode.SURVIVAL);
             PlayerUtils.setMaxHealth(target, snapshot.getMaxHealth());
             PlayerUtils.healPlayer(target);
-            Tasks.teleport(target, snapshot.getLocation());
+            PlayerUtils.teleport(target, snapshot.getLocation());
             target.getInventory().setContents(snapshot.getItems());
             target.getInventory().setArmorContents(snapshot.getArmors());
             target.setLevel(snapshot.getLevel());

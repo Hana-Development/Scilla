@@ -19,7 +19,6 @@ import org.hanayori.scilla.team.TeamService;
 import org.hanayori.scilla.utils.Message;
 import org.hanayori.scilla.utils.Permission;
 import org.hanayori.scilla.utils.UHCUtils;
-import org.hanayori.scilla.utils.Tasks;
 
 import java.util.UUID;
 
@@ -55,7 +54,7 @@ public class LateScatterCommand {
         }
 
         registry.getPlayers().put(uuid, true);
-        Tasks.onEntity(target, () -> {
+        Schedulers.getEntityScheduler(target).execute(() -> {
             PlayerUtil.reset(target);
             target.setGameMode(GameMode.SURVIVAL);
             UHCUtils.giveStarterItem(target);

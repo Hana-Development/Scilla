@@ -1,6 +1,6 @@
 plugins {
     id("java-library")
-    id("org.hanayori.aster") version "1.1.0" apply false
+    id("org.hanayori.aster") version "1.1.1" apply false
     id("com.gradleup.shadow") version "9.6.1" apply false
     id("io.freefair.lombok") version "9.8.3" apply false
 }

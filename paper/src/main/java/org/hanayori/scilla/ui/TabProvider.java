@@ -16,14 +16,15 @@ import org.bukkit.scoreboard.ScoreboardManager;
 import org.hanayori.aster.component.PostInit;
 import org.hanayori.aster.component.PreDestroy;
 import org.hanayori.aster.component.Service;
+import org.hanayori.aster.schedule.Schedulers;
 import org.hanayori.aster.tab.TabAdapter;
 import org.hanayori.scilla.game.Game;
 import org.hanayori.scilla.game.GameService;
 import org.hanayori.scilla.game.GameState;
 import org.hanayori.scilla.scenario.ScenarioService;
 import org.hanayori.scilla.team.Team;
+import org.hanayori.scilla.utils.PlayerUtils;
 import org.hanayori.scilla.utils.UHCUtils;
-import org.hanayori.scilla.utils.Tasks;
 
 import java.util.Collections;
 import java.util.IdentityHashMap;
@@ -71,10 +72,12 @@ public class TabProvider extends TabAdapter {
         // Health may only be read by the player's thread and scoreboards only changed by the global one.
         Map<UUID, Integer> healths = new ConcurrentHashMap<>();
         CompletableFuture<?>[] reads = Bukkit.getOnlinePlayers().stream()
-                .map(player -> Tasks.read(player, () -> (int) Math.ceil(player.getHealth() + player.getAbsorptionAmount()), 0)
+                .map(player -> PlayerUtils.read(
+                                player, () -> (int) Math.ceil(player.getHealth() + player.getAbsorptionAmount()), 0)
                         .thenAccept(health -> healths.put(player.getUniqueId(), health)))
                 .toArray(CompletableFuture[]::new);
-        CompletableFuture.allOf(reads).thenRun(() -> Tasks.onGlobal(() -> applyTabHealth(scoreboards, healths)));
+        CompletableFuture.allOf(reads)
+                .thenRun(() -> Schedulers.getGlobalScheduler().execute(() -> applyTabHealth(scoreboards, healths)));
     }
 
     private void applyTabHealth(Set<Scoreboard> scoreboards, Map<UUID, Integer> healths) {

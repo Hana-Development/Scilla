@@ -20,7 +20,6 @@ import org.hanayori.scilla.utils.ItemStackUtils;
 import org.hanayori.scilla.utils.PlayerUtils;
 import org.hanayori.aster.util.text.TextUtil;
 import org.hanayori.scilla.utils.UHCUtils;
-import org.hanayori.scilla.utils.Tasks;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -54,7 +53,7 @@ public class TrackerScenario extends Scenario {
         uuids.forEach(uuid -> {
             Player player = Bukkit.getPlayer(uuid);
             if (player != null) {
-                Tasks.onEntity(player, () -> player.give(ItemStackUtils.of(Material.COMPASS)));
+                Schedulers.getEntityScheduler(player).execute(() -> player.give(ItemStackUtils.of(Material.COMPASS)));
             }
         });
 
@@ -78,7 +77,7 @@ public class TrackerScenario extends Scenario {
                             }
 
                             for (Player player : alivePlayers) {
-                                Tasks.onEntity(player, () -> track(player, alivePlayers));
+                                Schedulers.getEntityScheduler(player).execute(() -> track(player, alivePlayers));
                             }
                         },
                         20L,

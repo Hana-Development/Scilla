@@ -10,9 +10,9 @@ import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.event.player.PlayerSwapHandItemsEvent;
 import org.bukkit.inventory.ItemStack;
 import org.hanayori.aster.item.ItemBuilder;
+import org.hanayori.aster.schedule.Schedulers;
 import org.hanayori.scilla.scenario.Scenario;
 import org.hanayori.scilla.utils.PlayerUtils;
-import org.hanayori.scilla.utils.Tasks;
 
 public class OneHandedScenario extends Scenario {
 
@@ -31,7 +31,8 @@ public class OneHandedScenario extends Scenario {
 
     @Override
     public void onEnable() {
-        Bukkit.getOnlinePlayers().forEach(player -> Tasks.onEntity(player, () -> emptyOffHand(player)));
+        Bukkit.getOnlinePlayers()
+                .forEach(player -> Schedulers.getEntityScheduler(player).execute(() -> emptyOffHand(player)));
     }
 
     @EventHandler

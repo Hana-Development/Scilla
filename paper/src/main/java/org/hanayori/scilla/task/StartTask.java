@@ -25,7 +25,6 @@ import org.hanayori.scilla.utils.PlayerUtils;
 import org.hanayori.scilla.utils.TimeFormatUtils;
 import org.hanayori.scilla.utils.UHCUtils;
 import org.hanayori.scilla.utils.Utilities;
-import org.hanayori.scilla.utils.Tasks;
 
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
@@ -113,7 +112,7 @@ public class StartTask extends AbstractScheduleTask {
 
     @Override
     public void onCancel() {
-        Tasks.onGlobal(this::handleScatter);
+        Schedulers.getGlobalScheduler().execute(this::handleScatter);
     }
 
     private void cancelCountdown(MainConfig.AutoStart autoStart) {
@@ -180,7 +179,7 @@ public class StartTask extends AbstractScheduleTask {
             player.sendRichMessage(this.clearChatString);
         }
 
-        Tasks.onEntity(player, () -> clearPlayer(player));
+        Schedulers.getEntityScheduler(player).execute(() -> clearPlayer(player));
 
         if (UHCUtils.getTeam(player) == null) {
             assignTeam(player);

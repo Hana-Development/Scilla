@@ -6,10 +6,12 @@ import org.hanayori.aster.component.Inject;
 import org.hanayori.aster.plugin.Plugin;
 import org.hanayori.scilla.api.ScillaAPI;
 import org.hanayori.scilla.canvas.CanvasEvents;
-import org.hanayori.scilla.utils.Tasks;
 
 @Slf4j
 public final class Scilla extends Plugin {
+
+    /** Canvas runs every region on its own thread and has its own events and world unloading. */
+    public static final boolean CANVAS = isCanvas();
 
     @Getter
     private static Scilla instance;
@@ -33,10 +35,19 @@ public final class Scilla extends Plugin {
         }
     }
 
+    private static boolean isCanvas() {
+        try {
+            Class.forName("io.canvasmc.canvas.WorldUnloadResult");
+            return true;
+        } catch (ClassNotFoundException e) {
+            return false;
+        }
+    }
+
     @Override
     public void onPluginEnable() {
         ScillaAPI.setApi(this.api);
-        if (Tasks.CANVAS) {
+        if (CANVAS) {
             getServer().getPluginManager().registerEvents(new CanvasEvents(this), this);
         }
     }

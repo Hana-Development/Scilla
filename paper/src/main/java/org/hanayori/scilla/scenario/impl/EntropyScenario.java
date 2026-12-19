@@ -7,11 +7,11 @@ import org.bukkit.event.EventHandler;
 import org.bukkit.inventory.ItemStack;
 import org.hanayori.aster.component.Inject;
 import org.hanayori.aster.item.ItemBuilder;
+import org.hanayori.aster.schedule.Schedulers;
 import org.hanayori.scilla.api.event.ScillaMinuteEvent;
 import org.hanayori.scilla.game.GameService;
 import org.hanayori.scilla.scenario.Scenario;
 import org.hanayori.scilla.utils.Message;
-import org.hanayori.scilla.utils.Tasks;
 
 import java.util.UUID;
 
@@ -43,7 +43,7 @@ public class EntropyScenario extends Scenario {
             for (UUID uuid : gameService.getRegistry().getAlivePlayers()) {
                 Player player = Bukkit.getPlayer(uuid);
                 if (player != null) {
-                    Tasks.onEntity(player, () -> drain(player));
+                    Schedulers.getEntityScheduler(player).execute(() -> drain(player));
                 }
             }
         }

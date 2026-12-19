@@ -7,10 +7,10 @@ import org.bukkit.event.EventHandler;
 import org.bukkit.event.entity.EntityDeathEvent;
 import org.bukkit.inventory.ItemStack;
 import org.hanayori.aster.item.ItemBuilder;
+import org.hanayori.aster.schedule.Schedulers;
 import org.hanayori.scilla.scenario.Scenario;
 import org.hanayori.scilla.utils.Message;
 import org.hanayori.scilla.utils.UHCUtils;
-import org.hanayori.scilla.utils.Tasks;
 
 import java.util.concurrent.ThreadLocalRandom;
 
@@ -39,7 +39,7 @@ public class BatsScenario extends Scenario {
                 UHCUtils.dropItem(bat.getLocation(), new ItemStack(Material.GOLDEN_APPLE));
                 player.sendRichMessage(Message.BATS_LUCKY);
             } else {
-                Tasks.onEntity(player, () -> player.setHealth(0));
+                Schedulers.getEntityScheduler(player).execute(() -> player.setHealth(0));
                 player.sendRichMessage(Message.BATS_UNLUCKY);
             }
         }

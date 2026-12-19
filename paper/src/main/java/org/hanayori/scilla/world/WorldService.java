@@ -16,6 +16,7 @@ import org.hanayori.aster.component.DependsOn;
 import org.hanayori.aster.component.PostInit;
 import org.hanayori.aster.component.Service;
 import org.hanayori.aster.schedule.Schedulers;
+import org.hanayori.scilla.Scilla;
 import org.hanayori.scilla.game.GameService;
 import org.hanayori.scilla.game.registry.GameRegistry;
 import org.hanayori.scilla.config.ConfigService;
@@ -23,8 +24,8 @@ import org.hanayori.scilla.config.impl.MainConfig;
 import org.hanayori.scilla.config.impl.WorldConfig;
 import org.hanayori.scilla.hook.PluginHookService;
 import org.hanayori.scilla.utils.LocationEx;
+import org.hanayori.scilla.utils.PlayerUtils;
 import org.hanayori.scilla.utils.Utilities;
-import org.hanayori.scilla.utils.Tasks;
 import org.hanayori.scilla.canvas.CanvasWorlds;
 
 import java.io.IOException;
@@ -64,7 +65,7 @@ public class WorldService {
         if (world != null) {
             clearEntities(world);
             if (world.getEnvironment() == World.Environment.NORMAL) {
-                Tasks.onGlobal(() -> {
+                Schedulers.getGlobalScheduler().execute(() -> {
                     world.setTime(1000);
                     Utilities.setGameRule(world, "advance_time", false);
                 });
@@ -86,7 +87,7 @@ public class WorldService {
         }
 
         // Not the global region yet while the server is starting on Canvas.
-        Tasks.onGlobal(() -> {
+        Schedulers.getGlobalScheduler().execute(() -> {
             world.setDifficulty(Difficulty.EASY);
             Utilities.setGameRule(world, "natural_health_regeneration", false);
             if (environment == World.Environment.NORMAL) {
@@ -142,7 +143,7 @@ public class WorldService {
         if (world == null) {
             return CompletableFuture.completedFuture(true);
         }
-        if (!Tasks.CANVAS) {
+        if (!Scilla.CANVAS) {
             return CompletableFuture.completedFuture(Bukkit.unloadWorld(world, false));
         }
         CompletableFuture<Boolean> result = new CompletableFuture<>();
@@ -175,7 +176,7 @@ public class WorldService {
                         "Failed to unload world '{}'. Remaining players: {}",
                         world.getName(),
                         world.getPlayers().size());
-                if (Tasks.CANVAS) {
+                if (Scilla.CANVAS) {
                     // Its region threads would still be reading and writing the files.
                     return;
                 }
@@ -233,7 +234,7 @@ public class WorldService {
     public void clearEntities(World world) {
         Schedulers.getGlobalScheduler()
                 .run(() -> world.getEntitiesByClasses(Monster.class, Animals.class, Villager.class)
-                        .forEach(entity -> Tasks.onEntity(entity, entity::remove)));
+                        .forEach(entity -> Schedulers.getEntityScheduler(entity).execute(entity::remove)));
     }
 
     static Path resolveDimensionPath(Path levelDirectory, String worldName) {
@@ -262,9 +263,9 @@ public class WorldService {
         }
         Location target = fallback;
         CompletableFuture<Void> evacuated = CompletableFuture.allOf(world.getPlayers().stream()
-                .map(player -> Tasks.teleport(player, target))
+                .map(player -> PlayerUtils.teleport(player, target))
                 .toArray(CompletableFuture[]::new));
-        return Tasks.CANVAS
+        return Scilla.CANVAS
                 ? evacuated.thenCompose(ignored -> Schedulers.getGlobalScheduler().run(() -> {}))
                 : evacuated;
     }

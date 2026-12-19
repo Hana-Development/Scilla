@@ -9,6 +9,7 @@ import org.bukkit.event.EventPriority;
 import org.bukkit.inventory.ItemStack;
 import org.hanayori.aster.component.Inject;
 import org.hanayori.aster.item.ItemBuilder;
+import org.hanayori.aster.schedule.Schedulers;
 import org.hanayori.scilla.api.event.ScillaPlayerScatterEvent;
 import org.hanayori.scilla.api.event.ScillaMinuteEvent;
 import org.hanayori.scilla.game.GameService;
@@ -18,7 +19,6 @@ import org.hanayori.scilla.utils.Message;
 import org.hanayori.scilla.utils.PlayerUtils;
 import org.hanayori.scilla.utils.Utilities;
 import org.hanayori.scilla.scenario.util.HomeworkUtils;
-import org.hanayori.scilla.utils.Tasks;
 
 import java.util.Map;
 import java.util.UUID;
@@ -73,7 +73,7 @@ public class HomeworkScenario extends Scenario {
             for (UUID uuid : gameService.getRegistry().getAlivePlayers()) {
                 Player player = Bukkit.getPlayer(uuid);
                 if (player != null) {
-                    Tasks.onEntity(player, () -> handleHomework(player));
+                    Schedulers.getEntityScheduler(player).execute(() -> handleHomework(player));
                 }
             }
         }

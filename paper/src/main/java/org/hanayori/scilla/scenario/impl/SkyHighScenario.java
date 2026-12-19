@@ -20,7 +20,6 @@ import org.hanayori.scilla.game.GameService;
 import org.hanayori.scilla.scenario.Scenario;
 import org.hanayori.scilla.utils.ItemStackUtils;
 import org.hanayori.scilla.utils.UHCUtils;
-import org.hanayori.scilla.utils.Tasks;
 
 public class SkyHighScenario extends Scenario {
 
@@ -88,7 +87,7 @@ public class SkyHighScenario extends Scenario {
                                         Player player = Bukkit.getPlayer(uuid);
                                         if (player != null && player.getLocation().getY() <= 150) {
                                             player.sendRichMessage(Message.SKY_HIGH_WARNING);
-                                            Tasks.onEntity(player, () -> player.damage(1));
+                                            Schedulers.getEntityScheduler(player).execute(() -> player.damage(1));
                                         }
                                     }),
                             1L,

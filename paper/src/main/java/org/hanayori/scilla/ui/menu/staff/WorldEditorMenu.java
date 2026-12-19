@@ -9,11 +9,11 @@ import org.bukkit.entity.Player;
 import org.hanayori.aster.component.Inject;
 import org.hanayori.aster.item.ItemBuilder;
 import org.hanayori.aster.menu.MenuView;
+import org.hanayori.aster.schedule.Schedulers;
 import org.hanayori.scilla.game.GameService;
 import org.hanayori.scilla.world.WorldService;
 import org.hanayori.scilla.ui.menu.MenuItem;
 import org.hanayori.scilla.ui.menu.ScillaMenu;
-import org.hanayori.scilla.utils.Tasks;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -50,7 +50,7 @@ public class WorldEditorMenu extends ScillaMenu {
                             clickedPlayer.closeInventory();
 
                             if (Bukkit.getWorld(gameService.getRegistry().getUhcWorld()) == null) {
-                                Tasks.onGlobal(() -> worldService.createWorld(
+                                Schedulers.getGlobalScheduler().execute(() -> worldService.createWorld(
                                         gameService.getRegistry().getUhcWorld(),
                                         World.Environment.NORMAL,
                                         WorldType.NORMAL));
@@ -69,7 +69,7 @@ public class WorldEditorMenu extends ScillaMenu {
                             clickedPlayer.closeInventory();
 
                             if (Bukkit.getWorld(gameService.getRegistry().getUhcWorld()) != null) {
-                                Tasks.onGlobal(() -> worldService.loadWorld(
+                                Schedulers.getGlobalScheduler().execute(() -> worldService.loadWorld(
                                         gameService.getRegistry().getUhcWorld(),
                                         gameService.getGame().getSetting().getBorderSize()));
                             } else {
@@ -90,7 +90,7 @@ public class WorldEditorMenu extends ScillaMenu {
                                     Bukkit.getWorld(gameService.getRegistry().getUhcWorld());
                             if (world != null) {
                                 if (world.getPlayers().isEmpty()) {
-                                    Tasks.onGlobal(() -> worldService.deleteWorld(
+                                    Schedulers.getGlobalScheduler().execute(() -> worldService.deleteWorld(
                                             gameService.getRegistry().getUhcWorld()));
                                 } else {
                                     clickedPlayer.sendRichMessage(
@@ -109,7 +109,7 @@ public class WorldEditorMenu extends ScillaMenu {
                                 .build(),
                         (clickedPlayer, clickType) -> {
                             clickedPlayer.closeInventory();
-                            Tasks.onGlobal(() -> worldService.regenerateWorlds()
+                            Schedulers.getGlobalScheduler().execute(() -> worldService.regenerateWorlds()
                                     .thenRun(() -> clickedPlayer.sendRichMessage(
                                             "<green>Successfully regenerated game world and nether world!")));
                         }));
@@ -124,7 +124,7 @@ public class WorldEditorMenu extends ScillaMenu {
                             clickedPlayer.closeInventory();
 
                             if (Bukkit.getWorld(gameService.getRegistry().getNetherWorld()) == null) {
-                                Tasks.onGlobal(() -> worldService.createWorld(
+                                Schedulers.getGlobalScheduler().execute(() -> worldService.createWorld(
                                         gameService.getRegistry().getNetherWorld(),
                                         World.Environment.NETHER,
                                         WorldType.NORMAL));
@@ -143,7 +143,7 @@ public class WorldEditorMenu extends ScillaMenu {
                             clickedPlayer.closeInventory();
 
                             if (Bukkit.getWorld(gameService.getRegistry().getNetherWorld()) != null) {
-                                Tasks.onGlobal(() -> worldService.loadWorld(
+                                Schedulers.getGlobalScheduler().execute(() -> worldService.loadWorld(
                                         gameService.getRegistry().getNetherWorld(),
                                         gameService.getGame().getSetting().getBorderSize()
                                                 / worldService.getNetherScale()));
@@ -165,7 +165,7 @@ public class WorldEditorMenu extends ScillaMenu {
                                     Bukkit.getWorld(gameService.getRegistry().getNetherWorld());
                             if (world != null) {
                                 if (world.getPlayers().isEmpty()) {
-                                    Tasks.onGlobal(() -> worldService.deleteWorld(
+                                    Schedulers.getGlobalScheduler().execute(() -> worldService.deleteWorld(
                                             gameService.getRegistry().getNetherWorld()));
                                 } else {
                                     clickedPlayer.sendRichMessage(

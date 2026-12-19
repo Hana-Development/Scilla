@@ -18,7 +18,6 @@ import org.hanayori.scilla.team.TeamService;
 import org.hanayori.scilla.utils.PlayerUtils;
 import org.hanayori.scilla.game.Snapshot;
 import org.hanayori.scilla.utils.UHCUtils;
-import org.hanayori.scilla.utils.Tasks;
 
 import java.util.Optional;
 import java.util.UUID;
@@ -56,7 +55,7 @@ public class ConnectListener implements Listener {
                     .runLater(
                             () -> {
                                 if (player.isOnline()) {
-                                    Tasks.teleport(player, UHCUtils.getCenter());
+                                    PlayerUtils.teleport(player, UHCUtils.getCenter());
                                 }
                             },
                             5L);
@@ -67,7 +66,7 @@ public class ConnectListener implements Listener {
 
             if (loggerEntity != null) {
                 // Removing the logger first decides the race against it being killed or timing out in its own region.
-                Tasks.onEntity(loggerEntity, () -> {
+                Schedulers.getEntityScheduler(loggerEntity).execute(() -> {
                     if (!loggerEntity.isValid() || loggerEntity.isDead()) return;
 
                     Location location = loggerEntity.getLocation();
@@ -75,7 +74,7 @@ public class ConnectListener implements Listener {
                     gameService.getCombatLoggerCooldown().removeCooldown(logger);
                     loggerEntity.remove();
 
-                    Tasks.onEntity(player, () -> restore(player, location));
+                    Schedulers.getEntityScheduler(player).execute(() -> restore(player, location));
                 });
             }
         }
@@ -89,7 +88,7 @@ public class ConnectListener implements Listener {
 
         UHCUtils.setTeam(player, snapshot.getTeam());
         player.setGameMode(GameMode.SURVIVAL);
-        Tasks.teleport(player, location);
+        PlayerUtils.teleport(player, location);
         int maxHealth = Math.max((int) snapshot.getMaxHealth(), 20);
         PlayerUtils.setMaxHealth(player, maxHealth);
         player.setHealth(snapshot.getHealth() > 0 ? snapshot.getHealth() : maxHealth);

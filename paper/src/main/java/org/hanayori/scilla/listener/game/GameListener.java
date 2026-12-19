@@ -47,7 +47,6 @@ import org.hanayori.scilla.utils.Message;
 import org.hanayori.scilla.utils.Permission;
 import org.hanayori.scilla.utils.PlayerUtils;
 import org.hanayori.scilla.utils.UHCUtils;
-import org.hanayori.scilla.utils.Tasks;
 
 import java.util.concurrent.ThreadLocalRandom;
 import java.util.stream.Stream;
@@ -344,7 +343,7 @@ public class GameListener implements Listener {
 
             if (!pearlDamage) {
                 event.setCancelled(true);
-                Tasks.teleport(player, to);
+                PlayerUtils.teleport(player, to);
             }
 
         } else if (!UHCUtils.isAlive(player.getUniqueId()) && !player.hasPermission(Permission.SPECTATE_BYPASS)) {
@@ -353,7 +352,7 @@ public class GameListener implements Listener {
                 player.sendRichMessage(Message.GAME_SPECTATOR_NETHER_BLOCKED);
             } else if (x > 100 || z > 100) {
                 event.setCancelled(true);
-                Tasks.teleport(player, UHCUtils.getCenter());
+                PlayerUtils.teleport(player, UHCUtils.getCenter());
                 player.sendRichMessage(Message.GAME_SPECTATOR_BOUND_LIMIT);
             }
         }

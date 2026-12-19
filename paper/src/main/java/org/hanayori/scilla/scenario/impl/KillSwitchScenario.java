@@ -2,8 +2,8 @@ package org.hanayori.scilla.scenario.impl;
 
 import org.bukkit.Material;
 import org.hanayori.aster.item.ItemBuilder;
+import org.hanayori.aster.schedule.Schedulers;
 import org.hanayori.scilla.scenario.Scenario;
-import org.hanayori.scilla.utils.Tasks;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.entity.PlayerDeathEvent;
@@ -36,7 +36,7 @@ public class KillSwitchScenario extends Scenario {
             event.getDrops().clear();
             ItemStack[] armor = copy(victim.getInventory().getArmorContents());
             ItemStack[] contents = copy(victim.getInventory().getContents());
-            Tasks.onEntity(killer, () -> {
+            Schedulers.getEntityScheduler(killer).execute(() -> {
                 killer.getInventory().setArmorContents(armor);
                 killer.getInventory().setContents(contents);
             });

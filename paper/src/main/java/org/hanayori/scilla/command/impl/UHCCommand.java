@@ -11,6 +11,7 @@ import org.hanayori.aster.command.annotation.Command;
 import org.hanayori.aster.command.annotation.CommandPermission;
 import org.hanayori.aster.command.annotation.Subcommand;
 import org.hanayori.aster.component.Service;
+import org.hanayori.aster.schedule.Schedulers;
 import org.hanayori.scilla.api.customitem.CustomItem;
 import org.hanayori.scilla.api.customitem.ICustomItemRegistry;
 import org.hanayori.scilla.game.GameService;
@@ -23,7 +24,6 @@ import org.hanayori.scilla.ui.menu.staff.SettingsMenu;
 import org.hanayori.scilla.profile.ProfileService;
 import org.hanayori.scilla.utils.Message;
 import org.hanayori.scilla.utils.UHCUtils;
-import org.hanayori.scilla.utils.Tasks;
 
 import java.util.UUID;
 
@@ -71,7 +71,7 @@ public class UHCCommand {
 
         for (Entity entity : world.getEntities()) {
             if (entity instanceof Monster || entity instanceof Animals) {
-                Tasks.onEntity(entity, entity::remove);
+                Schedulers.getEntityScheduler(entity).execute(entity::remove);
             }
         }
 

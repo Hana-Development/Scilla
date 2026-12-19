@@ -1,4 +1,4 @@
-// Everything that needs the Canvas-only API. Only loaded when the server is Canvas, see Tasks.CANVAS.
+// Everything that needs the Canvas-only API. Only loaded when the server is Canvas, see Scilla.CANVAS.
 repositories {
     maven("https://maven.canvasmc.io/releases")
 }

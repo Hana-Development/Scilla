@@ -10,8 +10,8 @@ import org.hanayori.scilla.game.GameState;
 import org.hanayori.scilla.game.registry.GameRegistry;
 import org.hanayori.scilla.utils.Message;
 import org.hanayori.scilla.utils.Permission;
+import org.hanayori.scilla.utils.PlayerUtils;
 import org.hanayori.scilla.utils.UHCUtils;
-import org.hanayori.scilla.utils.Tasks;
 import org.jetbrains.annotations.NotNull;
 
 @Service
@@ -37,7 +37,7 @@ public class PlayerMoveListener implements MovementListener {
 
         if (!UHCUtils.isAlive(player.getUniqueId()) && !player.hasPermission(Permission.SPECTATE_BYPASS)) {
             player.setSpectatorTarget(null);
-            Tasks.teleport(player, from);
+            PlayerUtils.teleport(player, from);
             player.sendRichMessage(Message.GAME_SPECTATOR_BOUND_LIMIT);
         }
     }

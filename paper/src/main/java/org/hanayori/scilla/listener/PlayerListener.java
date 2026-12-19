@@ -41,7 +41,6 @@ import org.hanayori.scilla.task.StartTask;
 import org.hanayori.scilla.utils.GoldenHead;
 import org.hanayori.scilla.utils.LocationEx;
 import org.hanayori.scilla.utils.PlayerUtils;
-import org.hanayori.scilla.utils.Tasks;
 
 import java.util.UUID;
 
@@ -218,7 +217,7 @@ public class PlayerListener implements Listener {
 
         practiceService.broadcastDeathMessage(event);
         if (killer != null) {
-            Tasks.onEntity(killer, () -> killer.getInventory().addItem(GoldenHead.getItem()));
+            Schedulers.getEntityScheduler(killer).execute(() -> killer.getInventory().addItem(GoldenHead.getItem()));
         }
 
         event.deathMessage(null);

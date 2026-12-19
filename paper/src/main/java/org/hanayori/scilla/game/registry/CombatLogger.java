@@ -19,7 +19,6 @@ import org.hanayori.scilla.utils.ItemStackUtils;
 import org.hanayori.scilla.game.Snapshot;
 import org.hanayori.aster.util.text.TextUtil;
 import org.hanayori.scilla.utils.UHCUtils;
-import org.hanayori.scilla.utils.Tasks;
 
 import java.util.Objects;
 import java.util.UUID;
@@ -69,7 +68,7 @@ public class CombatLogger {
     }
 
     public void remove() {
-        Tasks.onEntity(spawnedEntity, this::disqualify);
+        Schedulers.getEntityScheduler(spawnedEntity).execute(this::disqualify);
     }
 
     private void disqualify() {

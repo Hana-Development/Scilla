@@ -36,11 +36,11 @@ import org.hanayori.scilla.scenario.ScenarioService;
 import org.hanayori.scilla.team.Team;
 import org.hanayori.scilla.team.TeamService;
 import org.hanayori.scilla.config.impl.MainConfig;
+import org.hanayori.scilla.utils.PlayerUtils;
 import org.hanayori.scilla.world.WorldService;
 import org.hanayori.scilla.utils.Message;
 import org.hanayori.scilla.utils.UHCUtils;
 import org.hanayori.scilla.utils.Utilities;
-import org.hanayori.scilla.utils.Tasks;
 
 import java.util.ArrayDeque;
 import java.util.ArrayList;
@@ -267,7 +267,7 @@ public class BorderService implements Listener {
                             if (throwable != null) {
                                 log.error("Failed to flatten the last border", throwable);
                             }
-                            Tasks.onGlobal(() -> finishFlattening(world, size));
+                            Schedulers.getGlobalScheduler().execute(() -> finishFlattening(world, size));
                         })));
     }
 
@@ -275,12 +275,12 @@ public class BorderService implements Listener {
         gameService.getRegistry().getAlivePlayers().stream()
                 .map(Bukkit::getPlayer)
                 .filter(Objects::nonNull)
-                .forEach(player -> Tasks.onEntity(player, () -> {
+                .forEach(player -> Schedulers.getEntityScheduler(player).execute(() -> {
                     Location target = player.getLocation();
                     if (target.getBlockY() < 60 || !isInBorder(player, size)) return;
 
                     target.setY(player.getWorld().getHighestBlockYAt(target.getBlockX(), target.getBlockZ()));
-                    Tasks.teleport(player, target);
+                    PlayerUtils.teleport(player, target);
                 }));
 
         // After the ground: flattening clears the border columns too, so it would erase the wall.
@@ -305,7 +305,7 @@ public class BorderService implements Listener {
         if (player == null || !player.isOnline()) {
             return;
         }
-        Tasks.onEntity(player, () -> applyWorldBorder(player));
+        Schedulers.getEntityScheduler(player).execute(() -> applyWorldBorder(player));
     }
 
     private void applyWorldBorder(Player player) {
@@ -482,7 +482,8 @@ public class BorderService implements Listener {
             for (int chunkZ = chunkMin; chunkZ <= chunkMax; chunkZ++) {
                 int x = chunkX;
                 int z = chunkZ;
-                chunks.add(Tasks.onChunk(world, x, z, () -> flattenChunk(world.getChunkAt(x, z), size)));
+                chunks.add(Schedulers.getChunkScheduler(world, x, z)
+                        .execute(() -> flattenChunk(world.getChunkAt(x, z), size)));
             }
         }
         return CompletableFuture.allOf(chunks.toArray(CompletableFuture[]::new));
@@ -531,7 +532,7 @@ public class BorderService implements Listener {
                     LivingEntity entity = getLivingEntity(uuid, registry);
                     if (entity == null) continue;
 
-                    Tasks.onEntity(entity, () -> {
+                    Schedulers.getEntityScheduler(entity).execute(() -> {
                         if (!isInBorder(entity, size) || (entity.getLocation().getBlockY() < 55 && size < 100)) {
                             teleportAboveGround(entity, world, x, z);
                         }
@@ -542,7 +543,7 @@ public class BorderService implements Listener {
             registry.getAlivePlayers().stream()
                     .map(uuid -> getLivingEntity(uuid, registry))
                     .filter(Objects::nonNull)
-                    .forEach(entity -> Tasks.onEntity(entity, () -> {
+                    .forEach(entity -> Schedulers.getEntityScheduler(entity).execute(() -> {
                         if (isInBorder(entity, size)) return;
 
                         Location loc = entity.getLocation();
@@ -564,9 +565,9 @@ public class BorderService implements Listener {
     }
 
     private void teleportAboveGround(LivingEntity entity, World world, int x, int z) {
-        Tasks.highestBlockY(world, x, z)
+        Utilities.highestBlockY(world, x, z)
                 .thenCompose(y -> entity.teleportAsync(new Location(world, x, y + 2, z)))
-                .thenRun(() -> Tasks.onEntity(entity, () -> entity.setFallDistance(0)))
+                .thenRun(() -> Schedulers.getEntityScheduler(entity).execute(() -> entity.setFallDistance(0)))
                 .exceptionally(throwable -> {
                     log.error("Failed to move an entity inside the border at {}, {}", x, z, throwable);
                     return null;
@@ -615,8 +616,8 @@ public class BorderService implements Listener {
                             ReadyChunkBatch ready;
                             while ((ready = readyChunks.poll()) != null) {
                                 ReadyChunkBatch batch = ready;
-                                Tasks.onChunk(world, batch.chunk().getX(), batch.chunk().getZ(),
-                                        () -> buildChunkBorderColumns(
+                                Schedulers.getChunkScheduler(world, batch.chunk().getX(), batch.chunk().getZ())
+                                        .execute(() -> buildChunkBorderColumns(
                                                 world, batch.chunk(), batch.columns(), blocksHigh, wallMaterial));
                                 if (System.nanoTime() >= deadline) {
                                     break;
