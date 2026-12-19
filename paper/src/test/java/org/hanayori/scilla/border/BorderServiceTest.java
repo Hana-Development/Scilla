@@ -107,6 +107,19 @@ class BorderServiceTest {
     }
 
     @Test
+    void nobodyTouchingTheWallColumnsCountsAsInside() {
+        // The wall takes blocks -50 and 50, so the free space is x -49 to 50, minus half a body on each side.
+        for (double inside : new double[] {0.5, -48.5, 49.5}) {
+            assertTrue(BorderService.isInBorder(inside, 0.5, 50));
+            assertTrue(BorderService.isInBorder(0.5, inside, 50));
+        }
+        for (double wall : new double[] {-49.5, -48.9, 49.9, 50.5}) {
+            assertFalse(BorderService.isInBorder(wall, 0.5, 50));
+            assertFalse(BorderService.isInBorder(0.5, wall, 50));
+        }
+    }
+
+    @Test
     void defaultsBedrockBorderHeightToEight() {
         MainConfig.Border.BedrockBorder bedrockBorder = new MainConfig.Border.BedrockBorder();
         assertEquals(8, bedrockBorder.getHeight());

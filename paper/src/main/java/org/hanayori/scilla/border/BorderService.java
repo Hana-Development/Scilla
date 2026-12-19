@@ -68,6 +68,9 @@ public class BorderService implements Listener {
     static final double WORLD_BORDER_CENTER = 0.5;
     static final double WORLD_BORDER_PIXEL_OFFSET = 1.0 / 16.0;
 
+    /** Half the width of a player or combat logger, in blocks. */
+    private static final double HALF_BODY_WIDTH = 0.3;
+
     /** How far from their scatter location players may move, in blocks, until the game starts. */
     private static final double SCATTER_BORDER_RADIUS = 5.0;
 
@@ -742,9 +745,13 @@ public class BorderService implements Listener {
 
     private boolean isInBorder(LivingEntity entity, int size) {
         Location loc = entity.getLocation();
-        double x = loc.getX();
-        double z = loc.getZ();
-        return Math.abs(x) <= size && Math.abs(z) <= size;
+        return isInBorder(loc.getX(), loc.getZ(), size);
+    }
+
+    /** Whether a body at x, z is clear of the wall, which fills the block columns at -size and size. */
+    static boolean isInBorder(double x, double z, int size) {
+        double reach = size - 0.5 - HALF_BODY_WIDTH;
+        return Math.abs(x - WORLD_BORDER_CENTER) <= reach && Math.abs(z - WORLD_BORDER_CENTER) <= reach;
     }
 
     record ColumnCoord(int x, int z) {}
