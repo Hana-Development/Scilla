@@ -10,9 +10,7 @@ import org.bukkit.World;
 import org.bukkit.WorldCreator;
 import org.bukkit.WorldType;
 import org.bukkit.entity.Animals;
-import org.bukkit.entity.Entity;
 import org.bukkit.entity.Monster;
-import org.bukkit.entity.Player;
 import org.bukkit.entity.Villager;
 import org.hanayori.aster.component.DependsOn;
 import org.hanayori.aster.component.PostInit;
@@ -26,6 +24,8 @@ import org.hanayori.scilla.config.impl.WorldConfig;
 import org.hanayori.scilla.hook.PluginHookService;
 import org.hanayori.scilla.utils.LocationEx;
 import org.hanayori.scilla.utils.Utilities;
+import org.hanayori.scilla.utils.Tasks;
+import org.hanayori.scilla.canvas.CanvasWorlds;
 
 import java.io.IOException;
 import java.nio.file.Files;
@@ -35,6 +35,7 @@ import java.util.LinkedHashSet;
 import java.util.Locale;
 import java.util.Set;
 import java.util.stream.Stream;
+import java.util.concurrent.CompletableFuture;
 
 @DependsOn(ConfigService.class)
 @Service
@@ -63,8 +64,10 @@ public class WorldService {
         if (world != null) {
             clearEntities(world);
             if (world.getEnvironment() == World.Environment.NORMAL) {
-                world.setTime(1000);
-                Utilities.setGameRule(world, "advance_time", false);
+                Tasks.onGlobal(() -> {
+                    world.setTime(1000);
+                    Utilities.setGameRule(world, "advance_time", false);
+                });
             }
         }
     }
@@ -82,13 +85,16 @@ public class WorldService {
             return;
         }
 
-        world.setDifficulty(Difficulty.EASY);
-        Utilities.setGameRule(world, "natural_health_regeneration", false);
-        if (environment == World.Environment.NORMAL) {
-            world.setTime(0);
-            world.setThundering(false);
-            Utilities.setGameRule(world, "advance_time", false);
-        }
+        // Not the global region yet while the server is starting on Canvas.
+        Tasks.onGlobal(() -> {
+            world.setDifficulty(Difficulty.EASY);
+            Utilities.setGameRule(world, "natural_health_regeneration", false);
+            if (environment == World.Environment.NORMAL) {
+                world.setTime(0);
+                world.setThundering(false);
+                Utilities.setGameRule(world, "advance_time", false);
+            }
+        });
 
         Utilities.broadcast("<white>Finished creating the world <#74D2ED>" + worldName + "<white>!");
     }
@@ -131,35 +137,55 @@ public class WorldService {
         }
     }
 
-    public boolean unloadWorld(World world) {
+    /** Must be called on the global region, which is also where the result is delivered. Immediate on Paper. */
+    public CompletableFuture<Boolean> unloadWorld(World world) {
         if (world == null) {
-            return true;
+            return CompletableFuture.completedFuture(true);
         }
-        return Bukkit.unloadWorld(world, false);
+        if (!Tasks.CANVAS) {
+            return CompletableFuture.completedFuture(Bukkit.unloadWorld(world, false));
+        }
+        CompletableFuture<Boolean> result = new CompletableFuture<>();
+        CanvasWorlds.unload(world)
+                .thenAccept(success -> Schedulers.getGlobalScheduler().run(() -> result.complete(success)));
+        return result;
     }
 
-    public void deleteWorld(String worldName) {
+    /** Must be called on the global region, which is also where the result is delivered. Immediate on Paper. */
+    public CompletableFuture<Void> deleteWorld(String worldName) {
         Utilities.broadcast("<white>Started deleting the world <#74D2ED>" + worldName + "<white>...");
-        deleteWorldSilently(worldName);
-        Utilities.broadcast("<white>Finished deleting the world <#74D2ED>" + worldName + "<white>!");
+        return deleteWorldSilently(worldName)
+                .thenRun(() -> Utilities.broadcast(
+                        "<white>Finished deleting the world <#74D2ED>" + worldName + "<white>!"));
     }
 
-    private void deleteWorldSilently(String worldName) {
+    private CompletableFuture<Void> deleteWorldSilently(String worldName) {
         Set<Path> targetPaths = collectWorldPaths(worldName);
 
         World world = Bukkit.getWorld(worldName);
-        if (world != null) {
-            targetPaths.add(world.getWorldPath().toAbsolutePath().normalize());
-            evacuatePlayers(world);
-            if (!unloadWorld(world)) {
+        if (world == null) {
+            deleteDirectories(targetPaths);
+            return CompletableFuture.completedFuture(null);
+        }
+
+        targetPaths.add(world.getWorldPath().toAbsolutePath().normalize());
+        return evacuatePlayers(world).thenCompose(ignored -> unloadWorld(world)).thenAccept(unloaded -> {
+            if (!unloaded) {
                 log.warn(
                         "Failed to unload world '{}'. Remaining players: {}",
                         world.getName(),
                         world.getPlayers().size());
+                if (Tasks.CANVAS) {
+                    // Its region threads would still be reading and writing the files.
+                    return;
+                }
             }
-        }
+            deleteDirectories(targetPaths);
+        });
+    }
 
-        for (Path path : targetPaths) {
+    private void deleteDirectories(Set<Path> paths) {
+        for (Path path : paths) {
             if (Files.exists(path)) {
                 deleteDirectory(path);
             }
@@ -176,21 +202,24 @@ public class WorldService {
         return targetPaths;
     }
 
-    public void regenerateWorlds() {
+    public CompletableFuture<Void> regenerateWorlds() {
         mainConfig.getWorld().setLoaded(false);
         mainConfig.getWorld().setPlayed(true);
         mainConfig.save();
 
-        recreateGameWorlds(true, true);
+        return recreateGameWorlds(true, true);
     }
 
-    private void recreateGameWorlds(boolean deleteExisting, boolean pregenerate) {
+    private CompletableFuture<Void> recreateGameWorlds(boolean deleteExisting, boolean pregenerate) {
         GameRegistry registry = gameService.getRegistry();
-        if (deleteExisting) {
-            deleteWorld(registry.getUhcWorld());
-            deleteWorld(registry.getNetherWorld());
-        }
+        CompletableFuture<Void> deleted = deleteExisting
+                ? deleteWorld(registry.getUhcWorld()).thenCompose(ignored -> deleteWorld(registry.getNetherWorld()))
+                : CompletableFuture.completedFuture(null);
+        return deleted.thenRun(() -> createGameWorlds(pregenerate));
+    }
 
+    private void createGameWorlds(boolean pregenerate) {
+        GameRegistry registry = gameService.getRegistry();
         createWorld(registry.getUhcWorld(), World.Environment.NORMAL, WorldType.NORMAL);
         createWorld(registry.getNetherWorld(), World.Environment.NETHER, WorldType.NORMAL);
 
@@ -204,7 +233,7 @@ public class WorldService {
     public void clearEntities(World world) {
         Schedulers.getGlobalScheduler()
                 .run(() -> world.getEntitiesByClasses(Monster.class, Animals.class, Villager.class)
-                        .forEach(Entity::remove));
+                        .forEach(entity -> Tasks.onEntity(entity, entity::remove)));
     }
 
     static Path resolveDimensionPath(Path levelDirectory, String worldName) {
@@ -215,9 +244,9 @@ public class WorldService {
         return levelDirectory.resolve("dimensions").resolve("minecraft").resolve(normalizedKey);
     }
 
-    private void evacuatePlayers(World world) {
+    private CompletableFuture<Void> evacuatePlayers(World world) {
         if (world.getPlayers().isEmpty()) {
-            return;
+            return CompletableFuture.completedFuture(null);
         }
         Location fallback = LocationEx.LOBBY.getLocation();
         if (fallback == null || fallback.getWorld() == null || fallback.getWorld().equals(world)) {
@@ -227,13 +256,17 @@ public class WorldService {
                     .findFirst()
                     .orElse(null);
             if (defaultWorld == null) {
-                return;
+                return CompletableFuture.completedFuture(null);
             }
             fallback = defaultWorld.getSpawnLocation();
         }
-        for (Player player : world.getPlayers()) {
-            player.teleport(fallback);
-        }
+        Location target = fallback;
+        CompletableFuture<Void> evacuated = CompletableFuture.allOf(world.getPlayers().stream()
+                .map(player -> Tasks.teleport(player, target))
+                .toArray(CompletableFuture[]::new));
+        return Tasks.CANVAS
+                ? evacuated.thenCompose(ignored -> Schedulers.getGlobalScheduler().run(() -> {}))
+                : evacuated;
     }
 
     private void deleteDirectory(Path root) {

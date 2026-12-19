@@ -13,6 +13,7 @@ import org.hanayori.scilla.game.GameService;
 import org.hanayori.scilla.world.WorldService;
 import org.hanayori.scilla.ui.menu.MenuItem;
 import org.hanayori.scilla.ui.menu.ScillaMenu;
+import org.hanayori.scilla.utils.Tasks;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -49,10 +50,10 @@ public class WorldEditorMenu extends ScillaMenu {
                             clickedPlayer.closeInventory();
 
                             if (Bukkit.getWorld(gameService.getRegistry().getUhcWorld()) == null) {
-                                worldService.createWorld(
+                                Tasks.onGlobal(() -> worldService.createWorld(
                                         gameService.getRegistry().getUhcWorld(),
                                         World.Environment.NORMAL,
-                                        WorldType.NORMAL);
+                                        WorldType.NORMAL));
                             } else {
                                 clickedPlayer.sendRichMessage("<red>The UHC world does already exist!");
                             }
@@ -68,9 +69,9 @@ public class WorldEditorMenu extends ScillaMenu {
                             clickedPlayer.closeInventory();
 
                             if (Bukkit.getWorld(gameService.getRegistry().getUhcWorld()) != null) {
-                                worldService.loadWorld(
+                                Tasks.onGlobal(() -> worldService.loadWorld(
                                         gameService.getRegistry().getUhcWorld(),
-                                        gameService.getGame().getSetting().getBorderSize());
+                                        gameService.getGame().getSetting().getBorderSize()));
                             } else {
                                 clickedPlayer.sendRichMessage("<red>The UHC world does not exist!");
                             }
@@ -89,8 +90,8 @@ public class WorldEditorMenu extends ScillaMenu {
                                     Bukkit.getWorld(gameService.getRegistry().getUhcWorld());
                             if (world != null) {
                                 if (world.getPlayers().isEmpty()) {
-                                    worldService.deleteWorld(
-                                            gameService.getRegistry().getUhcWorld());
+                                    Tasks.onGlobal(() -> worldService.deleteWorld(
+                                            gameService.getRegistry().getUhcWorld()));
                                 } else {
                                     clickedPlayer.sendRichMessage(
                                             "<red>Cannot delete world because there are players on it!");
@@ -108,9 +109,9 @@ public class WorldEditorMenu extends ScillaMenu {
                                 .build(),
                         (clickedPlayer, clickType) -> {
                             clickedPlayer.closeInventory();
-                            worldService.regenerateWorlds();
-                            clickedPlayer.sendRichMessage(
-                                    "<green>Successfully regenerated game world and nether world!");
+                            Tasks.onGlobal(() -> worldService.regenerateWorlds()
+                                    .thenRun(() -> clickedPlayer.sendRichMessage(
+                                            "<green>Successfully regenerated game world and nether world!")));
                         }));
 
         buttons.put(
@@ -123,10 +124,10 @@ public class WorldEditorMenu extends ScillaMenu {
                             clickedPlayer.closeInventory();
 
                             if (Bukkit.getWorld(gameService.getRegistry().getNetherWorld()) == null) {
-                                worldService.createWorld(
+                                Tasks.onGlobal(() -> worldService.createWorld(
                                         gameService.getRegistry().getNetherWorld(),
                                         World.Environment.NETHER,
-                                        WorldType.NORMAL);
+                                        WorldType.NORMAL));
                             } else {
                                 clickedPlayer.sendRichMessage("<red>The UHC nether does already exist!");
                             }
@@ -142,10 +143,10 @@ public class WorldEditorMenu extends ScillaMenu {
                             clickedPlayer.closeInventory();
 
                             if (Bukkit.getWorld(gameService.getRegistry().getNetherWorld()) != null) {
-                                worldService.loadWorld(
+                                Tasks.onGlobal(() -> worldService.loadWorld(
                                         gameService.getRegistry().getNetherWorld(),
                                         gameService.getGame().getSetting().getBorderSize()
-                                                / worldService.getNetherScale());
+                                                / worldService.getNetherScale()));
                             } else {
                                 clickedPlayer.sendRichMessage("<red>The UHC nether does not exist!");
                             }
@@ -164,8 +165,8 @@ public class WorldEditorMenu extends ScillaMenu {
                                     Bukkit.getWorld(gameService.getRegistry().getNetherWorld());
                             if (world != null) {
                                 if (world.getPlayers().isEmpty()) {
-                                    worldService.deleteWorld(
-                                            gameService.getRegistry().getNetherWorld());
+                                    Tasks.onGlobal(() -> worldService.deleteWorld(
+                                            gameService.getRegistry().getNetherWorld()));
                                 } else {
                                     clickedPlayer.sendRichMessage(
                                             "<red>Cannot delete nether because there are players on it!");

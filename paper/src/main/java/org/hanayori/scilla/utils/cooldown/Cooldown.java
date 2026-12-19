@@ -15,7 +15,7 @@ public class Cooldown<T> {
 
     @Getter
     private final long defaultCooldown;
-    private @Nullable Consumer<T> removalListener;
+    private volatile @Nullable Consumer<T> removalListener;
     private final Map<T, Long> expirations = new ConcurrentHashMap<>();
     private final Map<T, ScheduledTask> tasks = new ConcurrentHashMap<>();
 

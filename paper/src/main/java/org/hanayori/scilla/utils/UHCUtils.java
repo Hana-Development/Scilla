@@ -83,12 +83,25 @@ public class UHCUtils {
         player.getInventory().setContents(kit.getItems());
     }
 
+    /** Height of the block at 0, 0. Only used by threads that do not own that chunk, see {@link #getCenter()}. */
+    private volatile int centerY = 100;
+
+    public void refreshCenter() {
+        World world = Bukkit.getWorld(gameService.getRegistry().getUhcWorld());
+        if (world != null) {
+            Tasks.highestBlockY(world, 0, 0).thenAccept(y -> centerY = y);
+        }
+    }
+
     @SuppressWarnings("DataFlowIssue")
     public Location getCenter() {
-        GameRegistry registry = gameService.getRegistry();
-        World world = Bukkit.getWorld(registry.getUhcWorld());
-        int highestY = world.getHighestBlockYAt(0, 0);
-        return new Location(world, 0, highestY + 10, 0);
+        World world = Bukkit.getWorld(gameService.getRegistry().getUhcWorld());
+        if (Bukkit.isOwnedByCurrentRegion(world, 0, 0)) {
+            centerY = world.getHighestBlockYAt(0, 0);
+        } else {
+            refreshCenter();
+        }
+        return new Location(world, 0, centerY + 10, 0);
     }
 
     public void dropItem(Location location, ItemStack item) {
@@ -141,6 +154,8 @@ public class UHCUtils {
 
     public void increaseGameKills(Player player) {
         UHCPlayer uhcPlayer = UHCPlayer.of(player);
-        uhcPlayer.setGameKills(uhcPlayer.getGameKills() + 1);
+        synchronized (uhcPlayer) {
+            uhcPlayer.setGameKills(uhcPlayer.getGameKills() + 1);
+        }
     }
 }

@@ -27,6 +27,6 @@ public enum LocationEx {
     }
 
     public void teleport(Player player) {
-        player.teleport(getLocation());
+        Tasks.teleport(player, getLocation());
     }
 }
