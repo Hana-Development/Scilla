@@ -43,7 +43,7 @@ public final class WorldConfig extends ConfigFile {
         private Ores ores = new Ores();
 
         public static WorldGeneratorConfig defaultOverworld() {
-            CenterBiome center = new CenterBiome(true, 100, "plains", true, false);
+            CenterBiome center = new CenterBiome();
 
             Map<String, String> replacements = new LinkedHashMap<>();
             replacements.put("ocean", "plains, forest, birch_forest, sunflower_plains");
@@ -107,8 +107,11 @@ public final class WorldConfig extends ConfigFile {
         })
         private int range = 100;
 
-        @Comment("The Minecraft biome key to force at the center (e.g. plains, desert, nether_wastes).")
-        private String biome = "plains";
+        @Comment({
+            "The Minecraft biome key(s) to force at the center (e.g. plains, desert).",
+            "With a comma-separated list (e.g. plains, desert, savanna), each new world randomly uses one of them."
+        })
+        private String biome = "plains, desert";
 
         @Comment({
             "Overworld only: if true, any ocean or water at sea level inside the center range",

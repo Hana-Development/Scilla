@@ -21,6 +21,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
+import java.util.SplittableRandom;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Function;
 import java.util.stream.Collectors;
@@ -29,6 +30,7 @@ import java.util.stream.Collectors;
 public class ScillaBiomeProvider extends BiomeProvider {
 
     private static final long BIOME_PATCH_SEED_SALT = 0x5A17B10EL;
+    private static final long CENTER_BIOME_SEED_SALT = 0xCE27B10EL;
     private static final double BIOME_PATCH_SCALE = 0.004;
 
     private static final Set<String> NETHER_BIOME_KEYS = Set.of(
@@ -46,7 +48,7 @@ public class ScillaBiomeProvider extends BiomeProvider {
             "end_barrens",
             "the_void");
 
-    private final Biome centerBiome;
+    private final List<Biome> centerBiomes;
 
     private final CenterArea centerArea;
 
@@ -54,8 +56,8 @@ public class ScillaBiomeProvider extends BiomeProvider {
     private final Map<Biome, List<Biome>> replacements;
     private final Map<Long, SimplexOctaveGenerator> patchNoiseCache = new ConcurrentHashMap<>();
 
-    public ScillaBiomeProvider(Biome centerBiome, int centerRange, Map<Biome, List<Biome>> replacements) {
-        this.centerBiome = centerBiome;
+    public ScillaBiomeProvider(List<Biome> centerBiomes, int centerRange, Map<Biome, List<Biome>> replacements) {
+        this.centerBiomes = List.copyOf(centerBiomes);
         this.centerArea = new CenterArea(centerRange);
         this.replacements = replacements == null
                 ? Map.of()
@@ -93,14 +95,12 @@ public class ScillaBiomeProvider extends BiomeProvider {
             return null;
         }
 
-        Biome centerBiome = null;
+        List<Biome> centerBiomes = List.of();
         int centerRange = 0;
         WorldConfig.CenterBiome centerCfg = config.getCenterBiome();
         if (centerCfg != null && centerCfg.isEnabled() && centerCfg.getRange() >= 0) {
-            centerBiome = resolver.apply(centerCfg.getBiome());
-            if (centerBiome != null) {
-                centerRange = centerCfg.getRange();
-            }
+            centerBiomes = resolveTargets(centerCfg.getBiome(), null, resolver);
+            centerRange = centerCfg.getRange();
         }
 
         Map<Biome, List<Biome>> replacements = new LinkedHashMap<>();
@@ -118,11 +118,11 @@ public class ScillaBiomeProvider extends BiomeProvider {
             }
         }
 
-        if (centerBiome == null && replacements.isEmpty()) {
+        if (centerBiomes.isEmpty() && replacements.isEmpty()) {
             return null;
         }
 
-        return new ScillaBiomeProvider(centerBiome, centerRange, replacements);
+        return new ScillaBiomeProvider(centerBiomes, centerRange, replacements);
     }
 
     static <T> List<T> resolveTargets(String rawTargets, T source, Function<String, T> resolver) {
@@ -158,14 +158,19 @@ public class ScillaBiomeProvider extends BiomeProvider {
         return targets.get((int) (normalized * targets.size()));
     }
 
+    /** Picks by the world seed, so a world keeps the same center biome after a restart. */
+    static <T> T pickCenter(long seed, List<T> biomes) {
+        return biomes.get(new SplittableRandom(seed ^ CENTER_BIOME_SEED_SALT).nextInt(biomes.size()));
+    }
+
     private boolean isInCenter(WorldInfo worldInfo, int x, int z) {
-        return centerBiome != null && centerArea.contains(worldInfo.getSeed(), x, z);
+        return !centerBiomes.isEmpty() && centerArea.contains(worldInfo.getSeed(), x, z);
     }
 
     @Override
     public Biome getBiome(WorldInfo worldInfo, int x, int y, int z) {
         if (isInCenter(worldInfo, x, z)) {
-            return centerBiome;
+            return pickCenter(worldInfo.getSeed(), centerBiomes);
         }
         Biome vanilla = worldInfo.vanillaBiomeProvider().getBiome(worldInfo, x, y, z);
         return pickReplacement(worldInfo.getSeed(), x, z, vanilla);
@@ -174,7 +179,7 @@ public class ScillaBiomeProvider extends BiomeProvider {
     @Override
     public Biome getBiome(WorldInfo worldInfo, int x, int y, int z, BiomeParameterPoint biomeParameterPoint) {
         if (isInCenter(worldInfo, x, z)) {
-            return centerBiome;
+            return pickCenter(worldInfo.getSeed(), centerBiomes);
         }
         Biome vanilla = worldInfo.vanillaBiomeProvider().getBiome(worldInfo, x, y, z, biomeParameterPoint);
         return pickReplacement(worldInfo.getSeed(), x, z, vanilla);
@@ -214,9 +219,7 @@ public class ScillaBiomeProvider extends BiomeProvider {
                 }
             }
         }
-        if (centerBiome != null) {
-            biomes.add(centerBiome);
-        }
+        biomes.addAll(centerBiomes);
         return List.copyOf(biomes);
     }
 }

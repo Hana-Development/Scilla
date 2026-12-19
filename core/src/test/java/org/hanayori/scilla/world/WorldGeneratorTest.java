@@ -58,6 +58,22 @@ class WorldGeneratorTest {
     }
 
     @Test
+    void centerBiomeIsPickedOncePerWorld() {
+        List<String> biomes = ScillaBiomeProvider.resolveTargets("plains, desert, savanna", null, s -> s);
+        java.util.Set<String> observed = new java.util.HashSet<>();
+        for (long seed = 0; seed < 100; seed++) {
+            String picked = ScillaBiomeProvider.pickCenter(seed, biomes);
+            assertEquals(picked, ScillaBiomeProvider.pickCenter(seed, biomes));
+            observed.add(picked);
+        }
+        assertEquals(java.util.Set.copyOf(biomes), observed);
+
+        // A single biome still works
+        assertEquals("plains", ScillaBiomeProvider.pickCenter(
+                42L, ScillaBiomeProvider.resolveTargets("plains", null, s -> s)));
+    }
+
+    @Test
     void returnsNullProviderWhenDisabledOrNothingConfigured() {
         WorldConfig.WorldGeneratorConfig disabled = WorldConfig.WorldGeneratorConfig.defaultOverworld();
         disabled.setEnabled(false);
