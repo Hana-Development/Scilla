@@ -21,7 +21,6 @@ import org.hanayori.scilla.profile.Profile;
 import org.hanayori.scilla.profile.StatType;
 import org.hanayori.scilla.scenario.ScenarioService;
 import org.hanayori.scilla.team.Team;
-import org.hanayori.scilla.team.TeamService;
 import org.hanayori.scilla.config.impl.MainConfig;
 import org.hanayori.scilla.profile.ProfileService;
 import org.hanayori.scilla.utils.DeathMessageFormatter;
@@ -40,9 +39,6 @@ public class PlayerDeathListener implements Listener {
 
     @Inject
     private ScenarioService scenarioService;
-
-    @Inject
-    private TeamService teamService;
 
     @Inject
     private ProfileService profileService;
@@ -75,7 +71,7 @@ public class PlayerDeathListener implements Listener {
             scenarioService.dropScenarioItems(player.getLocation());
         }
 
-        cleanupPlayerAndTeam(registry, player, team);
+        cleanupPlayerAndTeam(player, team);
 
         gameService.checkWinner();
     }
@@ -113,7 +109,7 @@ public class PlayerDeathListener implements Listener {
             if (gameService.getGame().getSetting().getTeamSize() > 1) {
                 Team killerTeam = UHCUtils.getTeam(killer);
                 if (killerTeam != null) {
-                    killerTeam.setTeamKills(killerTeam.getTeamKills() + 1);
+                    killerTeam.addTeamKill();
                 }
             }
 
@@ -148,19 +144,13 @@ public class PlayerDeathListener implements Listener {
         dyingProfile.getStats(StatType.ELO).setAmount(newPlayerElo);
     }
 
-    private void cleanupPlayerAndTeam(GameRegistry registry, Player player, Team team) {
-        registry.getPlayers().replace(player.getUniqueId(), false);
-
-        if (team.getMembers(true).isEmpty()) {
-            if (scenarioService.isEnabled("Backpacks")) {
-                for (ItemStack item :
-                        team.getInventory().getContents()) {
-                    if (item != null && item.getType() != Material.AIR) {
-                        UHCUtils.dropItem(player.getLocation(), item);
-                    }
+    private void cleanupPlayerAndTeam(Player player, Team team) {
+        if (gameService.eliminate(player.getUniqueId(), team) && scenarioService.isEnabled("Backpacks")) {
+            for (ItemStack item : team.getInventory().getContents()) {
+                if (item != null && item.getType() != Material.AIR) {
+                    UHCUtils.dropItem(player.getLocation(), item);
                 }
             }
-            teamService.getTeams().remove(team.getId());
         }
     }
 

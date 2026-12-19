@@ -161,7 +161,7 @@ public class CombatLoggerListener implements Listener {
         if (gameService.getGame().getSetting().getTeamSize() > 1) {
             Team killerTeam = UHCUtils.getTeam(killer);
             if (killerTeam != null) {
-                killerTeam.setTeamKills(killerTeam.getTeamKills() + 1);
+                killerTeam.addTeamKill();
             }
         }
     }
@@ -195,7 +195,7 @@ public class CombatLoggerListener implements Listener {
     }
 
     private void finalizeDeath(GameRegistry registry, Snapshot snapshot, UUID entityId, Profile dyingProfile) {
-        registry.getPlayers().replace(snapshot.getUuid(), false);
+        gameService.eliminate(snapshot.getUuid(), snapshot.getTeam());
         registry.getCombatLoggers().remove(entityId);
         gameService.checkWinner();
         profileService.save(dyingProfile).thenRun(() -> profileService.evict(dyingProfile.getUniqueId()));

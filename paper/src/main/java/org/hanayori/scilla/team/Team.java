@@ -68,6 +68,10 @@ public class Team {
         teamService.getTeams().put(id, this);
     }
 
+    public synchronized void addTeamKill() {
+        teamKills++;
+    }
+
     public void setLeader(Player player) {
         this.leader = profileService.getProfile(player.getUniqueId());
     }

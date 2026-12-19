@@ -297,7 +297,22 @@ public class GameService {
                 });
     }
 
-    /** Synchronized: on Canvas the last two teams can die at the same time in different regions. */
+    /**
+     * Marks the player dead and removes their team if nobody in it is left. Synchronized: on Canvas teammates, or the
+     * last two teams, can die at the same time in different regions.
+     *
+     * @return whether this call removed the team
+     */
+    public synchronized boolean eliminate(UUID uuid, Team team) {
+        registry.getPlayers().replace(uuid, false);
+        return team.getMembers(true).isEmpty() && removeUnlessLast(teamService.getTeams(), team.getId());
+    }
+
+    /** The last team stays, so when the last two teams die together the one that died later still wins. */
+    static <T> boolean removeUnlessLast(Map<Integer, T> teams, int id) {
+        return teams.size() > 1 && teams.remove(id) != null;
+    }
+
     public synchronized boolean checkWinner() {
         if (registry.getState() != GameState.INGAME) {
             return false;
@@ -360,11 +375,7 @@ public class GameService {
         Team team =
                 UHCPlayer.of(uuid).getSnapshot().getTeam();
 
-        this.registry.getPlayers().replace(uuid, false);
-
-        if (team.getMembers(true).isEmpty()) {
-            teamService.getTeams().remove(team.getId());
-        }
+        eliminate(uuid, team);
         profile.getStats(StatType.DEATHS).increase();
 
         int kills = UHCPlayer.of(uuid).getGameKills();
