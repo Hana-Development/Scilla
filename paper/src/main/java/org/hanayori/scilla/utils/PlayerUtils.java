@@ -17,11 +17,15 @@ import java.util.function.Supplier;
 public class PlayerUtils {
 
     public void healPlayer(Player player) {
-        player.setHealth(getMaxHealth(player));
+        if (!player.isDead()) {
+            player.setHealth(getMaxHealth(player));
+        }
     }
 
     public void clear(Player player) {
         player.setHealth(getMaxHealth(player));
+        // Saved with the player, so hearts gained in one game would carry over to the next.
+        setMaxHealth(player, 20);
         player.setFoodLevel(20);
         player.setSaturation(20.0f);
         player.setExhaustion(0.0f);

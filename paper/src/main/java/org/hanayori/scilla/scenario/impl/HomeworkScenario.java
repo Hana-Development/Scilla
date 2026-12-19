@@ -94,7 +94,7 @@ public class HomeworkScenario extends Scenario {
         ScenarioConfig.Homework homework = homeworkUtils.getRandomHomework();
 
         Material material = homework.getMaterial();
-        int amount = ThreadLocalRandom.current().nextInt(homework.getMinAmount(), homework.getMaxAmount());
+        int amount = ThreadLocalRandom.current().nextInt(homework.getMinAmount(), homework.getMaxAmount() + 1);
         assignments.put(player.getUniqueId(), new Assignment(material, amount));
 
         player.sendRichMessage(Message.HOMEWORK_ASSIGNED

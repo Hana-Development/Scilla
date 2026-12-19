@@ -48,19 +48,21 @@ public class ChumpCharityScenario extends Scenario {
             for (UUID uuid : gameService.getRegistry().getAlivePlayers()) {
                 Player player = Bukkit.getPlayer(uuid);
                 if (player != null) {
-                    healths.put(player, PlayerUtils.read(player, player::getHealth, Double.MAX_VALUE));
+                    healths.put(player, PlayerUtils.read(player, player::getHealth, 0D));
                 }
             }
 
             CompletableFuture.allOf(healths.values().toArray(CompletableFuture[]::new))
                     .thenRun(() -> healths.entrySet().stream()
+                            // Dead players, e.g. killed by another scenario this minute, must not be revived.
+                            .filter(entry -> entry.getValue().join() > 0)
                             .min(Comparator.comparingDouble(entry -> entry.getValue().join()))
                             .ifPresent(entry -> heal(entry.getKey())));
         }
     }
 
     private void heal(Player lowest) {
-        Schedulers.getEntityScheduler(lowest).execute(() -> lowest.setHealth(PlayerUtils.getMaxHealth(lowest)));
+        Schedulers.getEntityScheduler(lowest).execute(() -> PlayerUtils.healPlayer(lowest));
         lowest.sendRichMessage(Message.CHUMP_CHARITY_PLAYER);
 
         Utilities.broadcast(Message.CHUMP_CHARITY_BROADCAST.replace("<player>", lowest.getName()));
