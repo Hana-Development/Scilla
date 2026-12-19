@@ -23,11 +23,13 @@ import org.hanayori.scilla.utils.LocationEx;
 import org.hanayori.scilla.utils.Message;
 import org.hanayori.scilla.utils.PlayerUtils;
 import org.hanayori.scilla.utils.Utilities;
+import org.hanayori.scilla.utils.Tasks;
 
-import java.util.HashSet;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ThreadLocalRandom;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.CompletableFuture;
 
 @Getter
 @Setter
@@ -38,11 +40,11 @@ public class PracticeService {
     private final GameService gameService;
     private final PracticeConfig practiceConfig;
     private final HotBar hotBar;
-    private final Set<UUID> players = new HashSet<>();
+    private final Set<UUID> players = ConcurrentHashMap.newKeySet();
     private Kit kit;
     private int maxPlayers;
     private int teleportRadius;
-    private boolean opened;
+    private volatile boolean opened;
 
     @PostInit
     public void onPostInit() {
@@ -72,13 +74,13 @@ public class PracticeService {
 
         this.players.add(player.getUniqueId());
 
-        Schedulers.getGlobalScheduler()
+        Schedulers.getEntityScheduler(player)
                 .runLater(
                         () -> {
                             player.getInventory().setArmorContents(kit.getArmors());
                             player.getInventory().setContents(kit.getItems());
-                            player.teleport(getRandomLocation());
                             player.setFallDistance(0);
+                            getRandomLocation().thenAccept(location -> Tasks.teleport(player, location));
                             PlayerUtils.playSound(player, Sound.BLOCK_NOTE_BLOCK_BASS);
                         },
                         5L);
@@ -87,7 +89,7 @@ public class PracticeService {
     public void leave(Player player) {
         this.players.remove(player.getUniqueId());
 
-        Schedulers.getGlobalScheduler()
+        Schedulers.getEntityScheduler(player)
                 .runLater(
                         () -> {
                             hotBar.apply(player);
@@ -155,7 +157,7 @@ public class PracticeService {
             Player player = Bukkit.getPlayer(uuid);
             if (player != null) {
                 LocationEx.LOBBY.teleport(player);
-                hotBar.apply(player);
+                Tasks.onEntity(player, () -> hotBar.apply(player));
             }
         }
 
@@ -164,7 +166,7 @@ public class PracticeService {
                 Message.PRACTICE_DISABLED.replace("<player>", sender instanceof Player ? sender.getName() : "Console"));
     }
 
-    public Location getRandomLocation() {
+    public CompletableFuture<Location> getRandomLocation() {
         ThreadLocalRandom random = ThreadLocalRandom.current();
         Location location = LocationEx.PRACTICE.getLocation();
         int x = location.getBlockX() + random.nextInt(this.teleportRadius * 2 + 1) - this.teleportRadius;
@@ -175,7 +177,7 @@ public class PracticeService {
             throw new IllegalStateException("Practice world is null");
         }
 
-        return new Location(location.getWorld(), x, world.getHighestBlockYAt(x, z), z);
+        return Tasks.highestBlockY(world, x, z).thenApply(y -> new Location(world, x, y, z));
     }
 
     public boolean isInPractice(Player player) {

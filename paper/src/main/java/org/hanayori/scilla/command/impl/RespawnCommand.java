@@ -19,6 +19,7 @@ import org.hanayori.scilla.utils.Message;
 import org.hanayori.scilla.utils.PlayerUtils;
 import org.hanayori.scilla.game.Snapshot;
 import org.hanayori.scilla.utils.UHCUtils;
+import org.hanayori.scilla.utils.Tasks;
 
 import java.util.UUID;
 
@@ -60,7 +61,6 @@ public class RespawnCommand {
 
         teamService.getTeams().putIfAbsent(team.getId(), team);
 
-        target.setGameMode(GameMode.SURVIVAL);
         if (!UHCUtils.isAlive(targetUuid)) {
             registry.getPlayers().replace(targetUuid, true);
         }
@@ -71,12 +71,15 @@ public class RespawnCommand {
             targetProfile.getStats(StatType.ELO).increase(elo);
         }
 
-        PlayerUtils.setMaxHealth(target, snapshot.getMaxHealth());
-        PlayerUtils.healPlayer(target);
-        target.teleport(snapshot.getLocation());
-        target.getInventory().setContents(snapshot.getItems());
-        target.getInventory().setArmorContents(snapshot.getArmors());
-        target.setLevel(snapshot.getLevel());
+        Tasks.onEntity(target, () -> {
+            target.setGameMode(GameMode.SURVIVAL);
+            PlayerUtils.setMaxHealth(target, snapshot.getMaxHealth());
+            PlayerUtils.healPlayer(target);
+            Tasks.teleport(target, snapshot.getLocation());
+            target.getInventory().setContents(snapshot.getItems());
+            target.getInventory().setArmorContents(snapshot.getArmors());
+            target.setLevel(snapshot.getLevel());
+        });
 
         player.sendRichMessage(Message.RESPAWN_DONE.replace("<player>", target.getName()));
     }

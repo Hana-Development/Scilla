@@ -22,9 +22,9 @@ import org.hanayori.scilla.utils.Permission;
 import org.hanayori.scilla.game.Snapshot;
 import org.hanayori.scilla.utils.UHCUtils;
 
-import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 
 @Service
 @RequiredArgsConstructor
@@ -33,7 +33,7 @@ public class RescatterCommand {
     private final GameService gameService;
     private final TeamService teamService;
 
-    private final Map<UUID, Integer> usages = new HashMap<>();
+    private final Map<UUID, Integer> usages = new ConcurrentHashMap<>();
 
     @Command("rescatter")
     @CommandPermission("scilla.command.rescatter")
@@ -76,7 +76,7 @@ public class RescatterCommand {
         PlayerUtil.reset(player);
         UHCUtils.giveStarterItem(player);
 
-        Schedulers.getGlobalScheduler()
+        Schedulers.getEntityScheduler(player)
                 .run(() -> Bukkit.getPluginManager().callEvent(new ScillaPlayerScatterEvent(player, true)));
 
         player.sendRichMessage(Message.RE_SCATTER_DONE.replace("<amount>", String.valueOf(limit - usage - 1)));

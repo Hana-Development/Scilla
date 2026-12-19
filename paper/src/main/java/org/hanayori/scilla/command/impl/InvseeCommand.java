@@ -19,6 +19,6 @@ public class InvseeCommand {
             return;
         }
 
-        new InspectMenu(target).open(player);
+        InspectMenu.open(player, target);
     }
 }

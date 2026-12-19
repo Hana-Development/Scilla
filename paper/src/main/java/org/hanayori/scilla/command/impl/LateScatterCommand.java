@@ -19,6 +19,7 @@ import org.hanayori.scilla.team.TeamService;
 import org.hanayori.scilla.utils.Message;
 import org.hanayori.scilla.utils.Permission;
 import org.hanayori.scilla.utils.UHCUtils;
+import org.hanayori.scilla.utils.Tasks;
 
 import java.util.UUID;
 
@@ -53,12 +54,13 @@ public class LateScatterCommand {
             return;
         }
 
-        PlayerUtil.reset(target);
-        target.setGameMode(GameMode.SURVIVAL);
         registry.getPlayers().put(uuid, true);
-
-        UHCUtils.giveStarterItem(target);
-        Schedulers.getGlobalScheduler()
+        Tasks.onEntity(target, () -> {
+            PlayerUtil.reset(target);
+            target.setGameMode(GameMode.SURVIVAL);
+            UHCUtils.giveStarterItem(target);
+        });
+        Schedulers.getEntityScheduler(target)
                 .run(() -> Bukkit.getPluginManager().callEvent(new ScillaPlayerScatterEvent(target, true)));
         if (scenarioService.isEnabled("Red vs Blue")) {
             Team team0 = teamService.getTeams().get(0);

@@ -23,6 +23,7 @@ import org.hanayori.scilla.ui.menu.staff.SettingsMenu;
 import org.hanayori.scilla.profile.ProfileService;
 import org.hanayori.scilla.utils.Message;
 import org.hanayori.scilla.utils.UHCUtils;
+import org.hanayori.scilla.utils.Tasks;
 
 import java.util.UUID;
 
@@ -70,7 +71,7 @@ public class UHCCommand {
 
         for (Entity entity : world.getEntities()) {
             if (entity instanceof Monster || entity instanceof Animals) {
-                entity.remove();
+                Tasks.onEntity(entity, entity::remove);
             }
         }
 

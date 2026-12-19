@@ -125,6 +125,6 @@ public class CraftCommand {
             }
         }
 
-        Schedulers.getGlobalScheduler().runLater(player::updateInventory, 5L);
+        Schedulers.getEntityScheduler(player).runLater(player::updateInventory, 5L);
     }
 }

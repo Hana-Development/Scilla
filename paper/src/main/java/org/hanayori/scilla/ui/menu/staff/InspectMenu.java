@@ -14,13 +14,15 @@ import org.hanayori.scilla.ui.menu.ScillaMenu;
 import org.hanayori.scilla.utils.ItemStackUtils;
 import org.hanayori.scilla.utils.PlayerUtils;
 import org.hanayori.scilla.utils.Utilities;
+import org.hanayori.scilla.utils.Tasks;
 
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
+import lombok.AccessLevel;
 
-@RequiredArgsConstructor
+@RequiredArgsConstructor(access = AccessLevel.PRIVATE)
 public class InspectMenu extends ScillaMenu {
 
     private static final int SLOT_HELMET = 36;
@@ -33,6 +35,13 @@ public class InspectMenu extends ScillaMenu {
     private static final int SLOT_HEALTH = 43;
     private static final int SLOT_FOOD = 44;
     private final Player target;
+    private final Map<Integer, MenuItem> buttons = new HashMap<>();
+
+    /** Reads the target on its own thread, then opens the menu on the viewer's. */
+    public static void open(Player viewer, Player target) {
+        InspectMenu menu = new InspectMenu(target);
+        Tasks.onEntity(target, menu::readTarget).thenRun(() -> Tasks.onEntity(viewer, () -> menu.open(viewer)));
+    }
 
     @Override
     public Component getTitle(Player player) {
@@ -51,8 +60,10 @@ public class InspectMenu extends ScillaMenu {
 
     @Override
     public Map<Integer, MenuItem> getButtons(Player player, MenuView view) {
-        Map<Integer, MenuItem> buttons = new HashMap<>();
+        return buttons;
+    }
 
+    private void readTarget() {
         PlayerInventory inventory = target.getInventory();
 
         for (int i = 0; i < 36; i++) {
@@ -104,13 +115,11 @@ public class InspectMenu extends ScillaMenu {
                         .name("<gold>Food <white>" + target.getFoodLevel() + "/20")
                         .lore("<gray>Saturation: <white>" + target.getSaturation())
                         .build()));
-
-        return buttons;
     }
 
     private void putIfNotNull(Map<Integer, MenuItem> buttons, int slot, ItemStack item) {
         if (!ItemStackUtils.isNull(item)) {
-            buttons.put(slot, MenuItem.of(item, false));
+            buttons.put(slot, MenuItem.of(item.clone(), false));
         }
     }
 

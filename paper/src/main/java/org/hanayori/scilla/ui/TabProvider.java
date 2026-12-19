@@ -23,12 +23,16 @@ import org.hanayori.scilla.game.GameState;
 import org.hanayori.scilla.scenario.ScenarioService;
 import org.hanayori.scilla.team.Team;
 import org.hanayori.scilla.utils.UHCUtils;
+import org.hanayori.scilla.utils.Tasks;
 
-import java.util.Collection;
 import java.util.Collections;
 import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Set;
+import java.util.Map;
+import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.CompletableFuture;
 
 @Service
 @RequiredArgsConstructor
@@ -64,10 +68,19 @@ public class TabProvider extends TabAdapter {
             return;
         }
 
-        Collection<? extends Player> onlinePlayers = Bukkit.getOnlinePlayers();
+        // Health may only be read by the player's thread and scoreboards only changed by the global one.
+        Map<UUID, Integer> healths = new ConcurrentHashMap<>();
+        CompletableFuture<?>[] reads = Bukkit.getOnlinePlayers().stream()
+                .map(player -> Tasks.read(player, () -> (int) Math.ceil(player.getHealth() + player.getAbsorptionAmount()), 0)
+                        .thenAccept(health -> healths.put(player.getUniqueId(), health)))
+                .toArray(CompletableFuture[]::new);
+        CompletableFuture.allOf(reads).thenRun(() -> Tasks.onGlobal(() -> applyTabHealth(scoreboards, healths)));
+    }
+
+    private void applyTabHealth(Set<Scoreboard> scoreboards, Map<UUID, Integer> healths) {
         for (Scoreboard scoreboard : scoreboards) {
             Objective objective = getOrCreateTabHealthObjective(scoreboard);
-            for (Player player : onlinePlayers) {
+            for (Player player : Bukkit.getOnlinePlayers()) {
                 Score score = objective.getScore(player.getName());
                 if (!UHCUtils.isAlive(player.getUniqueId())) {
                     if (score.isScoreSet()) {
@@ -76,7 +89,9 @@ public class TabProvider extends TabAdapter {
                     continue;
                 }
 
-                int health = (int) Math.ceil(player.getHealth() + player.getAbsorptionAmount());
+                Integer health = healths.get(player.getUniqueId());
+                if (health == null) continue;
+
                 if (!score.isScoreSet() || score.getScore() != health) {
                     score.setScore(health);
                 }
