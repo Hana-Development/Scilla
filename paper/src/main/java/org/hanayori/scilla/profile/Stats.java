@@ -17,7 +17,7 @@ public class Stats {
     /**
      * Increments this stat by {@code 1}.
      */
-    public void increase() {
+    public synchronized void increase() {
         this.amount++;
     }
 
@@ -26,14 +26,14 @@ public class Stats {
      *
      * @param amount the amount to add
      */
-    public void increase(int amount) {
+    public synchronized void increase(int amount) {
         this.amount = this.amount + amount;
     }
 
     /**
      * Decrements this stat by {@code 1}.
      */
-    public void decrease() {
+    public synchronized void decrease() {
         this.amount--;
     }
 
@@ -42,7 +42,7 @@ public class Stats {
      *
      * @param amount the amount to subtract
      */
-    public void decrease(int amount) {
+    public synchronized void decrease(int amount) {
         this.amount = Math.max(this.amount - amount, 0);
     }
 }

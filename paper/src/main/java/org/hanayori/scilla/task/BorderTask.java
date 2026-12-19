@@ -22,11 +22,11 @@ public class BorderTask extends AbstractScheduleTask {
 
     @Getter
     @Setter
-    private boolean forceShrink;
+    private volatile boolean forceShrink;
 
     @Getter
     @Setter
-    private int size;
+    private volatile int size;
 
     @Override
     public Runnable tick() {

@@ -8,6 +8,7 @@ import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
+import org.bukkit.Location;
 import org.hanayori.aster.component.Inject;
 import org.hanayori.aster.schedule.Schedulers;
 import org.hanayori.scilla.game.GameService;
@@ -17,6 +18,7 @@ import org.hanayori.scilla.team.TeamService;
 import org.hanayori.scilla.utils.PlayerUtils;
 import org.hanayori.scilla.game.Snapshot;
 import org.hanayori.scilla.utils.UHCUtils;
+import org.hanayori.scilla.utils.Tasks;
 
 import java.util.Optional;
 import java.util.UUID;
@@ -37,8 +39,11 @@ public class ConnectListener implements Listener {
         event.joinMessage(null);
 
         if (UHCUtils.getTeam(player) == null) {
-            Team team = teamService.createTeam(player);
-            teamService.getTeams().remove(team.getId());
+            // The team is only in the map for a moment, which checkWinner must not see.
+            synchronized (gameService) {
+                Team team = teamService.createTeam(player);
+                teamService.getTeams().remove(team.getId());
+            }
         }
 
         Optional<CombatLogger> loggerOpt = gameService.findCombatLogger(player);
@@ -47,11 +52,11 @@ public class ConnectListener implements Listener {
             PlayerUtils.clear(player);
             player.setGameMode(GameMode.SPECTATOR);
 
-            Schedulers.getGlobalScheduler()
+            Schedulers.getEntityScheduler(player)
                     .runLater(
                             () -> {
                                 if (player.isOnline()) {
-                                    player.teleport(UHCUtils.getCenter());
+                                    Tasks.teleport(player, UHCUtils.getCenter());
                                 }
                             },
                             5L);
@@ -60,32 +65,41 @@ public class ConnectListener implements Listener {
             CombatLogger logger = loggerOpt.get();
             Villager loggerEntity = logger.getSpawnedEntity();
 
-            if (loggerEntity != null && loggerEntity.isValid() && !loggerEntity.isDead()) {
-                UHCPlayer metadata = UHCPlayer.of(player);
-                Snapshot snapshot = metadata.getSnapshot();
+            if (loggerEntity != null) {
+                // Removing the logger first decides the race against it being killed or timing out in its own region.
+                Tasks.onEntity(loggerEntity, () -> {
+                    if (!loggerEntity.isValid() || loggerEntity.isDead()) return;
 
-                player.getActivePotionEffects().forEach(effect -> player.removePotionEffect(effect.getType()));
+                    Location location = loggerEntity.getLocation();
+                    gameService.getRegistry().getCombatLoggers().remove(loggerEntity.getUniqueId());
+                    gameService.getCombatLoggerCooldown().removeCooldown(logger);
+                    loggerEntity.remove();
 
-                Team team = snapshot.getTeam();
-                UHCUtils.setTeam(player, team);
-                player.setGameMode(GameMode.SURVIVAL);
-                player.teleport(loggerEntity.getLocation());
-                int maxHealth = Math.max((int) snapshot.getMaxHealth(), 20);
-                PlayerUtils.setMaxHealth(player, maxHealth);
-                player.setHealth(snapshot.getHealth() > 0 ? snapshot.getHealth() : maxHealth);
-                player.setLevel(snapshot.getLevel());
-                player.setExp(snapshot.getExp());
-                player.getInventory().setContents(snapshot.getItems());
-                player.getInventory().setArmorContents(snapshot.getArmors());
-                snapshot.getEffects().forEach(player::addPotionEffect);
-
-                metadata.setSnapshot(null);
-
-                gameService.getRegistry().getCombatLoggers().remove(loggerEntity.getUniqueId());
-                gameService.getCombatLoggerCooldown().removeCooldown(logger);
-                loggerEntity.remove();
+                    Tasks.onEntity(player, () -> restore(player, location));
+                });
             }
         }
+    }
+
+    private void restore(Player player, Location location) {
+        UHCPlayer metadata = UHCPlayer.of(player);
+        Snapshot snapshot = metadata.getSnapshot();
+
+        player.getActivePotionEffects().forEach(effect -> player.removePotionEffect(effect.getType()));
+
+        UHCUtils.setTeam(player, snapshot.getTeam());
+        player.setGameMode(GameMode.SURVIVAL);
+        Tasks.teleport(player, location);
+        int maxHealth = Math.max((int) snapshot.getMaxHealth(), 20);
+        PlayerUtils.setMaxHealth(player, maxHealth);
+        player.setHealth(snapshot.getHealth() > 0 ? snapshot.getHealth() : maxHealth);
+        player.setLevel(snapshot.getLevel());
+        player.setExp(snapshot.getExp());
+        player.getInventory().setContents(snapshot.getItems());
+        player.getInventory().setArmorContents(snapshot.getArmors());
+        snapshot.getEffects().forEach(player::addPotionEffect);
+
+        metadata.setSnapshot(null);
     }
 
     @EventHandler

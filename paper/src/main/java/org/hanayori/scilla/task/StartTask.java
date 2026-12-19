@@ -25,6 +25,7 @@ import org.hanayori.scilla.utils.PlayerUtils;
 import org.hanayori.scilla.utils.TimeFormatUtils;
 import org.hanayori.scilla.utils.UHCUtils;
 import org.hanayori.scilla.utils.Utilities;
+import org.hanayori.scilla.utils.Tasks;
 
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
@@ -112,7 +113,7 @@ public class StartTask extends AbstractScheduleTask {
 
     @Override
     public void onCancel() {
-        handleScatter();
+        Tasks.onGlobal(this::handleScatter);
     }
 
     private void cancelCountdown(MainConfig.AutoStart autoStart) {
@@ -152,6 +153,7 @@ public class StartTask extends AbstractScheduleTask {
                         () -> {
                             Utilities.setGameRule(world, "advance_time", false);
                             worldService.unloadUnusedWorld();
+                            UHCUtils.refreshCenter();
 
                             processPlayersForScattering();
                             findScatterLocations(world, borderSize).whenComplete((ignored, throwable) -> {
@@ -178,7 +180,7 @@ public class StartTask extends AbstractScheduleTask {
             player.sendRichMessage(this.clearChatString);
         }
 
-        clearPlayer(player);
+        Tasks.onEntity(player, () -> clearPlayer(player));
 
         if (UHCUtils.getTeam(player) == null) {
             assignTeam(player);

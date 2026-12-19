@@ -116,7 +116,10 @@ public class CombatListener implements Listener {
         Team opponentTeam = cooldown.getTeam();
 
         cooldown.removeCooldown(team);
-        opponentTeam.getCombatCooldown().removeCooldown(opponentTeam);
+        CombatCooldown opponentCooldown = opponentTeam.getCombatCooldown();
+        if (opponentCooldown != null) {
+            opponentCooldown.removeCooldown(opponentTeam);
+        }
 
         team.setCombatCooldown(null);
         opponentTeam.setCombatCooldown(null);

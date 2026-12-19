@@ -14,11 +14,11 @@ import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 
 import java.time.ZoneId;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.CopyOnWriteArrayList;
 
 @Getter
 @Setter
@@ -27,35 +27,35 @@ public class GameRegistry {
     private final Map<UUID, CombatLogger> combatLoggers = new ConcurrentHashMap<>();
     private final Map<UUID, Boolean> players = new ConcurrentHashMap<>();
 
-    private List<UUID> playersToScatter = new ArrayList<>();
-    private List<UUID> playersScattered = new ArrayList<>();
-    private List<String> whitelistPlayers;
+    private volatile List<UUID> playersToScatter = new CopyOnWriteArrayList<>();
+    private volatile List<UUID> playersScattered = new CopyOnWriteArrayList<>();
+    private volatile List<String> whitelistPlayers;
 
-    private GameState state;
+    private volatile GameState state;
 
-    private String uhcWorld;
-    private String netherWorld;
+    private volatile String uhcWorld;
+    private volatile String netherWorld;
 
-    private boolean clearChat;
-    private boolean worldLoaded;
-    private boolean chatMuted;
-    private boolean pvpEnabled;
-    private boolean damage;
-    private boolean finalHealHappened;
-    private boolean firstShrunk;
-    private boolean canShrink;
-    private boolean whitelist;
+    private volatile boolean clearChat;
+    private volatile boolean worldLoaded;
+    private volatile boolean chatMuted;
+    private volatile boolean pvpEnabled;
+    private volatile boolean damage;
+    private volatile boolean finalHealHappened;
+    private volatile boolean firstShrunk;
+    private volatile boolean canShrink;
+    private volatile boolean whitelist;
 
-    private Profile host;
-    private Team winner;
+    private volatile Profile host;
+    private volatile Team winner;
 
     private ZoneId zoneId;
 
-    private AbstractScheduleTask borderTask;
-    private AbstractScheduleTask gameTask;
-    private AbstractScheduleTask startTask;
-    private AbstractScheduleTask lastCountdownTask;
-    private AbstractScheduleTask rebootTask;
+    private volatile AbstractScheduleTask borderTask;
+    private volatile AbstractScheduleTask gameTask;
+    private volatile AbstractScheduleTask startTask;
+    private volatile AbstractScheduleTask lastCountdownTask;
+    private volatile AbstractScheduleTask rebootTask;
 
     public GameRegistry(MainConfig config) {
         this.state = GameState.LOBBY;

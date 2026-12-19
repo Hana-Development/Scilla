@@ -35,10 +35,10 @@ public class GameSetting {
     private String savedBy;
     private String savedDate;
 
-    private int teamSize;
+    private volatile int teamSize;
     private int finalHeal;
     private int gracePeriod;
-    private int borderSize;
+    private volatile int borderSize;
     private int firstShrink;
     private int netherTime;
     private int appleRate;

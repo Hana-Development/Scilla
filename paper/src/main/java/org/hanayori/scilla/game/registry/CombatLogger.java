@@ -19,6 +19,7 @@ import org.hanayori.scilla.utils.ItemStackUtils;
 import org.hanayori.scilla.game.Snapshot;
 import org.hanayori.aster.util.text.TextUtil;
 import org.hanayori.scilla.utils.UHCUtils;
+import org.hanayori.scilla.utils.Tasks;
 
 import java.util.Objects;
 import java.util.UUID;
@@ -42,7 +43,7 @@ public class CombatLogger {
     private String nameFormat;
 
     @Getter
-    private Villager spawnedEntity;
+    private volatile Villager spawnedEntity;
 
     public CombatLogger(Player player) {
         this.nameFormat = "<yellow>%s";
@@ -68,12 +69,16 @@ public class CombatLogger {
     }
 
     public void remove() {
+        Tasks.onEntity(spawnedEntity, this::disqualify);
+    }
+
+    private void disqualify() {
         if (!spawnedEntity.isDead() && spawnedEntity.isValid()) {
             Location location = spawnedEntity.getLocation().clone();
 
             gameService.getRegistry().getCombatLoggers().remove(spawnedEntity.getUniqueId());
 
-            Schedulers.getGlobalScheduler().run(() -> {
+            Schedulers.getLocationScheduler(location).run(() -> {
                 spawnedEntity.remove();
 
                 dropInventory();

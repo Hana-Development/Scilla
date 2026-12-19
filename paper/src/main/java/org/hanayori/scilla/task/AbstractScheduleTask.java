@@ -9,13 +9,13 @@ import java.util.List;
 
 public abstract class AbstractScheduleTask {
 
-    protected ScheduledTask task;
+    protected volatile ScheduledTask task;
     protected List<Integer> importanceSeconds =
             List.of(1800, 1200, 900, 600, 300, 240, 180, 120, 60, 30, 20, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1);
 
     @Getter
     @Setter
-    private int seconds;
+    private volatile int seconds;
 
     public void run(boolean async, long interval) {
         onStart();

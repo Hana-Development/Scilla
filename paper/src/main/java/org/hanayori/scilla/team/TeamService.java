@@ -15,11 +15,11 @@ import org.hanayori.scilla.profile.ProfileService;
 import org.hanayori.scilla.utils.Message;
 import org.hanayori.scilla.utils.UHCUtils;
 
-import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.atomic.AtomicInteger;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.CopyOnWriteArrayList;
 
 @Service
 @RequiredArgsConstructor
@@ -42,8 +42,8 @@ public class TeamService {
     @PostInit
     public void onPostInit() {
         this.counter = new AtomicInteger(0);
-        this.teams = new HashMap<>();
-        this.invitations = new ArrayList<>();
+        this.teams = new ConcurrentHashMap<>();
+        this.invitations = new CopyOnWriteArrayList<>();
         this.invitationCooldown = new TeamInvitationCooldown(30_000L, invitation -> {
             invitations.remove(invitation);
             if (!invitation.isFinished()) {

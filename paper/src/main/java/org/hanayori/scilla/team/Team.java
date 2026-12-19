@@ -18,11 +18,11 @@ import org.hanayori.scilla.utils.Message;
 import org.hanayori.scilla.utils.UHCUtils;
 import org.hanayori.scilla.utils.cooldown.CombatCooldown;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 import java.util.concurrent.ThreadLocalRandom;
 import java.util.stream.Collectors;
+import java.util.concurrent.CopyOnWriteArrayList;
 
 public class Team {
 
@@ -53,17 +53,17 @@ public class Team {
 
     @Getter @Setter private boolean fill = true;
 
-    @Getter @Setter private int teamKills;
+    @Getter @Setter private volatile int teamKills;
 
-    @Getter @Setter private Location scatterLocation;
+    @Getter @Setter private volatile Location scatterLocation;
 
-    @Getter @Setter private CombatCooldown combatCooldown;
+    @Getter @Setter private volatile CombatCooldown combatCooldown;
 
     public Team(int id, Profile leader) {
         this.id = id;
         this.color = generateColor(id);
         this.leader = leader;
-        this.members = new ArrayList<>(List.of(leader.getUniqueId()));
+        this.members = new CopyOnWriteArrayList<>(List.of(leader.getUniqueId()));
         this.inventory = Bukkit.createInventory(null, 27, Component.text("Team #" + id));
         teamService.getTeams().put(id, this);
     }

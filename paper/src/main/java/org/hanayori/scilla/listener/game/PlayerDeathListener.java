@@ -3,7 +3,6 @@ package org.hanayori.scilla.listener.game;
 import org.hanayori.scilla.game.UHCPlayer;
 import org.bukkit.Bukkit;
 import org.bukkit.GameMode;
-import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.World;
 import org.bukkit.entity.Player;
@@ -29,6 +28,7 @@ import org.hanayori.scilla.utils.PlayerUtils;
 import org.hanayori.aster.util.text.TextUtil;
 import org.hanayori.scilla.utils.UHCUtils;
 import org.hanayori.scilla.utils.EloUtils;
+import org.hanayori.scilla.utils.Tasks;
 
 public class PlayerDeathListener implements Listener {
 
@@ -87,12 +87,12 @@ public class PlayerDeathListener implements Listener {
 
         World uhcWorld = Bukkit.getWorld(registry.getUhcWorld());
         if (uhcWorld != null) {
-            Location respawnLocation = new Location(uhcWorld, 0, uhcWorld.getHighestBlockYAt(0, 0) + 10, 0);
+            event.setRespawnLocation(UHCUtils.getCenter());
 
-            event.setRespawnLocation(respawnLocation);
-
-            PlayerUtils.clear(player);
-            player.setGameMode(GameMode.SPECTATOR);
+            Tasks.afterEvent(player, () -> {
+                PlayerUtils.clear(player);
+                player.setGameMode(GameMode.SPECTATOR);
+            });
         }
     }
 

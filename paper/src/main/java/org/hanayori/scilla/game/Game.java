@@ -36,6 +36,7 @@ import org.hanayori.scilla.utils.Message;
 import org.hanayori.scilla.utils.PlayerUtils;
 import org.hanayori.scilla.utils.UHCUtils;
 import org.hanayori.scilla.utils.Utilities;
+import org.hanayori.scilla.utils.Tasks;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -91,8 +92,8 @@ public class Game {
                 .filter(Objects::nonNull)
                 .forEach(player -> {
                     UUID uuid = player.getUniqueId();
-                    UHCUtils.giveStarterItem(player);
-                    Schedulers.getGlobalScheduler()
+                    Tasks.onEntity(player, () -> UHCUtils.giveStarterItem(player));
+                    Schedulers.getEntityScheduler(player)
                             .run(() -> Bukkit.getPluginManager().callEvent(new ScillaPlayerScatterEvent(player, false)));
 
                     profileService
@@ -151,7 +152,7 @@ public class Game {
 
             Player player = Bukkit.getPlayer(uuid);
             if (player != null) {
-                player.getWorld().strikeLightningEffect(player.getLocation());
+                Tasks.onEntity(player, () -> player.getWorld().strikeLightningEffect(player.getLocation()));
             } else if (profile != null) {
                 profileService.save(profile);
             }

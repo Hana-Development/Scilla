@@ -42,6 +42,7 @@ import org.hanayori.scilla.utils.PlayerUtils;
 import org.hanayori.scilla.utils.UHCUtils;
 import org.hanayori.scilla.utils.Utilities;
 import org.hanayori.scilla.utils.cooldown.CombatLoggerCooldown;
+import org.hanayori.scilla.utils.Tasks;
 
 import java.time.LocalDate;
 import java.util.Map;
@@ -266,8 +267,7 @@ public class GameService {
         int x = ThreadLocalRandom.current().nextInt(-size + 1, size - 1);
         int z = ThreadLocalRandom.current().nextInt(-size + 1, size - 1);
 
-        return world.getChunkAtAsync(x >> 4, z >> 4).thenCompose(chunk -> {
-            int y = world.getHighestBlockYAt(x, z);
+        return Tasks.highestBlockY(world, x, z).thenCompose(y -> {
             if (y <= 55 || y >= 80) {
                 return findSafeScatterLocation(world, size);
             }
@@ -284,13 +284,13 @@ public class GameService {
         int z = ThreadLocalRandom.current().nextInt(-size, size);
         Team team = UHCUtils.getTeam(player);
 
-        return world.getChunkAtAsync(x >> 4, z >> 4)
-                .thenCompose(chunk -> {
-                    Location location = new Location(world, x + 0.5, world.getHighestBlockYAt(x, z) + 1, z + 0.5);
+        return Tasks.highestBlockY(world, x, z)
+                .thenCompose(y -> {
+                    Location location = new Location(world, x + 0.5, y + 1, z + 0.5);
                     team.setScatterLocation(location);
                     // The player may have been falling while the chunk loaded.
-                    player.setFallDistance(0);
-                    return player.teleportAsync(location);
+                    return Tasks.onEntity(player, () -> player.setFallDistance(0))
+                            .thenCompose(ignored -> player.teleportAsync(location));
                 })
                 .exceptionally(throwable -> {
                     log.error("Failed to teleport {} to a random location", player.getName(), throwable);
@@ -298,7 +298,8 @@ public class GameService {
                 });
     }
 
-    public boolean checkWinner() {
+    /** Synchronized: on Canvas the last two teams can die at the same time in different regions. */
+    public synchronized boolean checkWinner() {
         if (registry.getState() != GameState.INGAME) {
             return false;
         }
@@ -316,8 +317,10 @@ public class GameService {
         this.registry.getAlivePlayers().forEach(uuid -> {
             Player player = Bukkit.getPlayer(uuid);
             if (player != null) {
-                PlayerUtils.healPlayer(player);
-                player.setFoodLevel(20);
+                Tasks.onEntity(player, () -> {
+                    PlayerUtils.healPlayer(player);
+                    player.setFoodLevel(20);
+                });
             }
         });
         this.registry.setFinalHealHappened(true);

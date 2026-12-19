@@ -41,6 +41,7 @@ import org.hanayori.scilla.task.StartTask;
 import org.hanayori.scilla.utils.GoldenHead;
 import org.hanayori.scilla.utils.LocationEx;
 import org.hanayori.scilla.utils.PlayerUtils;
+import org.hanayori.scilla.utils.Tasks;
 
 import java.util.UUID;
 
@@ -87,6 +88,11 @@ public class PlayerListener implements Listener {
 
         hotBar.apply(player);
 
+        tryAutoStart(registry);
+    }
+
+    /** Synchronized: on Canvas two players can join at the same time in different regions. */
+    private synchronized void tryAutoStart(GameRegistry registry) {
         if (autoStart
                 && registry.getStartTask() == null
                 && registry.getPlayers().size() >= minPlayers) {
@@ -212,12 +218,12 @@ public class PlayerListener implements Listener {
 
         practiceService.broadcastDeathMessage(event);
         if (killer != null) {
-            killer.getInventory().addItem(GoldenHead.getItem());
+            Tasks.onEntity(killer, () -> killer.getInventory().addItem(GoldenHead.getItem()));
         }
 
         event.deathMessage(null);
 
-        Schedulers.getGlobalScheduler().runLater(() -> player.spigot().respawn(), 5L);
+        Schedulers.getEntityScheduler(player).runLater(() -> player.spigot().respawn(), 5L);
     }
 
     @EventHandler
@@ -232,7 +238,7 @@ public class PlayerListener implements Listener {
         practiceService.getPlayers().remove(player.getUniqueId());
         event.setRespawnLocation(LocationEx.LOBBY.getLocation());
 
-        Schedulers.getGlobalScheduler().runLater(() -> hotBar.apply(player), 5L);
+        Schedulers.getEntityScheduler(player).runLater(() -> hotBar.apply(player), 5L);
     }
 
     private Player resolvePlayerDamager(Entity entity) {

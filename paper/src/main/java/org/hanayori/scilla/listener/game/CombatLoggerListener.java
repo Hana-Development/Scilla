@@ -29,6 +29,7 @@ import org.hanayori.scilla.utils.DeathMessageFormatter;
 import org.hanayori.scilla.utils.UHCUtils;
 import org.hanayori.scilla.utils.Utilities;
 import org.hanayori.scilla.utils.EloUtils;
+import org.hanayori.scilla.utils.Tasks;
 
 import java.util.Objects;
 import java.util.UUID;
@@ -147,9 +148,11 @@ public class CombatLoggerListener implements Listener {
     private void clearLoggerInventory(UUID playerUuid) {
         Player target = Bukkit.getPlayer(playerUuid);
         if (target != null) {
-            target.getInventory().clear();
-            target.getInventory().setArmorContents(null);
-            target.saveData();
+            Tasks.onEntity(target, () -> {
+                target.getInventory().clear();
+                target.getInventory().setArmorContents(null);
+                target.saveData();
+            });
         }
     }
 

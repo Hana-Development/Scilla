@@ -18,10 +18,10 @@ public class UHCPlayer {
 
     private static final Map<UUID, UHCPlayer> PLAYERS = new ConcurrentHashMap<>();
 
-    private Team team;
-    private Snapshot snapshot;
-    private int gameKills;
-    private boolean teamChat;
+    private volatile Team team;
+    private volatile Snapshot snapshot;
+    private volatile int gameKills;
+    private volatile boolean teamChat;
 
     public static UHCPlayer of(Player player) {
         return of(player.getUniqueId());
