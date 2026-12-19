@@ -6,7 +6,6 @@ import org.bukkit.Bukkit;
 import org.bukkit.GameMode;
 import org.bukkit.entity.Player;
 import org.bukkit.permissions.PermissionAttachmentInfo;
-import org.hanayori.aster.command.CommandActor;
 import org.hanayori.aster.command.annotation.Command;
 import org.hanayori.aster.command.annotation.CommandPermission;
 import org.hanayori.aster.component.Service;
@@ -38,8 +37,7 @@ public class RescatterCommand {
 
     @Command("rescatter")
     @CommandPermission("scilla.command.rescatter")
-    public void onCommand(CommandActor actor) {
-        Player player = actor.asPlayer();
+    public void onCommand(Player player) {
         GameRegistry registry = gameService.getRegistry();
         UUID uuid = player.getUniqueId();
         Snapshot snapshot = UHCPlayer.of(uuid).getSnapshot();

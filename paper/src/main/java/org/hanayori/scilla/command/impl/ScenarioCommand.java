@@ -22,15 +22,13 @@ public class ScenarioCommand {
     private final ScenarioService scenarioService;
 
     @Command({"scenario", "scenarios", "scen"})
-    public void onHelp(CommandActor actor) {
-        Player player = actor.asPlayer();
+    public void onHelp(Player player) {
         new ScenariosMenu().open(player);
     }
 
     @Subcommand({"admin", "list"})
     @CommandPermission("scilla.command.scenario")
-    public void onList(CommandActor actor) {
-        Player player = actor.asPlayer();
+    public void onList(Player player) {
         new ScenariosAdminMenu().open(player);
     }
 

@@ -48,8 +48,7 @@ public class TeamCommand {
     }
 
     @Subcommand("create")
-    public void onCreate(CommandActor actor) {
-        Player player = actor.asPlayer();
+    public void onCreate(Player player) {
         if (isTeamDisabled(player)) return;
 
         if (gameService.getRegistry().getState() != GameState.LOBBY) {
@@ -66,8 +65,7 @@ public class TeamCommand {
     }
 
     @Subcommand("invite")
-    public void onInvite(CommandActor actor, Player target) {
-        Player player = actor.asPlayer();
+    public void onInvite(Player player, Player target) {
         if (isTeamDisabled(player)) return;
 
         Team team = UHCUtils.getTeam(player);
@@ -111,8 +109,7 @@ public class TeamCommand {
     }
 
     @Subcommand("accept")
-    public void onAccept(CommandActor actor, Player target) {
-        Player player = actor.asPlayer();
+    public void onAccept(Player player, Player target) {
         if (isTeamDisabled(player)) return;
 
         Team team = UHCUtils.getTeam(player);
@@ -141,8 +138,7 @@ public class TeamCommand {
     }
 
     @Subcommand("leave")
-    public void onLeave(CommandActor actor) {
-        Player player = actor.asPlayer();
+    public void onLeave(Player player) {
         if (isTeamDisabled(player)) return;
 
         Team team = UHCUtils.getTeam(player);
@@ -164,8 +160,7 @@ public class TeamCommand {
     }
 
     @Subcommand({"list", "info"})
-    public void onList(CommandActor actor, Player target) {
-        Player player = actor.asPlayer();
+    public void onList(Player player, Player target) {
         if (gameService.getGame().getSetting().getTeamSize() == 1) {
             player.sendRichMessage(Message.TEAM_DISABLED);
             return;
@@ -191,8 +186,7 @@ public class TeamCommand {
     }
 
     @Subcommand("random")
-    public void onRandom(CommandActor actor) {
-        Player player = actor.asPlayer();
+    public void onRandom(Player player) {
         if (isTeamDisabled(player)) return;
 
         Team team = UHCUtils.getTeam(player);
@@ -212,8 +206,7 @@ public class TeamCommand {
     }
 
     @Subcommand("request")
-    public void onRequest(CommandActor actor, Player target) {
-        Player player = actor.asPlayer();
+    public void onRequest(Player player, Player target) {
         if (isTeamDisabled(player)) return;
 
         Team team = UHCUtils.getTeam(player);

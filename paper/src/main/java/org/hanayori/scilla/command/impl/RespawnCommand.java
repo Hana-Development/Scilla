@@ -4,7 +4,6 @@ import org.hanayori.scilla.game.UHCPlayer;
 import lombok.RequiredArgsConstructor;
 import org.bukkit.GameMode;
 import org.bukkit.entity.Player;
-import org.hanayori.aster.command.CommandActor;
 import org.hanayori.aster.command.annotation.Command;
 import org.hanayori.aster.command.annotation.CommandPermission;
 import org.hanayori.aster.component.Service;
@@ -33,8 +32,7 @@ public class RespawnCommand {
 
     @Command({"respawn", "revive"})
     @CommandPermission("scilla.command.respawn")
-    public void onRespawn(CommandActor actor, Player target) {
-        Player player = actor.asPlayer();
+    public void onRespawn(Player player, Player target) {
         handleRespawn(player, target);
     }
 

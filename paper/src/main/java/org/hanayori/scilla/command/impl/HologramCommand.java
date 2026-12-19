@@ -29,16 +29,14 @@ public class HologramCommand {
     }
 
     @Subcommand("create")
-    public void onCreate(CommandActor actor, Leaderboard leaderboard) {
-        Player player = actor.asPlayer();
+    public void onCreate(Player player, Leaderboard leaderboard) {
         Location location = player.getLocation().clone();
         leaderboardService.createOrMoveHologram(leaderboard, location);
         player.sendRichMessage(Message.HOLOGRAM_CREATE.replace("<type>", leaderboard.getDisplayName()));
     }
 
     @Subcommand("delete")
-    public void onDelete(CommandActor actor, Leaderboard leaderboard) {
-        Player player = actor.asPlayer();
+    public void onDelete(Player player, Leaderboard leaderboard) {
         leaderboardService.deleteHologram(leaderboard);
         player.sendRichMessage(Message.HOLOGRAM_DELETE.replace("<type>", leaderboard.getDisplayName()));
     }

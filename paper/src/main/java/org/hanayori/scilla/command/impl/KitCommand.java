@@ -29,8 +29,7 @@ public class KitCommand {
     }
 
     @Subcommand("gui")
-    public void onGui(CommandActor actor) {
-        Player player = actor.asPlayer();
+    public void onGui(Player player) {
         new KitMenu().open(player);
     }
 

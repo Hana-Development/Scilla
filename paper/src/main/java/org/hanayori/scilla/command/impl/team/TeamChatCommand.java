@@ -3,7 +3,6 @@ package org.hanayori.scilla.command.impl.team;
 import org.hanayori.scilla.game.UHCPlayer;
 import lombok.RequiredArgsConstructor;
 import org.bukkit.entity.Player;
-import org.hanayori.aster.command.CommandActor;
 import org.hanayori.aster.command.annotation.Command;
 import org.hanayori.aster.command.annotation.Optional;
 import org.hanayori.aster.component.Service;
@@ -19,8 +18,7 @@ public class TeamChatCommand {
     private final GameService gameService;
 
     @Command({"teamchat", "tc", "partychat", "pc"})
-    public void onCommand(CommandActor actor, @Optional String message) {
-        Player player = actor.asPlayer();
+    public void onCommand(Player player, @Optional String message) {
         if (gameService.getGame().getSetting().getTeamSize() == 1) {
             player.sendRichMessage(Message.TEAM_DISABLED);
             return;

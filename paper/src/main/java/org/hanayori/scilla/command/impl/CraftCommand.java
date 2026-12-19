@@ -13,7 +13,6 @@ import org.bukkit.inventory.Recipe;
 import org.bukkit.inventory.RecipeChoice;
 import org.bukkit.inventory.ShapedRecipe;
 import org.bukkit.inventory.ShapelessRecipe;
-import org.hanayori.aster.command.CommandActor;
 import org.hanayori.aster.command.annotation.Command;
 import org.hanayori.aster.component.Service;
 import org.hanayori.aster.schedule.Schedulers;
@@ -32,8 +31,7 @@ public class CraftCommand {
 
     @SuppressWarnings("UnstableApiUsage")
     @Command({"craft", "itemcraft", "craftitem"})
-    public void onCommand(CommandActor actor, CustomItem item) {
-        Player player = actor.asPlayer();
+    public void onCommand(Player player, CustomItem item) {
         Recipe foundRecipe = null;
         for (Recipe recipe : item.getRecipes()) {
             if (customItemRegistry.isCanCraft(player, recipe, null, false)) {

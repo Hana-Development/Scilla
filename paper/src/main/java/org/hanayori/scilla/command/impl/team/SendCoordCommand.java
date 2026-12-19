@@ -1,7 +1,6 @@
 package org.hanayori.scilla.command.impl.team;
 
 import org.bukkit.entity.Player;
-import org.hanayori.aster.command.CommandActor;
 import org.hanayori.aster.command.annotation.Command;
 import org.hanayori.aster.component.Service;
 import org.hanayori.scilla.team.Team;
@@ -12,8 +11,7 @@ import org.hanayori.scilla.utils.UHCUtils;
 public class SendCoordCommand {
 
     @Command({"sendcoords", "coords", "scs"})
-    public void onCommand(CommandActor actor) {
-        Player player = actor.asPlayer();
+    public void onCommand(Player player) {
         Team team = UHCUtils.getTeam(player);
 
         if (team == null) {

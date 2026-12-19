@@ -2,7 +2,6 @@ package org.hanayori.scilla.command.impl;
 
 import lombok.RequiredArgsConstructor;
 import org.bukkit.entity.Player;
-import org.hanayori.aster.command.CommandActor;
 import org.hanayori.aster.command.annotation.Command;
 import org.hanayori.aster.command.annotation.CommandPermission;
 import org.hanayori.aster.component.PostInit;
@@ -35,8 +34,7 @@ public class BorderCommand {
 
     @Command({"border", "uhcborder"})
     @CommandPermission("scilla.command.border")
-    public void onCommand(CommandActor actor, int size) {
-        Player player = actor.asPlayer();
+    public void onCommand(Player player, int size) {
         GameRegistry registry = gameService.getRegistry();
         GameSetting setting = gameService.getGame().getSetting();
 

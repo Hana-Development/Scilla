@@ -4,7 +4,6 @@ import lombok.RequiredArgsConstructor;
 import org.bukkit.Bukkit;
 import org.bukkit.GameMode;
 import org.bukkit.entity.Player;
-import org.hanayori.aster.command.CommandActor;
 import org.hanayori.aster.command.annotation.Command;
 import org.hanayori.aster.command.annotation.Default;
 import org.hanayori.aster.component.Service;
@@ -32,8 +31,7 @@ public class LateScatterCommand {
     private final ScenarioService scenarioService;
 
     @Command("latescatter")
-    public void onCommand(CommandActor actor, @Default("self") Player target) {
-        Player player = actor.asPlayer();
+    public void onCommand(Player player, @Default("self") Player target) {
         GameRegistry registry = gameService.getRegistry();
         if (!GameState.INGAME.equals(registry.getState())) {
             player.sendRichMessage(Message.WRONG_STATE);

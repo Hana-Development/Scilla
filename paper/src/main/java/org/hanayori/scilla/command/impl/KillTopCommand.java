@@ -4,7 +4,6 @@ import lombok.RequiredArgsConstructor;
 import org.bukkit.Bukkit;
 import org.bukkit.Sound;
 import org.bukkit.entity.Player;
-import org.hanayori.aster.command.CommandActor;
 import org.hanayori.aster.command.annotation.Command;
 import org.hanayori.aster.component.Service;
 import org.hanayori.scilla.game.GameService;
@@ -25,8 +24,7 @@ public class KillTopCommand {
     private final GameService gameService;
 
     @Command({"kt", "killtop", "tk", "topkill"})
-    public void onCommand(CommandActor actor) {
-        Player player = actor.asPlayer();
+    public void onCommand(Player player) {
         GameState gameState = gameService.getRegistry().getState();
 
         if (gameState == GameState.LOBBY || gameState == GameState.SCATTERING) {

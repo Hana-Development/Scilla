@@ -20,8 +20,7 @@ public class PracticeCommand {
     private final PracticeConfig practiceConfig;
 
     @Command({"practice", "prac"})
-    public void onCommand(CommandActor actor) {
-        Player player = actor.asPlayer();
+    public void onCommand(Player player) {
         if (practiceService.isInPractice(player)) {
             practiceService.leave(player);
         } else {
@@ -43,8 +42,7 @@ public class PracticeCommand {
 
     @Subcommand("setlocation")
     @CommandPermission("scilla.command.practice")
-    public void onSetLocation(CommandActor actor) {
-        Player player = actor.asPlayer();
+    public void onSetLocation(Player player) {
         practiceConfig.setLocation(player.getLocation().clone());
         practiceConfig.save();
         player.sendRichMessage(Message.PRACTICE_SET_LOCATION);
@@ -52,8 +50,7 @@ public class PracticeCommand {
 
     @Subcommand("setkit")
     @CommandPermission("scilla.command.practice")
-    public void onSetKit(CommandActor actor) {
-        Player player = actor.asPlayer();
+    public void onSetKit(Player player) {
         practiceConfig.getKit().setArmors(player.getInventory().getArmorContents());
         practiceConfig.getKit().setItems(player.getInventory().getContents());
         practiceConfig.save();

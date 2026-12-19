@@ -6,7 +6,6 @@ import net.kyori.adventure.text.event.ClickEvent;
 import net.kyori.adventure.text.event.HoverEvent;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
-import org.hanayori.aster.command.CommandActor;
 import org.hanayori.aster.command.annotation.Command;
 import org.hanayori.aster.command.annotation.CommandPermission;
 import org.hanayori.aster.component.Service;
@@ -29,8 +28,7 @@ public class LookingForTeamCommand {
 
     @Command({"lookforteam", "lft", "lookingforteam", "needteammate"})
     @CommandPermission("scilla.command.lft")
-    public void onCommand(CommandActor actor) {
-        Player player = actor.asPlayer();
+    public void onCommand(Player player) {
         GameSetting setting = gameService.getGame().getSetting();
         GameRegistry registry = gameService.getRegistry();
         GameState gameState = registry.getState();

@@ -2,7 +2,6 @@ package org.hanayori.scilla.command.impl;
 
 import lombok.RequiredArgsConstructor;
 import org.bukkit.entity.Player;
-import org.hanayori.aster.command.CommandActor;
 import org.hanayori.aster.command.annotation.Command;
 import org.hanayori.aster.component.Service;
 import org.hanayori.scilla.game.GameService;
@@ -20,8 +19,7 @@ public class BackpackCommand {
     private final ScenarioService scenarioService;
 
     @Command({"backpack", "bp"})
-    public void onCommand(CommandActor actor) {
-        Player player = actor.asPlayer();
+    public void onCommand(Player player) {
         if (!scenarioService.isEnabled("Backpacks")) {
             player.sendRichMessage(Message.SCENARIO_NOT_ENABLED.replace("<scenario>", "Backpacks"));
             return;

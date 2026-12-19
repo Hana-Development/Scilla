@@ -53,22 +53,19 @@ public class UHCCommand {
     }
 
     @Subcommand("settings")
-    public void onSetting(CommandActor actor) {
-        Player player = actor.asPlayer();
+    public void onSetting(Player player) {
         new SettingsMenu().open(player);
     }
 
     @Subcommand({"setspawn", "setlobby"})
-    public void onSetSpawn(CommandActor actor) {
-        Player player = actor.asPlayer();
+    public void onSetSpawn(Player player) {
         mainConfig.setLobbyLocation(player.getLocation().clone());
         mainConfig.save();
         player.sendRichMessage(Message.SET_SPAWN);
     }
 
     @Subcommand("clearlag")
-    public void onClearLag(CommandActor actor) {
-        Player player = actor.asPlayer();
+    public void onClearLag(Player player) {
         World world = player.getWorld();
 
         for (Entity entity : world.getEntities()) {
@@ -81,8 +78,7 @@ public class UHCCommand {
     }
 
     @Subcommand("checkbp")
-    public void onCheckBp(CommandActor actor, Player target) {
-        Player player = actor.asPlayer();
+    public void onCheckBp(Player player, Player target) {
         if (gameService.getGame().getSetting().getTeamSize() == 1) {
             player.sendRichMessage(Message.TEAM_DISABLED);
             return;
@@ -98,8 +94,7 @@ public class UHCCommand {
     }
 
     @Subcommand("host")
-    public void onHost(CommandActor actor, Player target) {
-        Player player = actor.asPlayer();
+    public void onHost(Player player, Player target) {
         GameRegistry registry = gameService.getRegistry();
         UUID uuid = target.getUniqueId();
 
@@ -118,8 +113,7 @@ public class UHCCommand {
     }
 
     @Subcommand("customitem")
-    public void onCustomItem(CommandActor actor, CustomItem item) {
-        Player player = actor.asPlayer();
+    public void onCustomItem(Player player, CustomItem item) {
         if (gameService.getRegistry().getState() != GameState.INGAME) {
             player.sendRichMessage(Message.WRONG_STATE);
             return;
@@ -135,8 +129,7 @@ public class UHCCommand {
     }
 
     @Subcommand("forcepvp")
-    public void onForcePvp(CommandActor actor) {
-        Player player = actor.asPlayer();
+    public void onForcePvp(Player player) {
         if (gameService.getRegistry().isPvpEnabled()) {
             player.sendRichMessage("<red>PvP is already enabled!");
             return;
@@ -146,8 +139,7 @@ public class UHCCommand {
     }
 
     @Subcommand("forcefinalheal")
-    public void onForceFinalHeal(CommandActor actor) {
-        Player player = actor.asPlayer();
+    public void onForceFinalHeal(Player player) {
         if (gameService.getRegistry().isFinalHealHappened()) {
             player.sendRichMessage("<red>Final Heal is already happened!");
             return;

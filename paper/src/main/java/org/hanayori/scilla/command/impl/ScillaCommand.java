@@ -42,8 +42,7 @@ public class ScillaCommand {
 
     @Subcommand("teaminfo")
     @CommandPermission(Permission.HOST_PERMISSION)
-    public void onTeamInfo(CommandActor actor, Player target) {
-        Player player = actor.asPlayer();
+    public void onTeamInfo(Player player, Player target) {
         Team team = UHCUtils.getTeam(target);
         if (team == null) {
             player.sendRichMessage("<red>" + target.getName() + " is not in a team!");
@@ -61,8 +60,7 @@ public class ScillaCommand {
 
     @Subcommand("listteam")
     @CommandPermission(Permission.HOST_PERMISSION)
-    public void onListTeam(CommandActor actor) {
-        Player player = actor.asPlayer();
+    public void onListTeam(Player player) {
         Map<Integer, Team> teams = teamService.getTeams();
 
         player.sendRichMessage(Message.CHAT_BAR);
@@ -73,8 +71,7 @@ public class ScillaCommand {
 
     @Subcommand("listalive")
     @CommandPermission(Permission.HOST_PERMISSION)
-    public void onListAlive(CommandActor actor) {
-        Player player = actor.asPlayer();
+    public void onListAlive(Player player) {
         List<UUID> players = gameService.getRegistry().getAlivePlayers();
 
         player.sendRichMessage(Message.CHAT_BAR);
@@ -84,8 +81,7 @@ public class ScillaCommand {
 
     @Subcommand("listspec")
     @CommandPermission(Permission.HOST_PERMISSION)
-    public void onListSpec(CommandActor actor) {
-        Player player = actor.asPlayer();
+    public void onListSpec(Player player) {
         List<UUID> players = gameService.getRegistry().getSpectators();
 
         player.sendRichMessage(Message.CHAT_BAR);
@@ -95,8 +91,7 @@ public class ScillaCommand {
 
     @Subcommand("checkwinner")
     @CommandPermission(Permission.HOST_PERMISSION)
-    public void onCheckWinner(CommandActor actor) {
-        Player player = actor.asPlayer();
+    public void onCheckWinner(Player player) {
         if (!gameService.checkWinner()) {
             player.sendRichMessage("<red>Game is not ended. Use '/scilla listteam' to check alive teams.");
         }

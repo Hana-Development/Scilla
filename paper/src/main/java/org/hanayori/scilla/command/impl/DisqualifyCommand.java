@@ -2,7 +2,6 @@ package org.hanayori.scilla.command.impl;
 
 import lombok.RequiredArgsConstructor;
 import org.bukkit.entity.Player;
-import org.hanayori.aster.command.CommandActor;
 import org.hanayori.aster.command.annotation.Command;
 import org.hanayori.aster.command.annotation.CommandPermission;
 import org.hanayori.aster.component.Service;
@@ -19,8 +18,7 @@ public class DisqualifyCommand {
 
     @Command("disqualify")
     @CommandPermission("scilla.command.disqualify")
-    public void onCommand(CommandActor actor) {
-        Player player = actor.asPlayer();
+    public void onCommand(Player player) {
         if (gameService.getRegistry().getState() != GameState.INGAME) {
             player.sendRichMessage(Message.WRONG_STATE);
             return;
