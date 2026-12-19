@@ -24,9 +24,7 @@ public class AnnounceCommand {
     @CommandPermission("scilla.command.announce")
     public void onCommand(CommandActor actor, @Cooldown(30) CooldownHandle cooldown) {
         Player player = actor.asPlayer();
-        GameState state = gameService.getRegistry().getState();
-        // Nobody can log in during these states.
-        if (state == GameState.SCATTERING || state == GameState.ENDING) {
+        if (gameService.getRegistry().getState() != GameState.LOBBY) {
             actor.reply(Message.WRONG_STATE);
             return;
         }
