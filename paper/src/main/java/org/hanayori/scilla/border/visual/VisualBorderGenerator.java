@@ -10,6 +10,7 @@ import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerChangedWorldEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
+import org.bukkit.Bukkit;
 import org.hanayori.aster.component.Service;
 import org.hanayori.aster.movement.MovementListener;
 import org.hanayori.scilla.border.BorderService;
@@ -35,9 +36,8 @@ public class VisualBorderGenerator implements MovementListener, Listener {
     private final BorderProvider netherBorderProvider = new NetherBorderProvider();
     private final Map<UUID, Set<BlockPos>> shownBlocks = new ConcurrentHashMap<>();
 
-    private boolean active;
-    private Material cachedMaterial;
-    private BlockData cachedBlockData;
+    private volatile boolean active;
+    private volatile BlockData cachedBlockData;
 
     public void enable() {
         this.active = true;
@@ -77,7 +77,7 @@ public class VisualBorderGenerator implements MovementListener, Listener {
         String worldName = world.getName();
 
         for (BlockPos pos : previousPositions) {
-            if (!nextPositions.contains(pos) && pos.worldName().equals(worldName)) {
+            if (!nextPositions.contains(pos) && isReachable(world, worldName, pos)) {
                 reusableLoc.set(pos.x(), pos.y(), pos.z());
                 player.sendBlockChange(reusableLoc, world.getBlockAt(pos.x(), pos.y(), pos.z()).getBlockData());
             }
@@ -91,7 +91,8 @@ public class VisualBorderGenerator implements MovementListener, Listener {
         BlockData borderData = getBorderData(material);
         Set<BlockPos> rendered = new HashSet<>(nextPositions.size());
         for (BlockPos pos : nextPositions) {
-            if (world.getBlockAt(pos.x(), pos.y(), pos.z()).getType().isAir()) {
+            if (isReachable(world, worldName, pos)
+                    && world.getBlockAt(pos.x(), pos.y(), pos.z()).getType().isAir()) {
                 rendered.add(pos);
                 if (!previousPositions.contains(pos)) {
                     reusableLoc.set(pos.x(), pos.y(), pos.z());
@@ -126,19 +127,25 @@ public class VisualBorderGenerator implements MovementListener, Listener {
         String worldName = world.getName();
         Location reusableLoc = new Location(world, 0, 0, 0);
         for (BlockPos pos : previous) {
-            if (pos.worldName().equals(worldName)) {
+            if (isReachable(world, worldName, pos)) {
                 reusableLoc.set(pos.x(), pos.y(), pos.z());
                 player.sendBlockChange(reusableLoc, world.getBlockAt(pos.x(), pos.y(), pos.z()).getBlockData());
             }
         }
     }
 
+    /** False for blocks the player teleported away from into another Canvas region; the client dropped those chunks. */
+    private static boolean isReachable(World world, String worldName, BlockPos pos) {
+        return pos.worldName().equals(worldName) && Bukkit.isOwnedByCurrentRegion(world, pos.x() >> 4, pos.z() >> 4);
+    }
+
     private BlockData getBorderData(Material material) {
-        if (cachedMaterial != material || cachedBlockData == null) {
-            cachedMaterial = material;
-            cachedBlockData = material.createBlockData();
+        BlockData data = cachedBlockData;
+        if (data == null || data.getMaterial() != material) {
+            data = material.createBlockData();
+            cachedBlockData = data;
         }
-        return cachedBlockData;
+        return data;
     }
 
     private Set<BlockPos> computePositions(World world, Location location) {

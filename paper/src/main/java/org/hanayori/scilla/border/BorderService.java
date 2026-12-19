@@ -40,6 +40,7 @@ import org.hanayori.scilla.world.WorldService;
 import org.hanayori.scilla.utils.Message;
 import org.hanayori.scilla.utils.UHCUtils;
 import org.hanayori.scilla.utils.Utilities;
+import org.hanayori.scilla.utils.Tasks;
 
 import java.util.ArrayDeque;
 import java.util.ArrayList;
@@ -237,7 +238,11 @@ public class BorderService implements Listener {
                     // Unload on a scheduler tick: worlds cannot be unloaded from a mid-tick chunk callback.
                     CompletableFuture.allOf(teleports)
                             .thenRun(() -> Schedulers.getGlobalScheduler()
-                                    .run(() -> worldService.unloadWorld(nether)));
+                                    .run(() -> worldService.unloadWorld(nether).thenAccept(unloaded -> {
+                                        if (!unloaded) {
+                                            log.warn("Failed to unload the nether after the border closed it.");
+                                        }
+                                    })));
                 }
             } else if (size == 100 && !scenarioService.isEnabled("Permanight")) {
                 world.setTime(1000);
@@ -257,23 +262,30 @@ public class BorderService implements Listener {
 
     private void flattenLastBorder(World world, int size) {
         world.getChunksAtAsync(-size >> 4, -size >> 4, size >> 4, size >> 4, false,
-                () -> Schedulers.getGlobalScheduler().run(() -> {
-                    createFlatGround(world, size);
-                    gameService.getRegistry().getAlivePlayers().stream()
-                            .map(Bukkit::getPlayer)
-                            .filter(Objects::nonNull)
-                            .filter(player -> player.getLocation().getBlockY() >= 60 && isInBorder(player, size))
-                            .forEach(player -> {
-                                Location target = player.getLocation();
-                                target.setY(player.getWorld()
-                                        .getHighestBlockYAt(target.getBlockX(), target.getBlockZ()));
-                                player.teleport(target);
-                            });
+                () -> Schedulers.getGlobalScheduler().run(() -> createFlatGround(world, size)
+                        .whenComplete((ignored, throwable) -> {
+                            if (throwable != null) {
+                                log.error("Failed to flatten the last border", throwable);
+                            }
+                            Tasks.onGlobal(() -> finishFlattening(world, size));
+                        })));
+    }
 
-                    // After the ground: flattening clears the border columns too, so it would erase the wall.
-                    shrinkBorder(world.getName(), size, getBorderHeight());
-                    checkBorder(size, world, size <= randomTeleport);
+    private void finishFlattening(World world, int size) {
+        gameService.getRegistry().getAlivePlayers().stream()
+                .map(Bukkit::getPlayer)
+                .filter(Objects::nonNull)
+                .forEach(player -> Tasks.onEntity(player, () -> {
+                    Location target = player.getLocation();
+                    if (target.getBlockY() < 60 || !isInBorder(player, size)) return;
+
+                    target.setY(player.getWorld().getHighestBlockYAt(target.getBlockX(), target.getBlockZ()));
+                    Tasks.teleport(player, target);
                 }));
+
+        // After the ground: flattening clears the border columns too, so it would erase the wall.
+        shrinkBorder(world.getName(), size, getBorderHeight());
+        checkBorder(size, world, size <= randomTeleport);
     }
 
     public void setWorldBorder(String worldName, int radius) {
@@ -293,6 +305,10 @@ public class BorderService implements Listener {
         if (player == null || !player.isOnline()) {
             return;
         }
+        Tasks.onEntity(player, () -> applyWorldBorder(player));
+    }
+
+    private void applyWorldBorder(Player player) {
         World world = player.getWorld();
         GameRegistry registry = gameService.getRegistry();
         if (registry.getState() == GameState.SCATTERING && world.getName().equals(registry.getUhcWorld())) {
@@ -457,38 +473,44 @@ public class BorderService implements Listener {
         return Math.max(1.0, (radius - 0.5 + WORLD_BORDER_PIXEL_OFFSET) * 2.0);
     }
 
-    private void createFlatGround(World world, int size) {
+    private CompletableFuture<Void> createFlatGround(World world, int size) {
+        int chunkMin = -size >> 4;
+        int chunkMax = size >> 4;
+
+        List<CompletableFuture<Void>> chunks = new ArrayList<>();
+        for (int chunkX = chunkMin; chunkX <= chunkMax; chunkX++) {
+            for (int chunkZ = chunkMin; chunkZ <= chunkMax; chunkZ++) {
+                int x = chunkX;
+                int z = chunkZ;
+                chunks.add(Tasks.onChunk(world, x, z, () -> flattenChunk(world.getChunkAt(x, z), size)));
+            }
+        }
+        return CompletableFuture.allOf(chunks.toArray(CompletableFuture[]::new));
+    }
+
+    private void flattenChunk(Chunk chunk, int size) {
         int minY = 54;
         int maxY = 150;
         Material bedrock = Material.BEDROCK;
         Material grass = Material.GRASS_BLOCK;
         Material air = Material.AIR;
 
-        int chunkMin = -size >> 4;
-        int chunkMax = size >> 4;
+        for (int cx = 0; cx < 16; cx++) {
+            int worldX = (chunk.getX() << 4) + cx;
+            if (Math.abs(worldX) > size) continue;
 
-        for (int chunkX = chunkMin; chunkX <= chunkMax; chunkX++) {
-            for (int chunkZ = chunkMin; chunkZ <= chunkMax; chunkZ++) {
-                Chunk chunk = world.getChunkAt(chunkX, chunkZ);
+            for (int cz = 0; cz < 16; cz++) {
+                int worldZ = (chunk.getZ() << 4) + cz;
+                if (Math.abs(worldZ) > size) continue;
 
-                for (int cx = 0; cx < 16; cx++) {
-                    int worldX = (chunkX << 4) + cx;
-                    if (Math.abs(worldX) > size) continue;
-
-                    for (int cz = 0; cz < 16; cz++) {
-                        int worldZ = (chunkZ << 4) + cz;
-                        if (Math.abs(worldZ) > size) continue;
-
-                        for (int y = minY; y <= maxY; y++) {
-                            Block block = chunk.getBlock(cx, y, cz);
-                            if (y == minY) {
-                                block.setType(bedrock);
-                            } else if (y == minY + 1) {
-                                block.setType(grass);
-                            } else {
-                                block.setType(air);
-                            }
-                        }
+                for (int y = minY; y <= maxY; y++) {
+                    Block block = chunk.getBlock(cx, y, cz);
+                    if (y == minY) {
+                        block.setType(bedrock);
+                    } else if (y == minY + 1) {
+                        block.setType(grass);
+                    } else {
+                        block.setType(air);
                     }
                 }
             }
@@ -502,30 +524,32 @@ public class BorderService implements Listener {
 
         if (randomTeleportEnabled) {
             for (Team team : teamService.getTeams().values()) {
-                List<LivingEntity> outsideEntities = team.getMembers(true).stream()
-                        .map(uuid -> getLivingEntity(uuid, registry))
-                        .filter(Objects::nonNull)
-                        .filter(entity -> !isInBorder(entity, size)
-                                || (entity.getLocation().getBlockY() < 55 && size < 100))
-                        .toList();
-
-                if (outsideEntities.isEmpty()) continue;
-
+                // Team members are teleported to the same spot, wherever each of them was.
                 int x = ThreadLocalRandom.current().nextInt(minCoord, maxCoord);
                 int z = ThreadLocalRandom.current().nextInt(minCoord, maxCoord);
-                teleportAboveGround(outsideEntities, world, x, z);
+                for (UUID uuid : team.getMembers(true)) {
+                    LivingEntity entity = getLivingEntity(uuid, registry);
+                    if (entity == null) continue;
+
+                    Tasks.onEntity(entity, () -> {
+                        if (!isInBorder(entity, size) || (entity.getLocation().getBlockY() < 55 && size < 100)) {
+                            teleportAboveGround(entity, world, x, z);
+                        }
+                    });
+                }
             }
         } else {
             registry.getAlivePlayers().stream()
                     .map(uuid -> getLivingEntity(uuid, registry))
                     .filter(Objects::nonNull)
-                    .filter(entity -> !isInBorder(entity, size))
-                    .forEach(entity -> {
+                    .forEach(entity -> Tasks.onEntity(entity, () -> {
+                        if (isInBorder(entity, size)) return;
+
                         Location loc = entity.getLocation();
                         int x = Math.clamp(loc.getBlockX(), -size + 3, size - 3);
                         int z = Math.clamp(loc.getBlockZ(), -size + 3, size - 3);
-                        teleportAboveGround(List.of(entity), entity.getWorld(), x, z);
-                    });
+                        teleportAboveGround(entity, entity.getWorld(), x, z);
+                    }));
         }
     }
 
@@ -539,15 +563,12 @@ public class BorderService implements Listener {
         return logger != null ? logger.getSpawnedEntity() : null;
     }
 
-    private void teleportAboveGround(List<LivingEntity> entities, World world, int x, int z) {
-        world.getChunkAtAsync(x >> 4, z >> 4)
-                .thenAccept(chunk -> {
-                    Location location = new Location(world, x, world.getHighestBlockYAt(x, z) + 2, z);
-                    entities.forEach(entity -> entity.teleportAsync(location.clone())
-                            .thenRun(() -> entity.setFallDistance(0)));
-                })
+    private void teleportAboveGround(LivingEntity entity, World world, int x, int z) {
+        Tasks.highestBlockY(world, x, z)
+                .thenCompose(y -> entity.teleportAsync(new Location(world, x, y + 2, z)))
+                .thenRun(() -> Tasks.onEntity(entity, () -> entity.setFallDistance(0)))
                 .exceptionally(throwable -> {
-                    log.error("Failed to move entities inside the border at {}, {}", x, z, throwable);
+                    log.error("Failed to move an entity inside the border at {}, {}", x, z, throwable);
                     return null;
                 });
     }
@@ -593,7 +614,10 @@ public class BorderService implements Listener {
                             long deadline = System.nanoTime() + MAX_TICK_TIME_NANOS;
                             ReadyChunkBatch ready;
                             while ((ready = readyChunks.poll()) != null) {
-                                buildChunkBorderColumns(world, ready.chunk(), ready.columns(), blocksHigh, wallMaterial);
+                                ReadyChunkBatch batch = ready;
+                                Tasks.onChunk(world, batch.chunk().getX(), batch.chunk().getZ(),
+                                        () -> buildChunkBorderColumns(
+                                                world, batch.chunk(), batch.columns(), blocksHigh, wallMaterial));
                                 if (System.nanoTime() >= deadline) {
                                     break;
                                 }
