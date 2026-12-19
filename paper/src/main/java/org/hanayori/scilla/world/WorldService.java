@@ -145,10 +145,8 @@ public class WorldService {
         if (!Scilla.CANVAS) {
             return CompletableFuture.completedFuture(Bukkit.unloadWorld(world, false));
         }
-        CompletableFuture<Boolean> result = new CompletableFuture<>();
-        CanvasWorlds.unload(world)
-                .thenAccept(success -> Schedulers.getGlobalScheduler().run(() -> result.complete(success)));
-        return result;
+        return CanvasWorlds.unload(world)
+                .thenCompose(success -> Schedulers.getGlobalScheduler().schedule(() -> success));
     }
 
     /** Must be called on the global region, which is also where the result is delivered. */
@@ -262,10 +260,7 @@ public class WorldService {
         }
         Location target = fallback;
         CompletableFuture<Void> evacuated = CompletableFuture.allOf(world.getPlayers().stream()
-                .map(player -> Schedulers.getEntityScheduler(player)
-                        .schedule(() -> player.teleportAsync(target))
-                        .thenCompose(teleported -> teleported)
-                        .exceptionally(t -> false))
+                .map(player -> player.teleportAsync(target).exceptionally(t -> false))
                 .toArray(CompletableFuture[]::new));
         return evacuated.thenCompose(ignored -> Schedulers.getGlobalScheduler().run(() -> {}));
     }

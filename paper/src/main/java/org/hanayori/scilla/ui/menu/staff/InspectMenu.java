@@ -69,15 +69,15 @@ public class InspectMenu extends ScillaMenu {
         PlayerInventory inventory = target.getInventory();
 
         for (int i = 0; i < 36; i++) {
-            putIfNotNull(buttons, i, inventory.getItem(i));
+            putIfNotNull(i, inventory.getItem(i));
         }
 
-        putIfNotNull(buttons, SLOT_HELMET, inventory.getHelmet());
-        putIfNotNull(buttons, SLOT_CHESTPLATE, inventory.getChestplate());
-        putIfNotNull(buttons, SLOT_LEGGINGS, inventory.getLeggings());
-        putIfNotNull(buttons, SLOT_BOOTS, inventory.getBoots());
+        putIfNotNull(SLOT_HELMET, inventory.getHelmet());
+        putIfNotNull(SLOT_CHESTPLATE, inventory.getChestplate());
+        putIfNotNull(SLOT_LEGGINGS, inventory.getLeggings());
+        putIfNotNull(SLOT_BOOTS, inventory.getBoots());
 
-        putIfNotNull(buttons, SLOT_OFFHAND, inventory.getItem(EquipmentSlot.OFF_HAND));
+        putIfNotNull(SLOT_OFFHAND, inventory.getItem(EquipmentSlot.OFF_HAND));
 
         buttons.put(
                 SLOT_POTIONS,
@@ -119,7 +119,7 @@ public class InspectMenu extends ScillaMenu {
                         .build()));
     }
 
-    private void putIfNotNull(Map<Integer, MenuItem> buttons, int slot, ItemStack item) {
+    private void putIfNotNull(int slot, ItemStack item) {
         if (!ItemStackUtils.isNull(item)) {
             buttons.put(slot, MenuItem.of(item.clone(), false));
         }

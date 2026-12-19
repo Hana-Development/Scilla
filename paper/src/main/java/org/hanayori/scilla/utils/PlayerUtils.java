@@ -16,6 +16,7 @@ import java.util.function.Supplier;
 @UtilityClass
 public class PlayerUtils {
 
+    /** Does nothing to a dead player: healing one would revive them without respawning. */
     public void healPlayer(Player player) {
         if (!player.isDead()) {
             player.setHealth(getMaxHealth(player));
@@ -23,9 +24,9 @@ public class PlayerUtils {
     }
 
     public void clear(Player player) {
-        player.setHealth(getMaxHealth(player));
         // Saved with the player, so hearts gained in one game would carry over to the next.
         setMaxHealth(player, 20);
+        player.setHealth(getMaxHealth(player));
         player.setFoodLevel(20);
         player.setSaturation(20.0f);
         player.setExhaustion(0.0f);
@@ -43,11 +44,7 @@ public class PlayerUtils {
 
     /** Reads something from the player on their own thread. Gives the fallback if they are gone or reading fails. */
     public <T> CompletableFuture<T> read(Player player, Supplier<T> reader, T fallback) {
-        CompletableFuture<T> future = new CompletableFuture<>();
-        Schedulers.getEntityScheduler(player)
-                .execute(() -> future.complete(reader.get()))
-                .whenComplete((v, t) -> future.complete(fallback));
-        return future;
+        return Schedulers.getEntityScheduler(player).schedule(reader::get).exceptionally(t -> fallback);
     }
 
     public double getMaxHealth(Player player) {

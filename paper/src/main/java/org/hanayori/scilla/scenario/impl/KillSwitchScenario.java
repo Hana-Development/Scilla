@@ -34,16 +34,11 @@ public class KillSwitchScenario extends Scenario {
 
             event.setKeepInventory(true);
             event.getDrops().clear();
-            ItemStack[] armor = copy(victim.getInventory().getArmorContents());
-            ItemStack[] contents = copy(victim.getInventory().getContents());
-            Schedulers.getEntityScheduler(killer).execute(() -> {
-                killer.getInventory().setArmorContents(armor);
-                killer.getInventory().setContents(contents);
-            });
+            // Includes the armor. Copied because the victim still owns the originals.
+            ItemStack[] contents = Arrays.stream(victim.getInventory().getContents())
+                    .map(item -> item == null ? null : item.clone())
+                    .toArray(ItemStack[]::new);
+            Schedulers.getEntityScheduler(killer).execute(() -> killer.getInventory().setContents(contents));
         }
-    }
-
-    private static ItemStack[] copy(ItemStack[] items) {
-        return Arrays.stream(items).map(item -> item == null ? null : item.clone()).toArray(ItemStack[]::new);
     }
 }

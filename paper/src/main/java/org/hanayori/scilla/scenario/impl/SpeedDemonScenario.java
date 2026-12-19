@@ -37,19 +37,8 @@ public class SpeedDemonScenario extends Scenario {
     }
 
     private void raiseSpeed(Player killer) {
-        int speedLevel = -1;
-        for (PotionEffect effects : killer.getActivePotionEffects()) {
-            if (effects.getType() == PotionEffectType.SPEED) {
-                speedLevel = effects.getAmplifier();
-                break;
-            }
-        }
-
-        if (speedLevel == -1) {
-            killer.addPotionEffect(new PotionEffect(PotionEffectType.SPEED, Integer.MAX_VALUE, 0));
-        } else {
-            killer.removePotionEffect(PotionEffectType.SPEED);
-            killer.addPotionEffect(new PotionEffect(PotionEffectType.SPEED, Integer.MAX_VALUE, speedLevel + 1));
-        }
+        PotionEffect speed = killer.getPotionEffect(PotionEffectType.SPEED);
+        int level = speed == null ? 0 : speed.getAmplifier() + 1;
+        killer.addPotionEffect(new PotionEffect(PotionEffectType.SPEED, Integer.MAX_VALUE, level));
     }
 }
