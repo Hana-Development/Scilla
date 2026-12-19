@@ -75,10 +75,11 @@ public class RespawnCommand {
             target.setGameMode(GameMode.SURVIVAL);
             PlayerUtils.setMaxHealth(target, snapshot.getMaxHealth());
             PlayerUtils.healPlayer(target);
-            PlayerUtils.teleport(target, snapshot.getLocation());
             target.getInventory().setContents(snapshot.getItems());
             target.getInventory().setArmorContents(snapshot.getArmors());
             target.setLevel(snapshot.getLevel());
+            // Last: on Canvas the player can leave this region as soon as the teleport starts.
+            target.teleportAsync(snapshot.getLocation());
         });
 
         player.sendRichMessage(Message.RESPAWN_DONE.replace("<player>", target.getName()));

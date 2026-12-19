@@ -79,7 +79,9 @@ public class PracticeService {
                             player.getInventory().setArmorContents(kit.getArmors());
                             player.getInventory().setContents(kit.getItems());
                             player.setFallDistance(0);
-                            getRandomLocation().thenAccept(location -> PlayerUtils.teleport(player, location));
+                            getRandomLocation()
+                                    .thenAccept(location -> Schedulers.getEntityScheduler(player)
+                                            .execute(() -> player.teleportAsync(location)));
                             PlayerUtils.playSound(player, Sound.BLOCK_NOTE_BLOCK_BASS);
                         },
                         5L);

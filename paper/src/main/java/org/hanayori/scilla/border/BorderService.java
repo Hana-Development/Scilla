@@ -36,7 +36,6 @@ import org.hanayori.scilla.scenario.ScenarioService;
 import org.hanayori.scilla.team.Team;
 import org.hanayori.scilla.team.TeamService;
 import org.hanayori.scilla.config.impl.MainConfig;
-import org.hanayori.scilla.utils.PlayerUtils;
 import org.hanayori.scilla.world.WorldService;
 import org.hanayori.scilla.utils.Message;
 import org.hanayori.scilla.utils.UHCUtils;
@@ -280,7 +279,7 @@ public class BorderService implements Listener {
                     if (target.getBlockY() < 60 || !isInBorder(player, size)) return;
 
                     target.setY(player.getWorld().getHighestBlockYAt(target.getBlockX(), target.getBlockZ()));
-                    PlayerUtils.teleport(player, target);
+                    player.teleportAsync(target);
                 }));
 
         // After the ground: flattening clears the border columns too, so it would erase the wall.

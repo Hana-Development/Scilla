@@ -1,7 +1,6 @@
 package org.hanayori.scilla.listener.game;
 
 import org.hanayori.aster.schedule.Schedulers;
-import org.hanayori.scilla.Scilla;
 import org.hanayori.scilla.game.UHCPlayer;
 import org.bukkit.Bukkit;
 import org.bukkit.GameMode;
@@ -90,16 +89,11 @@ public class PlayerDeathListener implements Listener {
         if (uhcWorld != null) {
             event.setRespawnLocation(UHCUtils.getCenter());
 
-            Runnable makeSpectator = () -> {
+            // Next tick: on Canvas the respawning player may not be in any region yet.
+            Schedulers.getEntityScheduler(player).run(() -> {
                 PlayerUtils.clear(player);
                 player.setGameMode(GameMode.SPECTATOR);
-            };
-            // On Canvas the respawning player may not be in any region yet, so wait for their next tick.
-            if (Scilla.CANVAS) {
-                Schedulers.getEntityScheduler(player).run(makeSpectator);
-            } else {
-                makeSpectator.run();
-            }
+            });
         }
     }
 

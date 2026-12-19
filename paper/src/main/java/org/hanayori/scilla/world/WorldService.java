@@ -24,7 +24,6 @@ import org.hanayori.scilla.config.impl.MainConfig;
 import org.hanayori.scilla.config.impl.WorldConfig;
 import org.hanayori.scilla.hook.PluginHookService;
 import org.hanayori.scilla.utils.LocationEx;
-import org.hanayori.scilla.utils.PlayerUtils;
 import org.hanayori.scilla.utils.Utilities;
 import org.hanayori.scilla.canvas.CanvasWorlds;
 
@@ -152,7 +151,7 @@ public class WorldService {
         return result;
     }
 
-    /** Must be called on the global region, which is also where the result is delivered. Immediate on Paper. */
+    /** Must be called on the global region, which is also where the result is delivered. */
     public CompletableFuture<Void> deleteWorld(String worldName) {
         Utilities.broadcast("<white>Started deleting the world <#74D2ED>" + worldName + "<white>...");
         return deleteWorldSilently(worldName)
@@ -263,11 +262,12 @@ public class WorldService {
         }
         Location target = fallback;
         CompletableFuture<Void> evacuated = CompletableFuture.allOf(world.getPlayers().stream()
-                .map(player -> PlayerUtils.teleport(player, target))
+                .map(player -> Schedulers.getEntityScheduler(player)
+                        .schedule(() -> player.teleportAsync(target))
+                        .thenCompose(teleported -> teleported)
+                        .exceptionally(t -> false))
                 .toArray(CompletableFuture[]::new));
-        return Scilla.CANVAS
-                ? evacuated.thenCompose(ignored -> Schedulers.getGlobalScheduler().run(() -> {}))
-                : evacuated;
+        return evacuated.thenCompose(ignored -> Schedulers.getGlobalScheduler().run(() -> {}));
     }
 
     private void deleteDirectory(Path root) {

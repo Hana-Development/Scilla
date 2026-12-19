@@ -5,12 +5,12 @@ import org.bukkit.Location;
 import org.bukkit.entity.Player;
 import org.hanayori.aster.component.Service;
 import org.hanayori.aster.movement.MovementListener;
+import org.hanayori.aster.schedule.Schedulers;
 import org.hanayori.scilla.game.GameService;
 import org.hanayori.scilla.game.GameState;
 import org.hanayori.scilla.game.registry.GameRegistry;
 import org.hanayori.scilla.utils.Message;
 import org.hanayori.scilla.utils.Permission;
-import org.hanayori.scilla.utils.PlayerUtils;
 import org.hanayori.scilla.utils.UHCUtils;
 import org.jetbrains.annotations.NotNull;
 
@@ -37,7 +37,11 @@ public class PlayerMoveListener implements MovementListener {
 
         if (!UHCUtils.isAlive(player.getUniqueId()) && !player.hasPermission(Permission.SPECTATE_BYPASS)) {
             player.setSpectatorTarget(null);
-            PlayerUtils.teleport(player, from);
+            // Not back to "from": the player keeps moving until the teleport happens, so that could be outside too.
+            Location target = to.clone();
+            target.setX(Math.clamp(to.getX(), -100, 100));
+            target.setZ(Math.clamp(to.getZ(), -100, 100));
+            Schedulers.getEntityScheduler(player).run(() -> player.teleportAsync(target));
             player.sendRichMessage(Message.GAME_SPECTATOR_BOUND_LIMIT);
         }
     }

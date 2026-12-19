@@ -33,6 +33,7 @@ import org.bukkit.potion.PotionEffect;
 import org.bukkit.potion.PotionEffectType;
 import org.bukkit.potion.PotionType;
 import org.hanayori.aster.component.Inject;
+import org.hanayori.aster.schedule.Schedulers;
 import org.hanayori.scilla.game.GameService;
 import org.hanayori.scilla.game.GameSetting;
 import org.hanayori.scilla.game.registry.GameRegistry;
@@ -343,7 +344,8 @@ public class GameListener implements Listener {
 
             if (!pearlDamage) {
                 event.setCancelled(true);
-                PlayerUtils.teleport(player, to);
+                Location target = to.clone();
+                Schedulers.getEntityScheduler(player).run(() -> player.teleportAsync(target));
             }
 
         } else if (!UHCUtils.isAlive(player.getUniqueId()) && !player.hasPermission(Permission.SPECTATE_BYPASS)) {
@@ -352,7 +354,7 @@ public class GameListener implements Listener {
                 player.sendRichMessage(Message.GAME_SPECTATOR_NETHER_BLOCKED);
             } else if (x > 100 || z > 100) {
                 event.setCancelled(true);
-                PlayerUtils.teleport(player, UHCUtils.getCenter());
+                Schedulers.getEntityScheduler(player).run(() -> player.teleportAsync(UHCUtils.getCenter()));
                 player.sendRichMessage(Message.GAME_SPECTATOR_BOUND_LIMIT);
             }
         }

@@ -14,7 +14,6 @@ import org.hanayori.scilla.game.GameService;
 import org.hanayori.scilla.game.registry.GameRegistry;
 import org.hanayori.scilla.scenario.Scenario;
 import org.hanayori.scilla.utils.Message;
-import org.hanayori.scilla.utils.PlayerUtils;
 import org.hanayori.scilla.utils.Utilities;
 
 import java.util.List;
@@ -70,10 +69,8 @@ public class PlayerSwapScenario extends Scenario {
             Location location1 = player1.getLocation();
             Location location2 = player2.getLocation();
 
-            Schedulers.getGlobalScheduler().run(() -> {
-                PlayerUtils.teleport(player1, location2);
-                PlayerUtils.teleport(player2, location1);
-            });
+            Schedulers.getEntityScheduler(player1).run(() -> player1.teleportAsync(location2));
+            Schedulers.getEntityScheduler(player2).run(() -> player2.teleportAsync(location1));
 
             player1.sendRichMessage(Message.PLAYER_SWAP_PLAYER.replace("<player>", player2.getName()));
             player2.sendRichMessage(Message.PLAYER_SWAP_PLAYER.replace("<player>", player1.getName()));

@@ -9,7 +9,6 @@ import org.bukkit.attribute.Attribute;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 import org.hanayori.aster.schedule.Schedulers;
-import org.hanayori.scilla.Scilla;
 
 import java.util.concurrent.CompletableFuture;
 import java.util.function.Supplier;
@@ -45,18 +44,6 @@ public class PlayerUtils {
                 .execute(() -> future.complete(reader.get()))
                 .whenComplete((v, t) -> future.complete(fallback));
         return future;
-    }
-
-    /** {@link Player#teleport(Location)} on Paper; on Canvas it happens on the player's next tick. */
-    public CompletableFuture<Boolean> teleport(Player player, Location location) {
-        if (!Scilla.CANVAS) {
-            return CompletableFuture.completedFuture(player.teleport(location));
-        }
-        Location target = location.clone();
-        return Schedulers.getEntityScheduler(player)
-                .schedule(() -> player.teleportAsync(target))
-                .thenCompose(teleported -> teleported)
-                .exceptionally(t -> false);
     }
 
     public double getMaxHealth(Player player) {

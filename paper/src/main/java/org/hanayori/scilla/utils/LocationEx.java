@@ -3,6 +3,7 @@ package org.hanayori.scilla.utils;
 import org.bukkit.Location;
 import org.bukkit.entity.Player;
 import org.hanayori.aster.component.Inject;
+import org.hanayori.aster.schedule.Schedulers;
 import org.hanayori.scilla.config.impl.MainConfig;
 import org.hanayori.scilla.config.impl.PracticeConfig;
 
@@ -26,7 +27,9 @@ public enum LocationEx {
         };
     }
 
+    /** Happens on the player's next tick, so it is safe to call from any thread and inside events. */
     public void teleport(Player player) {
-        PlayerUtils.teleport(player, getLocation());
+        Location location = getLocation();
+        Schedulers.getEntityScheduler(player).run(() -> player.teleportAsync(location));
     }
 }

@@ -55,7 +55,7 @@ public class ConnectListener implements Listener {
                     .runLater(
                             () -> {
                                 if (player.isOnline()) {
-                                    PlayerUtils.teleport(player, UHCUtils.getCenter());
+                                    player.teleportAsync(UHCUtils.getCenter());
                                 }
                             },
                             5L);
@@ -88,7 +88,6 @@ public class ConnectListener implements Listener {
 
         UHCUtils.setTeam(player, snapshot.getTeam());
         player.setGameMode(GameMode.SURVIVAL);
-        PlayerUtils.teleport(player, location);
         int maxHealth = Math.max((int) snapshot.getMaxHealth(), 20);
         PlayerUtils.setMaxHealth(player, maxHealth);
         player.setHealth(snapshot.getHealth() > 0 ? snapshot.getHealth() : maxHealth);
@@ -99,6 +98,8 @@ public class ConnectListener implements Listener {
         snapshot.getEffects().forEach(player::addPotionEffect);
 
         metadata.setSnapshot(null);
+        // Last: on Canvas the player can leave this region as soon as the teleport starts.
+        player.teleportAsync(location);
     }
 
     @EventHandler

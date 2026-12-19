@@ -1,5 +1,6 @@
 package org.hanayori.scilla.scenario.impl;
 
+import org.hanayori.aster.schedule.Schedulers;
 import org.hanayori.scilla.utils.Message;
 
 import org.bukkit.Material;
@@ -12,7 +13,6 @@ import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.entity.EntityDamageByEntityEvent;
 import org.bukkit.inventory.ItemStack;
-import org.hanayori.scilla.utils.PlayerUtils;
 
 @IncompatibleWith(BowlessScenario.class)
 public class SwitcherooScenario extends Scenario {
@@ -41,8 +41,8 @@ public class SwitcherooScenario extends Scenario {
             Location damagedLocation = damaged.getLocation().clone();
             Location damagerLocation = damager.getLocation().clone();
 
-            PlayerUtils.teleport(damaged, damagerLocation);
-            PlayerUtils.teleport(damager, damagedLocation);
+            Schedulers.getEntityScheduler(damaged).run(() -> damaged.teleportAsync(damagerLocation));
+            Schedulers.getEntityScheduler(damager).run(() -> damager.teleportAsync(damagedLocation));
 
             damaged.sendRichMessage(Message.SWITCHEROO_SWITCH);
             damager.sendRichMessage(Message.SWITCHEROO_SWITCH);
