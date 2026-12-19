@@ -45,20 +45,10 @@ public class ConnectListener implements Listener {
             }
         }
 
-        Optional<CombatLogger> loggerOpt = gameService.findCombatLogger(player);
+        Optional<CombatLogger> loggerOpt = gameService.findCombatLogger(uuid);
 
         if (loggerOpt.isEmpty()) {
-            PlayerUtils.clear(player);
-            player.setGameMode(GameMode.SPECTATOR);
-
-            Schedulers.getEntityScheduler(player)
-                    .runLater(
-                            () -> {
-                                if (player.isOnline()) {
-                                    player.teleportAsync(UHCUtils.getCenter());
-                                }
-                            },
-                            5L);
+            spectate(player);
 
         } else {
             CombatLogger logger = loggerOpt.get();
@@ -74,10 +64,29 @@ public class ConnectListener implements Listener {
                     gameService.getCombatLoggerCooldown().removeCooldown(logger);
                     loggerEntity.remove();
 
-                    Schedulers.getEntityScheduler(player).execute(() -> restore(player, location));
+                    // Next tick: Canvas cannot teleport a player who is still logging in.
+                    Schedulers.getEntityScheduler(player).run(() -> restore(player, location));
+                }).whenComplete((ignored, throwable) -> {
+                    if (!UHCUtils.isAlive(uuid)) {
+                        Schedulers.getEntityScheduler(player).execute(() -> spectate(player));
+                    }
                 });
             }
         }
+    }
+
+    private void spectate(Player player) {
+        PlayerUtils.clear(player);
+        player.setGameMode(GameMode.SPECTATOR);
+
+        Schedulers.getEntityScheduler(player)
+                .runLater(
+                        () -> {
+                            if (player.isOnline()) {
+                                player.teleportAsync(UHCUtils.getCenter());
+                            }
+                        },
+                        5L);
     }
 
     private void restore(Player player, Location location) {

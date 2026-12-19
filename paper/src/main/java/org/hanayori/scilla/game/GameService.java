@@ -360,13 +360,9 @@ public class GameService {
                 .runLater(() -> Bukkit.getPluginManager().callEvent(new ScillaGracePeriodEndEvent()), 1L);
     }
 
-    public Optional<CombatLogger> findCombatLogger(Player player) {
-        if (player == null) {
-            return Optional.empty();
-        }
-
+    public Optional<CombatLogger> findCombatLogger(UUID uuid) {
         return registry.getCombatLoggers().values().stream()
-                .filter(combatLogger -> combatLogger.getPlayerUniqueId().equals(player.getUniqueId()))
+                .filter(combatLogger -> combatLogger.getPlayerUniqueId().equals(uuid))
                 .findFirst();
     }
 

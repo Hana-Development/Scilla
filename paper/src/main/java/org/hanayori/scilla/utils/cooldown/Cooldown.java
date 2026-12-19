@@ -43,12 +43,10 @@ public class Cooldown<T> {
         if (removalListener != null) {
             long delayTicks = Math.max(1L, (durationMillis + 49L) / 50L);
             ScheduledTask task = Schedulers.getGlobalScheduler().runLater(() -> {
-                Long current = expirations.get(key);
-                if (current != null && current <= System.currentTimeMillis()) {
-                    expirations.remove(key, current);
-                    tasks.remove(key);
-                    removalListener.accept(key);
-                }
+                // Not checked against the clock: ticks start slightly early, and the task is cancelled on any change.
+                if (tasks.remove(key) == null) return;
+                expirations.remove(key);
+                removalListener.accept(key);
             }, delayTicks);
             if (task != null) {
                 tasks.put(key, task);

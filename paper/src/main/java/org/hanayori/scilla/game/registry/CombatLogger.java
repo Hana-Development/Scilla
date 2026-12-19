@@ -12,6 +12,7 @@ import org.bukkit.potion.PotionEffect;
 import org.bukkit.potion.PotionEffectType;
 import org.hanayori.aster.component.Inject;
 import org.hanayori.aster.schedule.Schedulers;
+import org.hanayori.scilla.Scilla;
 import org.hanayori.scilla.game.GameService;
 import org.hanayori.scilla.scenario.ScenarioService;
 import org.hanayori.scilla.utils.GoldenHead;
@@ -65,6 +66,14 @@ public class CombatLogger {
         entity.addPotionEffect(new PotionEffect(PotionEffectType.SLOWNESS, Integer.MAX_VALUE, 254));
 
         this.spawnedEntity = entity;
+        keepLoaded(location);
+    }
+
+    /** An unloaded logger could not time out, be moved by the border or be replaced by its returning player. */
+    // ponytail: chunks stay loaded until the server restarts after the game, release them if games get very large
+    public static void keepLoaded(Location location) {
+        location.getWorld()
+                .addPluginChunkTicket(location.getBlockX() >> 4, location.getBlockZ() >> 4, Scilla.getInstance());
     }
 
     public void remove() {
@@ -77,15 +86,14 @@ public class CombatLogger {
 
             gameService.getRegistry().getCombatLoggers().remove(spawnedEntity.getUniqueId());
 
-            Schedulers.getLocationScheduler(location).run(() -> {
-                spawnedEntity.remove();
-
-                dropInventory();
-                UHCUtils.dropItem(location, GoldenHead.getItem());
-                scenarioService.dropScenarioItems(location);
-            });
-
+            // Before removing the entity: a rejoining player checks whether they are still alive once it is gone.
             gameService.disqualifyPlayer(playerUniqueId);
+
+            spawnedEntity.remove();
+
+            dropInventory();
+            UHCUtils.dropItem(location, GoldenHead.getItem());
+            scenarioService.dropScenarioItems(location);
         }
     }
 

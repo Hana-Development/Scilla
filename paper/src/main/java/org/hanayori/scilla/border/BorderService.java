@@ -231,11 +231,20 @@ public class BorderService implements Listener {
             if (size == netherBorderSize) {
                 World nether = Bukkit.getWorld(gameService.getRegistry().getNetherWorld());
                 if (nether != null) {
-                    CompletableFuture<?>[] teleports = nether.getPlayers().stream()
-                            .map(player -> gameService.teleportToRandomLocation(player, netherBorderSize))
-                            .toArray(CompletableFuture[]::new);
+                    ThreadLocalRandom random = ThreadLocalRandom.current();
+                    List<CompletableFuture<?>> teleports = new ArrayList<>();
+                    for (Player player : nether.getPlayers()) {
+                        teleports.add(gameService.teleportToRandomLocation(player, netherBorderSize));
+                    }
+                    for (CombatLogger logger : gameService.getRegistry().getCombatLoggers().values()) {
+                        LivingEntity entity = logger.getSpawnedEntity();
+                        if (entity != null && entity.getWorld().equals(nether)) {
+                            teleports.add(teleportAboveGround(
+                                    entity, world, random.nextInt(-size, size), random.nextInt(-size, size)));
+                        }
+                    }
                     // Unload on a scheduler tick: worlds cannot be unloaded from a mid-tick chunk callback.
-                    CompletableFuture.allOf(teleports)
+                    CompletableFuture.allOf(teleports.toArray(CompletableFuture[]::new))
                             .thenRun(() -> Schedulers.getGlobalScheduler()
                                     .run(() -> worldService.unloadWorld(nether).thenAccept(unloaded -> {
                                         if (!unloaded) {
@@ -518,7 +527,6 @@ public class BorderService implements Listener {
     }
 
     private void checkBorder(int size, World world, boolean randomTeleportEnabled) {
-        GameRegistry registry = gameService.getRegistry();
         int minCoord = -size + 5;
         int maxCoord = size - 5;
 
@@ -528,7 +536,7 @@ public class BorderService implements Listener {
                 int x = ThreadLocalRandom.current().nextInt(minCoord, maxCoord);
                 int z = ThreadLocalRandom.current().nextInt(minCoord, maxCoord);
                 for (UUID uuid : team.getMembers(true)) {
-                    LivingEntity entity = getLivingEntity(uuid, registry);
+                    LivingEntity entity = getLivingEntity(uuid);
                     if (entity == null) continue;
 
                     Schedulers.getEntityScheduler(entity).execute(() -> {
@@ -539,8 +547,8 @@ public class BorderService implements Listener {
                 }
             }
         } else {
-            registry.getAlivePlayers().stream()
-                    .map(uuid -> getLivingEntity(uuid, registry))
+            gameService.getRegistry().getAlivePlayers().stream()
+                    .map(this::getLivingEntity)
                     .filter(Objects::nonNull)
                     .forEach(entity -> Schedulers.getEntityScheduler(entity).execute(() -> {
                         if (isInBorder(entity, size)) return;
@@ -553,19 +561,25 @@ public class BorderService implements Listener {
         }
     }
 
-    private LivingEntity getLivingEntity(UUID uuid, GameRegistry registry) {
+    private LivingEntity getLivingEntity(UUID uuid) {
         Player player = Bukkit.getPlayer(uuid);
         if (player != null) {
             return player;
         }
 
-        CombatLogger logger = registry.getCombatLoggers().get(uuid);
-        return logger != null ? logger.getSpawnedEntity() : null;
+        return gameService.findCombatLogger(uuid).map(CombatLogger::getSpawnedEntity).orElse(null);
     }
 
-    private void teleportAboveGround(LivingEntity entity, World world, int x, int z) {
-        Utilities.highestBlockY(world, x, z)
-                .thenCompose(y -> entity.teleportAsync(new Location(world, x, y + 2, z)))
+    private CompletableFuture<Void> teleportAboveGround(LivingEntity entity, World world, int x, int z) {
+        return Utilities.highestBlockY(world, x, z)
+                .thenCompose(y -> {
+                    // Centred, or a steep slope in the next column would suffocate them.
+                    Location target = new Location(world, x + 0.5, y + 2, z + 0.5);
+                    if (!(entity instanceof Player)) {
+                        CombatLogger.keepLoaded(target);
+                    }
+                    return entity.teleportAsync(target);
+                })
                 .thenRun(() -> Schedulers.getEntityScheduler(entity).execute(() -> entity.setFallDistance(0)))
                 .exceptionally(throwable -> {
                     log.error("Failed to move an entity inside the border at {}, {}", x, z, throwable);
