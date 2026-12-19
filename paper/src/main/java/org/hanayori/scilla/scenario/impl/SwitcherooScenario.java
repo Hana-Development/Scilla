@@ -6,6 +6,7 @@ import org.bukkit.Material;
 import org.hanayori.aster.item.ItemBuilder;
 import org.hanayori.scilla.scenario.Scenario;
 import org.hanayori.scilla.scenario.annotations.IncompatibleWith;
+import org.hanayori.scilla.utils.Tasks;
 import org.bukkit.Location;
 import org.bukkit.entity.Arrow;
 import org.bukkit.entity.Player;
@@ -40,8 +41,8 @@ public class SwitcherooScenario extends Scenario {
             Location damagedLocation = damaged.getLocation().clone();
             Location damagerLocation = damager.getLocation().clone();
 
-            damaged.teleport(damagerLocation);
-            damager.teleport(damagedLocation);
+            Tasks.teleport(damaged, damagerLocation);
+            Tasks.teleport(damager, damagedLocation);
 
             damaged.sendRichMessage(Message.SWITCHEROO_SWITCH);
             damager.sendRichMessage(Message.SWITCHEROO_SWITCH);

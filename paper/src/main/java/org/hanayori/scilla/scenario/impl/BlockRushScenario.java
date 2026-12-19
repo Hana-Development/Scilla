@@ -11,12 +11,12 @@ import org.bukkit.event.EventHandler;
 import org.bukkit.event.block.BlockBreakEvent;
 import org.bukkit.inventory.ItemStack;
 
-import java.util.EnumSet;
 import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 
 public class BlockRushScenario extends Scenario {
 
-    private final Set<Material> minedBlocks = EnumSet.noneOf(Material.class);
+    private final Set<Material> minedBlocks = ConcurrentHashMap.newKeySet();
 
     @Override
     public String getName() {

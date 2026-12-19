@@ -11,6 +11,7 @@ import org.hanayori.scilla.api.event.ScillaMinuteEvent;
 import org.hanayori.scilla.game.GameService;
 import org.hanayori.scilla.scenario.Scenario;
 import org.hanayori.scilla.utils.Message;
+import org.hanayori.scilla.utils.Tasks;
 
 import java.util.UUID;
 
@@ -42,17 +43,21 @@ public class EntropyScenario extends Scenario {
             for (UUID uuid : gameService.getRegistry().getAlivePlayers()) {
                 Player player = Bukkit.getPlayer(uuid);
                 if (player != null) {
-                    int levels = player.getLevel();
-
-                    if (levels > 0) {
-                        player.setLevel(levels - 1);
-                        player.sendRichMessage(Message.ENTROPY_LEVEL);
-                    } else {
-                        player.setHealth(0);
-                        player.sendRichMessage(Message.ENTROPY_DEAD);
-                    }
+                    Tasks.onEntity(player, () -> drain(player));
                 }
             }
+        }
+    }
+
+    private void drain(Player player) {
+        int levels = player.getLevel();
+
+        if (levels > 0) {
+            player.setLevel(levels - 1);
+            player.sendRichMessage(Message.ENTROPY_LEVEL);
+        } else {
+            player.setHealth(0);
+            player.sendRichMessage(Message.ENTROPY_DEAD);
         }
     }
 }

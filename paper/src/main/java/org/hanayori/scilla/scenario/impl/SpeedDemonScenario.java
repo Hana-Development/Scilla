@@ -3,6 +3,7 @@ package org.hanayori.scilla.scenario.impl;
 import org.bukkit.Material;
 import org.hanayori.aster.item.ItemBuilder;
 import org.hanayori.scilla.scenario.Scenario;
+import org.hanayori.scilla.utils.Tasks;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.entity.PlayerDeathEvent;
@@ -29,24 +30,26 @@ public class SpeedDemonScenario extends Scenario {
 
     @EventHandler
     public void handlePlayerDeath(PlayerDeathEvent event) {
+        Player killer = event.getEntity().getKiller();
+        if (killer != null) {
+            Tasks.onEntity(killer, () -> raiseSpeed(killer));
+        }
+    }
+
+    private void raiseSpeed(Player killer) {
         int speedLevel = -1;
-
-        Player victim = event.getEntity();
-        if (victim.getKiller() != null) {
-            Player killer = victim.getKiller();
-            for (PotionEffect effects : killer.getActivePotionEffects()) {
-                if (effects.getType() == PotionEffectType.SPEED) {
-                    speedLevel = effects.getAmplifier();
-                    break;
-                }
+        for (PotionEffect effects : killer.getActivePotionEffects()) {
+            if (effects.getType() == PotionEffectType.SPEED) {
+                speedLevel = effects.getAmplifier();
+                break;
             }
+        }
 
-            if (speedLevel == -1) {
-                killer.addPotionEffect(new PotionEffect(PotionEffectType.SPEED, Integer.MAX_VALUE, 0));
-            } else {
-                killer.removePotionEffect(PotionEffectType.SPEED);
-                killer.addPotionEffect(new PotionEffect(PotionEffectType.SPEED, Integer.MAX_VALUE, speedLevel + 1));
-            }
+        if (speedLevel == -1) {
+            killer.addPotionEffect(new PotionEffect(PotionEffectType.SPEED, Integer.MAX_VALUE, 0));
+        } else {
+            killer.removePotionEffect(PotionEffectType.SPEED);
+            killer.addPotionEffect(new PotionEffect(PotionEffectType.SPEED, Integer.MAX_VALUE, speedLevel + 1));
         }
     }
 }

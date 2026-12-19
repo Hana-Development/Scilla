@@ -26,13 +26,13 @@ import org.hanayori.scilla.scenario.Scenario;
 import org.hanayori.scilla.utils.ItemStackUtils;
 import org.hanayori.scilla.utils.PlayerUtils;
 
-import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 
 public class CompanionBenchScenario extends Scenario {
 
-    private final Map<UUID, String> workBenchLocation = new HashMap<>();
+    private final Map<UUID, String> workBenchLocation = new ConcurrentHashMap<>();
 
     @Override
     public String getName() {

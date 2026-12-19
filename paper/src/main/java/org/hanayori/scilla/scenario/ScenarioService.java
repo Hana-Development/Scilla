@@ -35,6 +35,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.concurrent.CopyOnWriteArrayList;
 
 @Service
 @Slf4j
@@ -47,11 +48,11 @@ public class ScenarioService {
     private final List<Scenario> scenarios = new ArrayList<>();
     private final Map<String, Scenario> scenariosByKey = new HashMap<>();
     @Getter
-    private final List<String> scenariosToEnable = new ArrayList<>();
-    private final List<Scenario> enabledScenarios = new ArrayList<>();
+    private final List<String> scenariosToEnable = new CopyOnWriteArrayList<>();
+    private final List<Scenario> enabledScenarios = new CopyOnWriteArrayList<>();
 
     @Getter
-    private final List<ItemStack> droppedItems = new ArrayList<>();
+    private final List<ItemStack> droppedItems = new CopyOnWriteArrayList<>();
 
     public void registerScenarios() {
         int loadedCount = 0;

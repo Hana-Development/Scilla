@@ -18,6 +18,7 @@ import org.hanayori.scilla.utils.Message;
 import org.hanayori.scilla.utils.PlayerUtils;
 import org.hanayori.scilla.utils.Utilities;
 import org.hanayori.scilla.scenario.util.HomeworkUtils;
+import org.hanayori.scilla.utils.Tasks;
 
 import java.util.Map;
 import java.util.UUID;
@@ -72,7 +73,7 @@ public class HomeworkScenario extends Scenario {
             for (UUID uuid : gameService.getRegistry().getAlivePlayers()) {
                 Player player = Bukkit.getPlayer(uuid);
                 if (player != null) {
-                    handleHomework(player);
+                    Tasks.onEntity(player, () -> handleHomework(player));
                 }
             }
         }

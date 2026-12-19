@@ -11,6 +11,7 @@ import org.hanayori.aster.item.ItemBuilder;
 import org.hanayori.scilla.game.GameService;
 import org.hanayori.scilla.scenario.Scenario;
 import org.hanayori.scilla.utils.PlayerUtils;
+import org.hanayori.scilla.utils.Tasks;
 
 import java.util.UUID;
 
@@ -39,7 +40,7 @@ public class StockUpScenario extends Scenario {
         for (UUID uuid : gameService.getRegistry().getAlivePlayers()) {
             Player online = Bukkit.getPlayer(uuid);
             if (online != null && online != player) {
-                PlayerUtils.setMaxHealth(online, PlayerUtils.getMaxHealth(online) + 2);
+                Tasks.onEntity(online, () -> PlayerUtils.setMaxHealth(online, PlayerUtils.getMaxHealth(online) + 2));
             }
         }
     }

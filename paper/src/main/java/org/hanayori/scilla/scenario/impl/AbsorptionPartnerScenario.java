@@ -16,6 +16,7 @@ import org.hanayori.scilla.team.Team;
 import org.hanayori.scilla.scenario.annotations.IncompatibleWith;
 import org.hanayori.scilla.utils.GoldenHead;
 import org.hanayori.scilla.utils.UHCUtils;
+import org.hanayori.scilla.utils.Tasks;
 
 import java.util.UUID;
 
@@ -47,7 +48,8 @@ public class AbsorptionPartnerScenario extends Scenario {
                 for (UUID uuid : team.getMembers(true)) {
                     Player member = Bukkit.getPlayer(uuid);
                     if (member != null) {
-                        member.addPotionEffect(new PotionEffect(PotionEffectType.ABSORPTION, 3000, 0));
+                        Tasks.onEntity(member, () -> member.addPotionEffect(
+                                new PotionEffect(PotionEffectType.ABSORPTION, 3000, 0)));
                         member.sendRichMessage(
                                 Message.ABSORPTION_PARTNER_RECEIVED.replace("<player>", player.getName()));
                     }

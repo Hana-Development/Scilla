@@ -13,6 +13,7 @@ import org.hanayori.scilla.api.event.ScillaPlayerScatterEvent;
 import org.hanayori.scilla.game.GameService;
 import org.hanayori.scilla.scenario.Scenario;
 import org.hanayori.scilla.utils.ItemStackUtils;
+import org.hanayori.scilla.utils.Tasks;
 
 public class PearlGiverScenario extends Scenario {
 
@@ -46,7 +47,7 @@ public class PearlGiverScenario extends Scenario {
         gameService.getRegistry().getAlivePlayers().forEach(uuid -> {
             Player player = Bukkit.getPlayer(uuid);
             if (player != null) {
-                player.give(ItemStackUtils.of(Material.ENDER_PEARL));
+                Tasks.onEntity(player, () -> player.give(ItemStackUtils.of(Material.ENDER_PEARL)));
             }
         });
     }

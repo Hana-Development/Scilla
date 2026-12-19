@@ -18,6 +18,7 @@ import org.hanayori.scilla.api.event.ScillaMinuteEvent;
 import org.hanayori.scilla.game.GameService;
 import org.hanayori.scilla.scenario.Scenario;
 import org.hanayori.scilla.utils.Message;
+import org.hanayori.scilla.utils.Tasks;
 
 public class CentralEnchantmentScenario extends Scenario {
 
@@ -56,13 +57,11 @@ public class CentralEnchantmentScenario extends Scenario {
         World world = Bukkit.getWorld(gameService.getRegistry().getUhcWorld());
         if (world == null) return;
 
-        Location center = new Location(world, 0, 0, 0);
-        int highestY = world.getHighestBlockYAt(center);
-
-        Block block = new Location(world, 0, highestY + 2, 0).getBlock();
-        block.setType(Material.ENCHANTING_TABLE);
-
-        tableLocation = block.getLocation();
+        Tasks.highestBlockY(world, 0, 0).thenAccept(highestY -> {
+            Block block = world.getBlockAt(0, highestY + 2, 0);
+            block.setType(Material.ENCHANTING_TABLE);
+            tableLocation = block.getLocation();
+        });
     }
 
     @EventHandler

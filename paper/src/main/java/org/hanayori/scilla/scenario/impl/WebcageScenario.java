@@ -36,7 +36,7 @@ public class WebcageScenario extends Scenario {
         Schedulers.getAsyncScheduler().run(() -> {
             List<Location> sphereLocations = getSphere(center);
 
-            Schedulers.getGlobalScheduler().run(() -> {
+            Schedulers.getLocationScheduler(center).run(() -> {
                 for (Location loc : sphereLocations) {
                     if (loc.getBlock().getType() == Material.AIR) {
                         loc.getBlock().setType(Material.COBWEB);

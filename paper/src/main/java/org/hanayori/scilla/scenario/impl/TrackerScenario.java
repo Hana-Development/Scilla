@@ -20,6 +20,7 @@ import org.hanayori.scilla.utils.ItemStackUtils;
 import org.hanayori.scilla.utils.PlayerUtils;
 import org.hanayori.aster.util.text.TextUtil;
 import org.hanayori.scilla.utils.UHCUtils;
+import org.hanayori.scilla.utils.Tasks;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -53,7 +54,7 @@ public class TrackerScenario extends Scenario {
         uuids.forEach(uuid -> {
             Player player = Bukkit.getPlayer(uuid);
             if (player != null) {
-                player.give(ItemStackUtils.of(Material.COMPASS));
+                Tasks.onEntity(player, () -> player.give(ItemStackUtils.of(Material.COMPASS)));
             }
         });
 
@@ -77,48 +78,7 @@ public class TrackerScenario extends Scenario {
                             }
 
                             for (Player player : alivePlayers) {
-                                ItemStack item = PlayerUtils.getItemInHand(player);
-                                if (item.getType() != Material.COMPASS) {
-                                    continue;
-                                }
-
-                                Location location = player.getLocation();
-                                World world = location.getWorld();
-                                if (world == null) {
-                                    continue;
-                                }
-
-                                Team playerTeam = UHCUtils.getTeam(player);
-                                Player closest = null;
-                                double closestDistSq = 1000.0 * 1000.0;
-
-                                for (Player candidate : alivePlayers) {
-                                    if (candidate == player) {
-                                        continue;
-                                    }
-                                    if (playerTeam != null && playerTeam.isSame(UHCUtils.getTeam(candidate))) {
-                                        continue;
-                                    }
-                                    Location candidateLoc = candidate.getLocation();
-                                    if (candidateLoc.getWorld() != world) {
-                                        continue;
-                                    }
-                                    double distSq = location.distanceSquared(candidateLoc);
-                                    if (distSq < closestDistSq) {
-                                        closestDistSq = distSq;
-                                        closest = candidate;
-                                    }
-                                }
-
-                                if (closest == null) {
-                                    changeItemName(item, "<red>Failed to find nearest player.");
-                                } else {
-                                    changeItemName(
-                                            item,
-                                            "<aqua>" + closest.getName() + "<gray>: <white>"
-                                                    + Math.round(Math.sqrt(closestDistSq)) + " Block(s)");
-                                    player.setCompassTarget(closest.getLocation());
-                                }
+                                Tasks.onEntity(player, () -> track(player, alivePlayers));
                             }
                         },
                         20L,
@@ -129,6 +89,51 @@ public class TrackerScenario extends Scenario {
     public void onDisable() {
         if (task != null) {
             task.cancel();
+        }
+    }
+
+    private void track(Player player, List<Player> alivePlayers) {
+        ItemStack item = PlayerUtils.getItemInHand(player);
+        if (item.getType() != Material.COMPASS) {
+            return;
+        }
+
+        Location location = player.getLocation();
+        World world = location.getWorld();
+        if (world == null) {
+            return;
+        }
+
+        Team playerTeam = UHCUtils.getTeam(player);
+        Player closest = null;
+        double closestDistSq = 1000.0 * 1000.0;
+
+        for (Player candidate : alivePlayers) {
+            if (candidate == player) {
+                continue;
+            }
+            if (playerTeam != null && playerTeam.isSame(UHCUtils.getTeam(candidate))) {
+                continue;
+            }
+            Location candidateLoc = candidate.getLocation();
+            if (candidateLoc.getWorld() != world) {
+                continue;
+            }
+            double distSq = location.distanceSquared(candidateLoc);
+            if (distSq < closestDistSq) {
+                closestDistSq = distSq;
+                closest = candidate;
+            }
+        }
+
+        if (closest == null) {
+            changeItemName(item, "<red>Failed to find nearest player.");
+        } else {
+            changeItemName(
+                    item,
+                    "<aqua>" + closest.getName() + "<gray>: <white>"
+                            + Math.round(Math.sqrt(closestDistSq)) + " Block(s)");
+            player.setCompassTarget(closest.getLocation());
         }
     }
 

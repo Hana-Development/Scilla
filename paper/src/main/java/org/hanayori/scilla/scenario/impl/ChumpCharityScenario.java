@@ -13,8 +13,13 @@ import org.hanayori.scilla.scenario.Scenario;
 import org.hanayori.scilla.utils.Message;
 import org.hanayori.scilla.utils.PlayerUtils;
 import org.hanayori.scilla.utils.Utilities;
+import org.hanayori.scilla.utils.Tasks;
 
 import java.util.UUID;
+import java.util.Comparator;
+import java.util.LinkedHashMap;
+import java.util.Map;
+import java.util.concurrent.CompletableFuture;
 
 public class ChumpCharityScenario extends Scenario {
 
@@ -39,21 +44,25 @@ public class ChumpCharityScenario extends Scenario {
         int minutes = event.getMinutes();
 
         if (minutes % 10 == 0) {
-            Player lowest = null;
-
+            Map<Player, CompletableFuture<Double>> healths = new LinkedHashMap<>();
             for (UUID uuid : gameService.getRegistry().getAlivePlayers()) {
                 Player player = Bukkit.getPlayer(uuid);
-                if (player != null && (lowest == null || player.getHealth() < lowest.getHealth())) {
-                    lowest = player;
+                if (player != null) {
+                    healths.put(player, Tasks.read(player, player::getHealth, Double.MAX_VALUE));
                 }
             }
 
-            if (lowest != null) {
-                lowest.setHealth(PlayerUtils.getMaxHealth(lowest));
-                lowest.sendRichMessage(Message.CHUMP_CHARITY_PLAYER);
-
-                Utilities.broadcast(Message.CHUMP_CHARITY_BROADCAST.replace("<player>", lowest.getName()));
-            }
+            CompletableFuture.allOf(healths.values().toArray(CompletableFuture[]::new))
+                    .thenRun(() -> healths.entrySet().stream()
+                            .min(Comparator.comparingDouble(entry -> entry.getValue().join()))
+                            .ifPresent(entry -> heal(entry.getKey())));
         }
+    }
+
+    private void heal(Player lowest) {
+        Tasks.onEntity(lowest, () -> lowest.setHealth(PlayerUtils.getMaxHealth(lowest)));
+        lowest.sendRichMessage(Message.CHUMP_CHARITY_PLAYER);
+
+        Utilities.broadcast(Message.CHUMP_CHARITY_BROADCAST.replace("<player>", lowest.getName()));
     }
 }

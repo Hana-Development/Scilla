@@ -102,7 +102,7 @@ public class Coffin {
         Hologram hologram = Hologram.text(hologramLocation, "<green>30...").spawn();
 
         AtomicReference<ScheduledTask> taskRef = new AtomicReference<>();
-        ScheduledTask task = Schedulers.getGlobalScheduler().runTimer(
+        ScheduledTask task = Schedulers.getLocationScheduler(chest.getLocation()).runTimer(
                 () -> {
                     --time;
 

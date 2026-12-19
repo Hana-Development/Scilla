@@ -3,10 +3,12 @@ package org.hanayori.scilla.scenario.impl;
 import org.bukkit.Material;
 import org.hanayori.aster.item.ItemBuilder;
 import org.hanayori.scilla.scenario.Scenario;
+import org.hanayori.scilla.utils.Tasks;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.entity.PlayerDeathEvent;
 import org.bukkit.inventory.ItemStack;
+import java.util.Arrays;
 
 public class KillSwitchScenario extends Scenario {
 
@@ -32,8 +34,16 @@ public class KillSwitchScenario extends Scenario {
 
             event.setKeepInventory(true);
             event.getDrops().clear();
-            killer.getInventory().setArmorContents(victim.getInventory().getArmorContents());
-            killer.getInventory().setContents(victim.getInventory().getContents());
+            ItemStack[] armor = copy(victim.getInventory().getArmorContents());
+            ItemStack[] contents = copy(victim.getInventory().getContents());
+            Tasks.onEntity(killer, () -> {
+                killer.getInventory().setArmorContents(armor);
+                killer.getInventory().setContents(contents);
+            });
         }
+    }
+
+    private static ItemStack[] copy(ItemStack[] items) {
+        return Arrays.stream(items).map(item -> item == null ? null : item.clone()).toArray(ItemStack[]::new);
     }
 }

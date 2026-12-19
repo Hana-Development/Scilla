@@ -4,6 +4,7 @@ import org.bukkit.Material;
 import org.hanayori.aster.item.ItemBuilder;
 import org.hanayori.scilla.api.event.ScillaPlayerScatterEvent;
 import org.hanayori.scilla.scenario.Scenario;
+import org.hanayori.scilla.utils.Tasks;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
@@ -31,10 +32,12 @@ public class SecretHealthScenario extends Scenario {
     public void handlePlayerScatter(ScillaPlayerScatterEvent event) {
         Player player = event.getPlayer();
 
-        Scoreboard scoreboard = player.getScoreboard();
-        Objective objective = scoreboard.getObjective(DisplaySlot.BELOW_NAME);
-        if (objective == null) return;
+        Tasks.onGlobal(() -> {
+            Scoreboard scoreboard = player.getScoreboard();
+            Objective objective = scoreboard.getObjective(DisplaySlot.BELOW_NAME);
+            if (objective == null) return;
 
-        objective.unregister();
+            objective.unregister();
+        });
     }
 }

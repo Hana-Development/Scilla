@@ -20,7 +20,7 @@ public abstract class Scenario implements Listener {
     /** Whether this scenario is currently enabled. */
     @Getter
     @Setter
-    private boolean enabled;
+    private volatile boolean enabled;
 
     /**
      * @return the display name of this scenario

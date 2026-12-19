@@ -7,10 +7,10 @@ import org.hanayori.scilla.api.IScillaAPI;
 import org.hanayori.scilla.api.ScillaAPI;
 import org.jetbrains.annotations.NotNull;
 
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * Base class for custom craftable items in Scilla.
@@ -19,7 +19,7 @@ import java.util.UUID;
  */
 public abstract class CustomItem implements Listener {
 
-    private final Map<UUID, Integer> playerCrafts = new HashMap<>();
+    private final Map<UUID, Integer> playerCrafts = new ConcurrentHashMap<>();
 
     /**
      * @return mutable map of player UUIDs to how many times they have crafted this item

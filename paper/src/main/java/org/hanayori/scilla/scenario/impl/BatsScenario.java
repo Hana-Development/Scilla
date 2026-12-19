@@ -10,6 +10,7 @@ import org.hanayori.aster.item.ItemBuilder;
 import org.hanayori.scilla.scenario.Scenario;
 import org.hanayori.scilla.utils.Message;
 import org.hanayori.scilla.utils.UHCUtils;
+import org.hanayori.scilla.utils.Tasks;
 
 import java.util.concurrent.ThreadLocalRandom;
 
@@ -38,7 +39,7 @@ public class BatsScenario extends Scenario {
                 UHCUtils.dropItem(bat.getLocation(), new ItemStack(Material.GOLDEN_APPLE));
                 player.sendRichMessage(Message.BATS_LUCKY);
             } else {
-                player.setHealth(0);
+                Tasks.onEntity(player, () -> player.setHealth(0));
                 player.sendRichMessage(Message.BATS_UNLUCKY);
             }
         }

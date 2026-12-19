@@ -56,7 +56,7 @@ public class TimberScenario extends Scenario {
 
             final int[] index = {0};
             final AtomicReference<ScheduledTask> taskHolder = new AtomicReference<>();
-            ScheduledTask task = Schedulers.getGlobalScheduler()
+            ScheduledTask task = Schedulers.getLocationScheduler(block.getLocation())
                     .runTimer(
                             () -> {
                                 if (index[0] >= treeLogs.size()) {
