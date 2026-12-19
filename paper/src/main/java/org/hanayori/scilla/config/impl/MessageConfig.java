@@ -15,6 +15,7 @@ public final class MessageConfig extends ConfigFile {
     private String prefix = "<#74D2ED><b>UHC</b> <white>»";
 
     private General general = new General();
+    private Announce announce = new Announce();
     private Login login = new Login();
     private Config config = new Config();
     private Schedule schedule = new Schedule();
@@ -42,6 +43,13 @@ public final class MessageConfig extends ConfigFile {
         private String health = "<prefix> <#74D2ED><target><green>’s health: <red><health><dark_red>❤";
         private String invseeSpectatorOnly = "<red>You must be in spectator mode to use this command.";
         private String leaderboardLoadFailed = "<red>Failed to load leaderboards. Please try again later.";
+    }
+
+    @Getter
+    public static class Announce {
+
+        private String cooldown = "<prefix> <red>Please wait <seconds>s before announcing again.";
+        private String noProxy = "<prefix> <red>The proxy didn’t respond. Is BungeeCord plugin messaging enabled on it?";
     }
 
     @Getter

@@ -60,6 +60,9 @@ public final class MainConfig extends ConfigFile {
     @Comment("Customize the autostart system to match your server.")
     private AutoStart autoStart = new AutoStart();
 
+    @Comment("Settings for announcing the game to every server on the proxy (BungeeCord/Velocity).")
+    private ProxyAnnounce announce = new ProxyAnnounce();
+
     @Comment("Settings for the world border.")
     private Border border = new Border();
 
@@ -105,6 +108,44 @@ public final class MainConfig extends ConfigFile {
 
             @Comment("The announcement message that will be sent.")
             private String message = "<prefix> <red><required> more players are required to start!";
+        }
+    }
+
+    @Getter
+    public static class ProxyAnnounce {
+
+        @Comment({
+            "The lines of the announcement. Clicking any of them runs the command below.",
+            "Placeholders for message, command and hover: <prefix>, <host>, <server> (this server's name on the proxy).",
+            "The message also has <time> (time left before the start, as MM:SS). Lines using it are hidden without a countdown."
+        })
+        private List<String> message = List.of(
+                "",
+                "<prefix> <white>A UHC game is open on <#74D2ED><server><white>!",
+                "<white>Starting in <#74D2ED><time><white>.",
+                "<green><b>[Click to join]",
+                "");
+
+        @Comment("The command a player runs by clicking the announcement.")
+        private String command = "/server <server>";
+
+        @Comment("The text shown when hovering over the announcement.")
+        private String hover = "<green>Click to join the UHC server!";
+
+        @Comment("Announce automatically during the start countdown.")
+        private Auto auto = new Auto();
+
+        @Getter
+        public static class Auto {
+
+            @Comment("If true, the game will be announced automatically.")
+            private boolean enabled = false;
+
+            @Comment({
+                "How many seconds before the start to announce, e.g. 60 announces 1 minute before. Add more for repeats.",
+                "Skipped while the whitelist is on, or if the game was already announced less than 25 seconds ago."
+            })
+            private List<Integer> beforeStart = List.of(300, 240, 180, 120, 60, 30);
         }
     }
 

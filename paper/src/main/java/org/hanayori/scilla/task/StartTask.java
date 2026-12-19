@@ -8,6 +8,7 @@ import org.bukkit.World;
 import org.bukkit.entity.Player;
 import org.hanayori.aster.component.Inject;
 import org.hanayori.aster.schedule.Schedulers;
+import org.hanayori.scilla.announce.AnnounceService;
 import org.hanayori.scilla.game.GameService;
 import org.hanayori.scilla.game.GameState;
 import org.hanayori.scilla.game.registry.GameRegistry;
@@ -51,6 +52,9 @@ public class StartTask extends AbstractScheduleTask {
 
     @Inject
     private MainConfig mainConfig;
+
+    @Inject
+    private AnnounceService announceService;
 
     @Getter
     private final boolean force;
@@ -101,6 +105,8 @@ public class StartTask extends AbstractScheduleTask {
                 Utilities.broadcast(
                         Message.SCATTER_TIME.replace("<time>", TimeFormatUtils.formatTimeUnit(currentSeconds)));
             }
+
+            announceService.tickCountdown(currentSeconds);
         };
     }
 
