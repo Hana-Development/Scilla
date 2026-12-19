@@ -42,7 +42,7 @@ public final class CanvasEvents implements Listener {
         this.portals = new CanvasPortals(plugin);
     }
 
-    @EventHandler
+    @EventHandler(ignoreCancelled = true)
     public void onTeleport(EntityTeleportAsyncEvent event) {
         if (!(event.getEntity() instanceof Player player)) return;
 
@@ -56,7 +56,7 @@ public final class CanvasEvents implements Listener {
         }
     }
 
-    @EventHandler
+    @EventHandler(ignoreCancelled = true)
     public void onPortal(EntityPortalAsyncEvent event) {
         Entity entity = event.getEntity();
         Location from = entity.getLocation();
