@@ -99,5 +99,5 @@ public void onPluginEnable() {
 Clone this repository and run:
 
 ```bash
-./gradlew :core:clean :core:shadowJar
+./gradlew :paper:clean :paper:shadowJar
 ```
