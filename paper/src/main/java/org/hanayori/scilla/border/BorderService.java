@@ -287,7 +287,7 @@ public class BorderService implements Listener {
                     Location target = player.getLocation();
                     if (target.getBlockY() < 60 || !isInBorder(player, size)) return;
 
-                    target.setY(player.getWorld().getHighestBlockYAt(target.getBlockX(), target.getBlockZ()));
+                    target.setY(player.getWorld().getHighestBlockYAt(target.getBlockX(), target.getBlockZ()) + 1);
                     player.teleportAsync(target);
                 }));
 

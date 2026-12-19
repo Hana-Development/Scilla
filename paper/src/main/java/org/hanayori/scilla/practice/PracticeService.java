@@ -178,7 +178,7 @@ public class PracticeService {
             throw new IllegalStateException("Practice world is null");
         }
 
-        return Utilities.highestBlockY(world, x, z).thenApply(y -> new Location(world, x, y, z));
+        return Utilities.highestBlockY(world, x, z).thenApply(y -> new Location(world, x + 0.5, y + 1, z + 0.5));
     }
 
     public boolean isInPractice(Player player) {
