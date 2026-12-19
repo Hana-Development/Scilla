@@ -157,14 +157,27 @@ public class OceanTerrainReplacer {
         }
     }
 
-    /** How far the land may rise above sea level here: 0 at structures, then sloping up around them. */
-    static int computeMaxRise(SimplexOctaveGenerator noise, int x, int z, List<BoundingBox> structures) {
+    static double distanceToStructure(int x, int z, List<BoundingBox> structures) {
         double distance = Double.MAX_VALUE;
         for (BoundingBox box : structures) {
             double distX = Math.max(0, Math.max(box.getMinX() - x, x - box.getMaxX()));
             double distZ = Math.max(0, Math.max(box.getMinZ() - z, z - box.getMaxZ()));
             distance = Math.min(distance, Math.hypot(distX, distZ));
         }
+        return distance;
+    }
+
+    /** The surface structures within 32 blocks of a chunk. */
+    List<BoundingBox> getStructuresNear(int chunkX, int chunkZ) {
+        int baseX = chunkX << 4;
+        int baseZ = chunkZ << 4;
+        BoundingBox area = flatArea(baseX - 32, baseZ - 32, baseX + 48, baseZ + 48);
+        return surfaceStructures.stream().filter(area::overlaps).toList();
+    }
+
+    /** How far the land may rise above sea level here: 0 at structures, then sloping up around them. */
+    static int computeMaxRise(SimplexOctaveGenerator noise, int x, int z, List<BoundingBox> structures) {
+        double distance = distanceToStructure(x, z, structures);
         // Vary the flat margin by 0 to 8 blocks so the slope doesn't follow the box in straight lines
         double margin = (noise.noise(x * 8.0, z * 8.0, 0.5, 0.5, true) + 1.0) * 4.0;
         return (int) Math.clamp((distance - margin) / 3.0, 0.0, 6.0);
@@ -186,10 +199,7 @@ public class OceanTerrainReplacer {
         int maxY = chunkData.getMaxHeight() - 1;
         SimplexOctaveGenerator noise = getNoise(worldInfo.getSeed());
         // 32 blocks is past the end of the slope in computeMaxRise
-        BoundingBox slopeArea = flatArea(baseX - 32, baseZ - 32, baseX + 48, baseZ + 48);
-        List<BoundingBox> structures = surfaceStructures.stream()
-                .filter(slopeArea::overlaps)
-                .toList();
+        List<BoundingBox> structures = getStructuresNear(chunkX, chunkZ);
 
         for (int dx = 0; dx < 16; dx++) {
             int x = baseX + dx;

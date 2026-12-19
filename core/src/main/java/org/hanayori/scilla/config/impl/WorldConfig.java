@@ -130,6 +130,12 @@ public final class WorldConfig extends ConfigFile {
             "Only works when the custom 'caves' below are enabled."
         })
         private boolean surfaceCave = false;
+
+        @Comment({
+            "If true, hills in the center are lowered to gentle ground that keeps its small bumps.",
+            "The ground slopes back to the normal terrain within 48 blocks outside the range."
+        })
+        private boolean flatGround = false;
     }
 
     @Getter

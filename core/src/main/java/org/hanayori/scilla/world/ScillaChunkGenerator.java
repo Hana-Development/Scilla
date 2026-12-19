@@ -21,6 +21,7 @@ public class ScillaChunkGenerator extends ChunkGenerator {
     private final CenterArea structureFreeArea;
     private final List<BlockPopulator> populators;
     private final CaveGenerator caveGenerator;
+    private final GroundFlattener groundFlattener;
 
     public static ScillaChunkGenerator fromConfig(
             World.Environment environment,
@@ -43,7 +44,11 @@ public class ScillaChunkGenerator extends ChunkGenerator {
                 && biomeProvider != null
                 && !biomeProvider.getReplacements().isEmpty();
 
-        OceanTerrainReplacer terrainReplacer = (centerDryLand || replaceBiomeTerrain)
+        GroundFlattener groundFlattener =
+                centerEnabled && centerCfg.isFlatGround() ? new GroundFlattener(centerCfg.getRange()) : null;
+
+        // The flattener needs the structures that the terrain replacer remembers
+        OceanTerrainReplacer terrainReplacer = (centerDryLand || replaceBiomeTerrain || groundFlattener != null)
                 ? new OceanTerrainReplacer(
                         centerDryLand,
                         centerCfg != null ? centerCfg.getRange() : 0,
@@ -65,7 +70,8 @@ public class ScillaChunkGenerator extends ChunkGenerator {
             return null;
         }
 
-        return new ScillaChunkGenerator(biomeProvider, terrainReplacer, structureFreeArea, populators, caveGenerator);
+        return new ScillaChunkGenerator(
+                biomeProvider, terrainReplacer, structureFreeArea, populators, caveGenerator, groundFlattener);
     }
 
     @Override
@@ -75,6 +81,14 @@ public class ScillaChunkGenerator extends ChunkGenerator {
         }
         if (caveGenerator != null) {
             caveGenerator.fillVanillaCaves(chunkData);
+        }
+    }
+
+    @Override
+    public void generateSurface(WorldInfo worldInfo, Random random, int chunkX, int chunkZ, ChunkData chunkData) {
+        if (groundFlattener != null) {
+            groundFlattener.flatten(
+                    chunkX, chunkZ, terrainReplacer.getStructuresNear(chunkX, chunkZ), chunkData);
         }
     }
 
