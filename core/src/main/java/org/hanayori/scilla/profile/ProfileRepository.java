@@ -29,8 +29,7 @@ public class ProfileRepository {
     }
 
     public CompletableFuture<Void> save(Profile profile) {
-        Profile impl = (Profile) profile;
-        return this.database.async(() -> this.profiles.save(impl.getUniqueId(), impl));
+        return this.database.async(() -> this.profiles.save(profile.getUniqueId(), profile));
     }
 
     public CompletableFuture<List<Profile>> findTop(StatType statType, int limit) {

@@ -25,8 +25,6 @@ import org.hanayori.scilla.utils.PlayerUtils;
 import org.hanayori.scilla.utils.Utilities;
 
 import java.util.HashSet;
-import java.util.List;
-import java.util.Objects;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ThreadLocalRandom;

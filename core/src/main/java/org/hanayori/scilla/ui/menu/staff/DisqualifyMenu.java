@@ -11,7 +11,6 @@ import org.hanayori.scilla.ui.menu.MenuItem;
 import org.hanayori.scilla.ui.menu.ScillaPaginatedMenu;
 import org.hanayori.scilla.utils.Message;
 import org.hanayori.scilla.utils.Permission;
-import org.hanayori.scilla.utils.cooldown.CombatLoggerCooldown;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -45,8 +44,7 @@ public class DisqualifyMenu extends ScillaPaginatedMenu {
                                 .lore(
                                         Message.MENU_BAR,
                                         "<yellow>Duration left <red>"
-                                                + ((CombatLoggerCooldown) gameService.getCombatLoggerCooldown())
-                                                        .getCooldownTimer(logger),
+                                                + gameService.getCombatLoggerCooldown().getCooldownTimer(logger),
                                         " ",
                                         "<gray>Shift-Click to disqualify!",
                                         Message.MENU_BAR)

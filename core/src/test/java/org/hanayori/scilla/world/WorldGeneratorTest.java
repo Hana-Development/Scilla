@@ -14,8 +14,10 @@ import org.junit.jupiter.api.io.TempDir;
 import java.lang.reflect.Proxy;
 import java.nio.file.Path;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -44,7 +46,7 @@ class WorldGeneratorTest {
         // Multi-biome replacement splits large oceans into multiple configured biomes
         List<String> targets = ScillaBiomeProvider.resolveTargets("plains, forest, birch_forest", "deep_ocean", s -> s);
         assertEquals(List.of("plains", "forest", "birch_forest"), targets);
-        java.util.Set<String> observed = new java.util.HashSet<>();
+        Set<String> observed = new HashSet<>();
         for (int x = 200; x <= 1200; x += 100) {
             observed.add(ScillaBiomeProvider.pickTarget(x, 300, "deep_ocean", targets, patchNoise));
         }
@@ -60,13 +62,13 @@ class WorldGeneratorTest {
     @Test
     void centerBiomeIsPickedOncePerWorld() {
         List<String> biomes = ScillaBiomeProvider.resolveTargets("plains, desert, savanna", null, s -> s);
-        java.util.Set<String> observed = new java.util.HashSet<>();
+        Set<String> observed = new HashSet<>();
         for (long seed = 0; seed < 100; seed++) {
             String picked = ScillaBiomeProvider.pickCenter(seed, biomes);
             assertEquals(picked, ScillaBiomeProvider.pickCenter(seed, biomes));
             observed.add(picked);
         }
-        assertEquals(java.util.Set.copyOf(biomes), observed);
+        assertEquals(Set.copyOf(biomes), observed);
 
         // A single biome still works
         assertEquals("plains", ScillaBiomeProvider.pickCenter(
@@ -140,7 +142,7 @@ class WorldGeneratorTest {
     @Test
     void centerAreaCoversRangeWithUnevenEdgeInsideBuffer() {
         CenterArea area = new CenterArea(100);
-        java.util.Set<Integer> edges = new java.util.HashSet<>();
+        Set<Integer> edges = new HashSet<>();
         for (int z = -100; z <= 100; z++) {
             assertTrue(area.contains(42L, 100, z));
             assertTrue(area.contains(42L, -101, z));

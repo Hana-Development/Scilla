@@ -52,7 +52,7 @@ public class ProfileService implements Listener {
                 return CompletableFuture.completedFuture(Optional.of(cached));
             }
         }
-        return this.repository.findByName(name).thenApply(opt -> opt.map(p -> p));
+        return this.repository.findByName(name);
     }
 
     public CompletableFuture<Profile> loadOrCreateProfile(UUID uniqueId, String name) {
